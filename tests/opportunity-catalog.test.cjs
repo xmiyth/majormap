@@ -1,0 +1,22 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {catalogRecord,mergeCatalog}=require('../src/lib/opportunityCatalog.ts');
+const {verifiedOpportunities}=require('../src/data/verifiedOpportunities.ts');
+const good={id:'abcdefghijklmno',source:'majormap-aggregator',sourceId:'hash',status:'published',title:'Workshop',organizer:'University',description:'Build a prototype',eligibility:'Students',officialUrl:'https://example.org/apply',verifiedAt:new Date().toISOString(),expiresAt:'2099-12-31T00:00:00Z',deadline:'2099-12-31T00:00:00Z',category:'Workshops',scope:'local',country:'Nepal',city:'Kathmandu',mode:'in-person',cost:'free',aggregatorMeta:{activities:['Build a prototype'],sourceUrl:'https://example.org/workshop'}};
+test('catalog ignores drafts, expired/unverified records and preserves curated IDs when merging',()=>{
+  assert.ok(catalogRecord(good));
+  assert.equal(catalogRecord({...good,status:'draft'}),null);
+  assert.equal(catalogRecord({...good,expiresAt:'2000-01-01'}),null);
+  assert.equal(catalogRecord({...good,verifiedAt:'2000-01-01'}),null);
+  const curated=verifiedOpportunities[0];
+  const merged=mergeCatalog([curated],[{...curated,id:'duplicate',source:'majormap-aggregator'}]);
+  assert.equal(merged.length,1);assert.equal(merged[0].id,curated.id);
+});
+test('syndicated city listings preserve aliases and organizer verification in Local',()=>{
+ const {filterOpportunities}=require('../src/lib/opportunities.ts');
+ const record={...good,country:'Japan',city:'Tokyo',aggregatorMeta:{provider:'connpass-calendar',locality:'city',cityAliases:['東京'],sources:['https://connpass.com/event/123.ics'],verification:'Organizer-published calendar; check remaining places.',nextStep:'Open the organizer page.'}};
+ const item=catalogRecord(record);
+ assert.equal(item.verificationNote,record.aggregatorMeta.verification);
+ assert.deepEqual(item.sources,record.aggregatorMeta.sources);
+ assert.equal(filterOpportunities([item],{country:'Japan',city:'東京',interests:[],level:'Grade 10'},'Local','','All',false,[]).length,1);
+ assert.equal(filterOpportunities([item],{country:'Japan',city:'Osaka',interests:[],level:'Grade 10'},'Local','','All',false,[]).length,1);
+});

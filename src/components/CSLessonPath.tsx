@@ -1,3 +1,5 @@
+import { BackButton } from './BackButton';
+import { SuccessFeedback } from './SuccessFeedback';
 import { MotionPressable } from './MotionPressable';
 import React, { useRef, useState } from 'react';
 import { Modal, SafeAreaView, ScrollView, StyleSheet, View } from 'react-native';
@@ -65,7 +67,7 @@ export function CSLessonPath({ owner, onClose, attempts = [], onSaveExperience }
   return <Modal visible animationType="slide" onRequestClose={back}>
     <SafeAreaView style={[s.page, { backgroundColor: p.background }]}>
       <View style={[s.toolbar, { borderColor: p.border }]}>
-        <MotionPressable accessibilityRole="button" disabled={busy || experienceBusy} onPress={back} style={s.back}><Text style={[s.link, { color: p.accent }]}>{screen === 'path' ? 'Back to major' : 'Lesson path'}</Text></MotionPressable>
+        <BackButton disabled={busy || experienceBusy} onPress={back} label={screen === 'path' ? 'Back to major' : 'Lesson path'} />
         <View style={[s.xpPill, { backgroundColor: p.tint }]}><Text style={[s.link, { color: p.accent }]}>{lessonXP(progress)} XP</Text></View>
       </View>
       <ScrollView ref={scroll} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
@@ -73,14 +75,9 @@ export function CSLessonPath({ owner, onClose, attempts = [], onSaveExperience }
           {screen === 'path' && <>
             <View style={s.worldHeader}>
               <Text style={s.worldLabel}>TRY THIS MAJOR · COMPUTER SCIENCE</Text>
-              <Text style={s.worldTitle}>{'Build a game.\nFind your spark.'}</Text>
-              <Text style={s.worldBody}>Try the kind of thinking programmers use. We explain each idea before you use it. No coding experience needed.</Text>
+              <Text style={s.worldTitle}>{'Guide a robot.\nThen build a game.'}</Text>
+              <Text style={s.worldBody}>Your first goal: move a robot to a star. No code to type.</Text>
               <View style={s.mascot}><Text style={s.mascotFace}>{'<• •>'}</Text><Text style={s.mascotCaption}>LET’S BUILD!</Text></View>
-            </View>
-            <View style={[s.concept, { backgroundColor: p.tint }]}>
-              <Text style={[s.heading, { color: p.text }]}>Start here</Text>
-              <Text style={[s.body, { color: p.text }]}>Tap the green button below. Read the short example, try the activity, then tell us how it felt. Your first activity takes about 3–5 minutes.</Text>
-              <Text style={[s.small, { color: p.muted }]}>Try one mission for a taste, or all five to finish your game. Hints and retries are part of the experience.</Text>
             </View>
             <View style={s.stats}>
               <View style={[s.stat, { backgroundColor: p.surface, borderColor: p.border }]}><Text style={s.statNumber}>{lessonXP(progress)}</Text><Text style={[s.small, { color: p.muted }]}>TOTAL XP</Text></View>
@@ -116,7 +113,7 @@ export function CSLessonPath({ owner, onClose, attempts = [], onSaveExperience }
             </View>}
             {completed === 5 && <Button label="Play your finished game" disabled={experienceBusy} onPress={() => { setTestedProject(undefined); setProjectRun(value => value + 1); setScreen('project'); top(); }} />}
             {completed === 5 && onSaveExperience && <ExperienceReflection owner={owner} project={progress.project} attempts={attempts} onSave={onSaveExperience} onBusy={setExperienceBusy} />}
-            <Text style={[s.footnote, { color: p.muted }]}>Progress is saved on this device{owner ? ' for this account' : ' as a guest'}. It does not sync to other devices{owner ? '' : ' or transfer when you sign in'}. XP celebrates practice; your reflections and lesson results do not change your major matches.</Text>
+            <Text style={[s.footnote, { color: p.muted }]}>Saved on this device{owner ? ' for this account' : ' as a guest (not transferred at sign-in)'}. Lessons do not change quiz matches.</Text>
           </>}
           {screen === 'mission' && <>
             <Text style={[s.eyebrow, { color: p.accent }]}>{practice ? 'PRACTICE' : `MISSION ${index + 1} OF 5`} · {lesson.title.toUpperCase()}</Text>
@@ -139,7 +136,7 @@ export function CSLessonPath({ owner, onClose, attempts = [], onSaveExperience }
             {completed < 5 && <Text style={[s.hint, { color: p.muted }]}>You have tried a real piece of programming. You can stop here and return later, or try the next activity.</Text>}
             <View style={[s.summary, { backgroundColor: p.tint }]}><Text style={[s.eyebrow, { color: p.accent }]}>SKILL BADGE UNLOCKED</Text><Text style={[s.heading, { color: p.text }]}>★ {lessonSkills[index].name}</Text><Text style={[s.body, { color: p.text }]}>{lessonSkills[index].goal}</Text><Progress value={completed} total={5} /></View>
             {index < 4 && <Button label="Continue to next mission" onPress={() => openMission(index + 1)} />}
-            <Button label="Back to lesson path" secondary onPress={() => { setScreen('path'); top(); }} />
+            <BackButton label="Back to lesson path" onPress={() => { setScreen('path'); top(); }} />
             <Button label="Done for now" secondary onPress={onClose} />
           </View>}
           {screen === 'project' && <>
@@ -216,29 +213,28 @@ function Activity({ activity, project, busy, onContinue, onStageChange }: { onSt
     setPassed(correct); setFeedback(correct ? activity.explanation : 'Not quite yet. Try another answer. ' + activity.hint);
   }
   if (learning) return <>
-    <Text style={[s.eyebrow, { color: p.accent }]}>LEARN ? TRY ? REFLECT</Text>
+    <Text style={[s.eyebrow, { color: p.accent }]}>LEARN / TRY / REFLECT</Text>
     <Text style={[s.title, { color: p.text }]}>{activity.title}</Text>
     <View style={[s.concept, { backgroundColor: p.tint }]}><Text style={[s.heading, { color: p.text }]}>The idea</Text><Text style={[s.body, { color: p.text }]}>{activity.concept}</Text></View>
     <View style={[s.summary, { backgroundColor: p.surface, borderColor: p.border }]}><Text style={[s.eyebrow, { color: p.accent }]}>WORKED EXAMPLE</Text><Text style={[s.body, { color: p.text }]}>{csExamples[activity.id]}</Text></View>
-    <Text style={[s.small, { color: p.muted }]}>Next, apply the idea yourself. Hints and retries are available. Reading this lesson does not award XP.</Text>
+    <Text style={[s.small, { color: p.muted }]}>Try it next. You can retry or open a hint.</Text>
     <Button label="Try it yourself" onPress={() => { setLearning(false); onStageChange(); }} />
   </>;
   return <>
     <Button label="Review lesson" secondary onPress={() => { setLearning(true); onStageChange(); }} />
     <Text style={[s.title, { color: p.text }]}>{activity.title}</Text>
-    <View style={[s.concept, { backgroundColor: p.tint }]}><Text style={[s.body, { color: p.text }]}>{activity.concept}</Text></View>
+
     <View style={[s.concept, { backgroundColor: p.surface, borderWidth: 1, borderColor: p.border }]}>
       <Text style={[s.eyebrow, { color: p.accent }]}>YOUR TASK</Text>
       <Text style={[s.prompt, { color: p.text }]}>{activity.prompt}</Text>
-      <Text style={[s.body, { color: p.muted }]}>{activity.kind === 'choice' ? 'Tap one answer, then tap Check answer. You can change your answer and retry.' : activity.kind === 'robot' ? 'The robot moves when you tap a direction button. Collect finishes the task.' : 'Tap Start game, then tap the star wherever it appears.'}</Text>
+      <Text style={[s.body, { color: p.muted }]}>{activity.kind === 'choice' ? '1. Choose an answer. 2. Check it. 3. Continue.' : activity.kind === 'robot' ? '1. Move to the star. 2. Tap Collect. 3. Continue.' : '1. Start the game. 2. Tap stars until you reach the target.'}</Text>
     </View>
     {activity.kind === 'choice' && <>{activity.options?.map((option, i) => <Choice key={option} label={option} selected={selection === i} disabled={passed || busy} onPress={() => { setSelection(i); setFeedback(''); }} />)}{!passed && <Button label="Check answer" disabled={selection === undefined || busy} onPress={check} />}</>}
     {activity.kind === 'robot' && <Robot onPass={() => { setPassed(true); setFeedback(activity.explanation); }} />}
     {activity.kind === 'game' && <Game initial={activity.customize ? project : { ...defaultProject, target: 3 }} customize={!!activity.customize} onWin={value => { setPassed(true); setTested(value); setFeedback(activity.explanation); }} />}
     {!passed && <Button label={hint ? 'Hide hint' : 'Show a hint'} secondary onPress={() => setHint(value => !value)} />}
     {hint && !passed && <Text style={[s.hint, { color: p.muted }]}>{activity.hint}</Text>}
-    {!!feedback && <View accessibilityLiveRegion="polite" style={[s.feedback, { backgroundColor: passed ? '#EBEEFF' : p.tint }]}><Text style={[s.heading, { color: passed ? '#3045AA' : p.text }]}>{passed ? 'You’ve got it!' : 'Keep experimenting'}</Text><Text style={[s.body, { color: passed ? '#40549C' : p.text }]}>{feedback}</Text></View>}
-    {passed && <View style={[s.concept, { backgroundColor: p.tint }]}><Text style={[s.eyebrow, { color: p.accent }]}>CHECKPOINT CLEARED</Text><Text style={[s.body, { color: p.text }]}>One skill put into practice. Continue to bank this checkpoint toward your mission badge.</Text></View>}
+    {!!feedback && (passed ? <SuccessFeedback><Text style={[s.body, { color: '#245F38' }]}>{feedback}</Text></SuccessFeedback> : <View accessibilityLiveRegion="polite" style={[s.feedback, { backgroundColor: p.tint }]}><Text style={[s.heading, { color: p.text }]}>Try again</Text><Text style={[s.body, { color: p.muted }]}>{feedback}</Text></View>)}
     {passed && <Button label={busy ? 'Saving…' : 'Continue'} disabled={busy} onPress={() => void onContinue(activity.customize ? tested : undefined)} />}
   </>;
 }
@@ -259,9 +255,11 @@ function Robot({ onPass }: { onPass: () => void }) {
     if (next.success) onPass();
   }
   return <>
+    <Text style={[s.eyebrow, { color: p.accent }]}>GOAL: REACH THE BOTTOM-RIGHT SQUARE</Text>
     <View style={s.grid} accessibilityLabel="Robot board, 2 rows and 3 columns">
       {Array.from({ length: 6 }, (_, i) => <View key={i} style={[s.cell, { backgroundColor: i === result.position ? p.tint : p.surface, borderColor: p.border }]}><Text accessibilityLabel={`Square ${i + 1}${i === result.position ? ', robot' : ''}${i === 5 ? ', star' : ''}`} style={[s.small, { color: p.text, textAlign: 'center' }]}>{i === result.position ? (i === 5 ? 'ROBOT + STAR' : 'ROBOT') : i === 5 ? 'STAR' : ''}</Text></View>)}
     </View>
+    <Text accessibilityLabel="Your command sequence" style={[s.body, { color: p.muted }]}>{commands.length ? commands.map(command => commandLabels[command]).join(' / ') : 'Your moves will appear here.'}</Text>
     <Text accessibilityLiveRegion="polite" style={[s.heading, { color: p.text }]}>{message}</Text>
     {!result.success && <><View style={s.wrap}>{(['right', 'down', 'collect'] as const).map(command => <Button key={command} label={commandLabels[command]} onPress={() => move(command)} />)}</View>
       <View style={s.wrap}><Button label="Undo" secondary disabled={!commands.length} onPress={() => { setCommands(values => values.slice(0, -1)); setMessage('Try another move.'); }} /><Button label="Clear" secondary disabled={!commands.length} onPress={() => { setCommands([]); setMessage('Back at the start. Tap Right.'); }} /></View></>}
@@ -333,6 +331,6 @@ const s = StyleSheet.create({
   page: { flex: 1 }, toolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingVertical: 12, borderBottomWidth: 1 }, back: { minHeight: 44, justifyContent: 'center', paddingRight: 20 }, link: { fontSize: 14, fontWeight: '700' }, xpPill: { borderRadius: 30, paddingHorizontal: 16, paddingVertical: 10 },
   content: { padding: 22, paddingBottom: 48, maxWidth: 680, width: '100%', alignSelf: 'center' }, eyebrow: { fontSize: 12, fontWeight: '800', letterSpacing: 1, marginBottom: 12 }, title: { fontSize: 29, lineHeight: 36, fontWeight: '800', marginBottom: 16 }, heading: { fontSize: 18, lineHeight: 25, fontWeight: '700', marginBottom: 7 }, body: { fontSize: 15, lineHeight: 23 }, small: { fontSize: 12, lineHeight: 19, fontWeight: '600', marginVertical: 6 }, footnote: { fontSize: 12, lineHeight: 20, marginTop: 24 }, summary: { borderRadius: 22, borderWidth: 2, borderBottomWidth: 5, padding: 20, marginVertical: 20 }, track: { height: 16, borderRadius: 9, overflow: 'hidden', marginVertical: 12 }, fill: { height: '100%', backgroundColor: '#7384ED', borderRadius: 9 },
   pathRow: { flexDirection: 'row', gap: 14 }, rail: { width: 64, alignItems: 'center' }, node: { width: 64, height: 64, borderRadius: 32, borderBottomWidth: 6, borderColor: '#00000022', alignItems: 'center', justifyContent: 'center', marginTop: 13 }, nodeText: { color: '#FFFFFF', fontWeight: '800', fontSize: 18 }, connector: { width: 7, flex: 1, minHeight: 40, marginVertical: 7 }, missionCard: { flex: 1, borderWidth: 1, borderBottomWidth: 4, borderRadius: 19, padding: 17, marginBottom: 16 }, locked: { opacity: .65 },
-  button: { borderWidth: 2, borderBottomWidth: 5, minHeight: 54, borderRadius: 14, paddingVertical: 14, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', marginTop: 12 }, buttonText: { fontSize: 15, lineHeight: 21, fontWeight: '700', textAlign: 'center' }, disabled: { opacity: .45 }, card: { padding: 20 }, concept: { borderRadius: 16, padding: 18, marginBottom: 20 }, prompt: { fontSize: 18, lineHeight: 28, fontWeight: '600', marginBottom: 18 }, choice: { minHeight: 54, borderWidth: 2, borderRadius: 14, padding: 15, marginVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 }, hint: { fontSize: 14, lineHeight: 22, marginTop: 15 }, feedback: { padding: 18, borderRadius: 16, marginTop: 20 }, error: { color: '#D44C61', fontSize: 14, lineHeight: 22, marginTop: 18 },
+  button: { borderWidth: 2, borderBottomWidth: 5, minHeight: 50, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 18, alignItems: 'center', justifyContent: 'center', marginTop: 12 }, buttonText: { fontSize: 15, lineHeight: 21, fontWeight: '700', textAlign: 'center' }, disabled: { opacity: .45 }, card: { padding: 20 }, concept: { borderRadius: 16, padding: 18, marginBottom: 20 }, prompt: { fontSize: 18, lineHeight: 28, fontWeight: '600', marginBottom: 10 }, choice: { minHeight: 54, borderWidth: 2, borderRadius: 14, padding: 15, marginVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 12, flexShrink: 1 }, hint: { fontSize: 14, lineHeight: 22, marginTop: 15 }, feedback: { padding: 18, borderRadius: 16, marginTop: 20 }, error: { color: '#D44C61', fontSize: 14, lineHeight: 22, marginTop: 18 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginVertical: 18 }, cell: { width: '30%', minHeight: 66, aspectRatio: 1.3, borderWidth: 1, borderRadius: 15, justifyContent: 'center', alignItems: 'center' }, boardText: { fontSize: 32, fontWeight: '800' }, program: { padding: 16, borderRadius: 12, marginVertical: 14 }, code: { fontSize: 14, lineHeight: 22 }, wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, game: { borderWidth: 1, padding: 16, borderRadius: 20, marginTop: 12 }, input: { minHeight: 50, borderWidth: 1, borderRadius: 12, padding: 12, fontSize: 16, marginBottom: 14 }, celebration: { paddingVertical: 24 }, badge: { backgroundColor: '#EBEEFF', width: 100, height: 100, borderRadius: 50, alignItems: 'center', justifyContent: 'center', marginBottom: 28, alignSelf: 'center' }, badgeText: { fontSize: 48, color: '#5366D5' },
 });

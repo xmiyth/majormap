@@ -80,7 +80,7 @@ export const csLessons: Lesson[] = [
         ],
         "answer": 2,
         "hint": "Write the score after each of the three updates.",
-        "explanation": "The trace is 1 ? 3 ? 5 ? 7. Starting at zero would have hidden a different kind of bug."
+        "explanation": "The trace is 1 → 3 → 5 → 7. Starting at zero would have hidden a different kind of bug."
       }
     ]
   },

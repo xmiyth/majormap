@@ -1,3 +1,4 @@
+import { BackButton } from '../components/BackButton';
 import { MotionPressable } from '../components/MotionPressable';
 import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Dimensions, Easing, KeyboardAvoidingView, LayoutAnimation, Linking, Modal, Platform, ScrollView, StyleSheet, UIManager, View } from 'react-native';
@@ -523,7 +524,7 @@ export function SchoolsScreen({ joinedSchoolIds, blockedUserIds, onToggleJoin, o
   return <Animated.View style={[s.panel, { transform: [{ translateX: slide }] }]}>
     <KeyboardAvoidingView style={s.panel} behavior={Platform.OS === 'ios' ? 'padding' : Platform.OS === 'android' ? 'height' : undefined}>
     <ScrollView ref={schoolScrollRef} style={[s.page, isDark && d.page]} contentContainerStyle={[s.content, schoolTab === 'chat' && s.chatPageContent]} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'} automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'} onContentSizeChange={() => { if (chatInputFocused) schoolScrollRef.current?.scrollToEnd({ animated: true }); }}>
-      {!joined ? <MotionPressable style={s.back} onPress={closeSchool}><Feather name="arrow-left" size={17} color={isDark ? '#A9B2FF' : '#4056C6'} /><Text style={[s.backText, isDark && d.link]}>Back to schools</Text></MotionPressable> : null}
+      {!joined ? <BackButton label="Back to schools" onPress={closeSchool} /> : null}
 
       <View style={s.hero}>
         <View style={s.heroBadge}><Text style={s.heroBadgeText}>{selected.shortName}</Text></View>

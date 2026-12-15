@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "majormap-opportunities",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["fetch_redirect_error"],
+  "workers_dev": false,
+  "preview_urls": false,
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "ai": { "binding": "AI" },
+  "vars": {
+    "ENABLED": "true",
+    "FREE_PLAN_CONFIRMED": "true",
+    "PB_URL": "https://majormap.duckdns.org",
+    "ALLOW_BRAVE_DISCOVERY": "true",
+    "BRAVE_FREE_PLAN_CONFIRMED": "true"
+  },
+  "secrets": { "required": ["AGGREGATOR_SECRET", "BRAVE_SEARCH_API_KEY"] },
+  "observability": { "enabled": false }
+}

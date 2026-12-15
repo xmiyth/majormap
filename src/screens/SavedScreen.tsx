@@ -17,10 +17,10 @@ export function SavedScreen({ savedIds, onOpenMajor, onToggleSave, onExplore }: 
   return <FlatList data={saved} keyExtractor={major => major.id} style={[s.container, { backgroundColor: isDark ? '#080D18' : '#F6F7FB' }]} contentContainerStyle={s.content}
     ListHeaderComponent={saved.length ? <Text style={[s.subtitle, muted]}>{saved.length} {saved.length === 1 ? 'major' : 'majors'} on your shortlist</Text> : null}
     renderItem={({ item }) => <MajorCard major={item} onPress={() => onOpenMajor(item)} onToggleSave={() => onToggleSave(item)} saved />}
-    ListEmptyComponent={<View style={s.empty}><Feather name="bookmark" size={28} color={muted.color} /><Text style={[s.title, text]}>Keep a few possibilities</Text><Text style={[s.description, muted]}>Tap the bookmark on a major to save it here. Your shortlist can change as you explore.</Text><MotionPressable accessibilityRole="button" style={s.button} onPress={onExplore}><Text style={s.buttonText}>Explore majors</Text></MotionPressable></View>} />;
+    ListEmptyComponent={<View style={s.empty}><Feather name="bookmark" size={28} color={muted.color} /><Text style={[s.title, text]}>Keep a few possibilities</Text><Text style={[s.description, muted]}>Bookmark a major to save it here.</Text><MotionPressable accessibilityRole="button" style={s.button} onPress={onExplore}><Text style={s.buttonText}>Explore majors</Text></MotionPressable></View>} />;
 }
 const s = StyleSheet.create({
-  container: { flex: 1 }, content: { padding: 20, paddingBottom: 32, flexGrow: 1 },
+  container: { flex: 1 }, content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 24, paddingBottom: 40, flexGrow: 1 },
   subtitle: { fontSize: 14, lineHeight: 22, marginBottom: 20 },
   empty: { flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 16, paddingBottom: 60, gap: 14 },
   title: { fontSize: 22, lineHeight: 29, fontWeight: '600', textAlign: 'center' },

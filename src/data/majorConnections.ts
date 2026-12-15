@@ -23,12 +23,25 @@ export const majorConnections: Record<string, string[]> = {
 };
 
 export const extraCareers: Record<string, string[]> = {
+  cybersecurity: ['Information Security Analyst', 'Incident Response Analyst', 'Security Consultant'],
+  finance: ['Financial Risk Specialist', 'Treasury Analyst', 'Credit Analyst'],
+  economics: ['Policy Analyst', 'Economic Research Assistant', 'Pricing Analyst'],
+  nursing: ['School Nurse', 'Occupational Health Nurse', 'Nurse Educator'],
+  education: ['Curriculum Designer', 'Instructional Designer', 'Education Program Coordinator'],
+  marketing: ['Market Research Analyst', 'Digital Marketing Specialist', 'Content Strategist'],
+  architecture: ['Architectural Designer', 'BIM Coordinator', 'Urban Designer'],
+  'environmental-science': ['Environmental Consultant', 'Conservation Scientist', 'Sustainability Analyst'],
+  journalism: ['Data Journalist', 'News Producer', 'Fact Checker'],
+  law: ['Legal Researcher', 'Compliance Analyst', 'Policy Advisor'],
+  animation: ['Storyboard Artist', 'Motion Designer', 'Technical Animator'],
+  'public-health': ['Health Educator', 'Program Evaluator', 'Epidemiology Research Assistant'],
+
   engineering: ['Aerospace Engineer', 'Chemical Engineer', 'Environmental Engineer', 'Industrial Engineer', 'Computer Hardware Engineer'],
   'mechanical-engineering': ['Thermal Engineer', 'Mechanical Design Engineer', 'Test Engineer', 'Manufacturing Engineer'],
   'civil-engineering': ['Transportation Engineer', 'Water Resources Engineer', 'Geotechnical Engineer', 'Construction Engineer'],
   'electrical-engineering': ['Power Systems Engineer', 'Electronics Engineer', 'Controls Engineer', 'RF Engineer'],
   'biomedical-engineering': ['Medical Device Engineer', 'Clinical Engineer', 'Biomechanics Engineer', 'Validation Engineer'],
-  cs: ['Backend Developer', 'Mobile App Developer', 'Systems Programmer', 'Site Reliability Engineer'],
+  cs: ['Information Security Analyst', 'QA Automation Engineer', 'Cloud Engineer', 'Backend Developer', 'Mobile App Developer', 'Systems Programmer', 'Site Reliability Engineer'],
   'data-science': ['Machine Learning Engineer', 'Analytics Engineer', 'Data Visualization Specialist'],
   business: ['Business Analyst', 'Operations Coordinator', 'Account Manager', 'Product Operations Analyst'],
   biology: ['Biological Technician', 'Laboratory Analyst', 'Research Assistant'],

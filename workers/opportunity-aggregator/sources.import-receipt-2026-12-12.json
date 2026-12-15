@@ -1,0 +1,186 @@
+{
+  "reviewDate": "2026-12-12",
+  "database": "https://majormap.duckdns.org",
+  "importer": "workers/opportunity-aggregator/import-sources.mjs",
+  "created": 20,
+  "alreadyPresent": 0,
+  "approved": 1,
+  "pending": 19,
+  "other": 0,
+  "records": [
+    {
+      "name": "Astana Hub",
+      "url": "https://astanahub.com/ru/event/",
+      "id": "5hquw8mvevadpnr",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "QazVolunteer",
+      "url": "https://qazvolunteer.kz/ru/projects",
+      "id": "x1u567cs4z7yxao",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Yessenov Foundation research internships",
+      "url": "https://yessenovfoundation.org/en/about-us/programs/science/research-internships/programma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027/",
+      "id": "mq3vhd3ttd3ye43",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "KBTU events",
+      "url": "https://www.kbtu.kz/en/events",
+      "id": "880sy5x0op3h9ma",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Bolashak scholarships and internships",
+      "url": "https://www.gov.kz/situations/8/intro?lang=ru",
+      "id": "rayz20n5dxbhdx8",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Daryn student competitions",
+      "url": "https://daryn.kz/",
+      "id": "5j5vcjwm0psrgm3",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "First President Foundation competitions",
+      "url": "https://fnn.kz/en/contests",
+      "id": "hgr7k5oc3mj6y3t",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Nazarbayev University research opportunities",
+      "url": "https://aao.nu.edu.kz/research_opportunities",
+      "id": "iwn362he3dkgsap",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Devpost hackathons",
+      "url": "https://devpost.com/hackathons",
+      "id": "k394sa34pfmw5bz",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Major League Hacking season events",
+      "url": "https://www.mlh.com/seasons/2027/events",
+      "id": "hy22cgqf62eaatf",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Outreachy internship announcements",
+      "url": "https://www.outreachy.org/blog/",
+      "id": "pk3ecge16b64tqh",
+      "status": "approved",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Google Summer of Code",
+      "url": "https://summerofcode.withgoogle.com/",
+      "id": "bg1mut4bmy57tzx",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "CERN summer studentship",
+      "url": "https://careers.cern/programmes/summer-studentship/",
+      "id": "ijpicjwxwuid0cn",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "DAAD scholarships",
+      "url": "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/",
+      "id": "m7d1okz21ftmyeq",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Erasmus Mundus Joint Masters",
+      "url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+      "id": "qm0vqifyrf38m1r",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "UN Volunteers",
+      "url": "https://app.unv.org/",
+      "id": "k4d6atff9jik8q9",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Zooniverse research projects",
+      "url": "https://www.zooniverse.org/projects",
+      "id": "eqip9hcas9n38rt",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "NASA International Space Apps Challenge",
+      "url": "https://www.spaceappschallenge.org/",
+      "id": "pjlsq67ztz9vnss",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Technovation Girls",
+      "url": "https://technovationchallenge.org/get-involved/students/",
+      "id": "rilhlbdjigip0lt",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    },
+    {
+      "name": "Breakthrough Junior Challenge",
+      "url": "https://breakthroughjuniorchallenge.org/",
+      "id": "4sz48wyhhnb8u6h",
+      "status": "pending",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    }
+  ],
+  "validation": {
+    "uniqueSources": 20,
+    "kazakhstan": 8,
+    "international": 12,
+    "requestedCategories": 6,
+    "storedConfigDeepEquality": "passed for all 20 records during authenticated read-back",
+    "liveWorkerCollection": {
+      "source": "https://www.outreachy.org/blog/",
+      "passed": true,
+      "announcementLinks": 16,
+      "aiCalls": 0
+    },
+    "remaining": "19 sources pending; see per-source review notes. Approval covers discovery only, not active or verified opportunities."
+  }
+}

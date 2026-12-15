@@ -4,11 +4,11 @@ export const csExamples: Record<string, string> = {
   precise: 'A useful instruction has an action and a measurable amount: "turn left once" can be followed exactly. "Turn a little" requires guessing.',
   route: 'Plan before moving. On a different board, a target one column right and two rows down needs three moves. The order can change, but the destination must be the same. Collect only when you arrive.',
   boundary: 'Debug by comparing expected and actual results. If a counter starts at 4 and one click should add 2, expect 6. A result of 2 suggests the counter was replaced instead of increased.',
-  test: 'Trace a small example by hand: starting at 2 and adding 3 twice gives 2 ? 5 ? 8. Test zero actions, one action, and several actions to catch different mistakes.',
+  test: 'Trace a small example by hand: starting at 2 and adding 3 twice gives 2 → 5 → 8. Test zero actions, one action, and several actions to catch different mistakes.',
   win: 'A condition chooses between outcomes. For a target of 7, score >= 7 accepts both 7 and 8. score == 7 accepts only 7. Pick the rule that matches the goal.',
   predict: 'Work backward from a target. With a target of 8, a score of 2, and 3 points per star, you need 6 more points: two stars. Round up if a partial star would be needed.',
   event: 'An event is something that happens, such as a tap. Its handler changes the app state. A volume button might update volume, then redraw the level indicator. The trigger and the result are different things.',
-  play: 'Predict ? run ? compare. Write down the score you expect after one collection, then check the real score. A game is tested by observing its rules, not just reaching its ending.',
+  play: 'Predict → run → compare. Write down the score you expect after one collection, then check the real score. A game is tested by observing its rules, not just reaching its ending.',
   design: 'Separate appearance from behavior. Changing a character color is visual; changing its movement speed affects difficulty. Change one thing at a time so you can explain its effect.',
   project: 'Make a prediction before experimenting. If a game awards 3 points per token and the target is 8, it takes three tokens. Try a different rule, then check whether the result matches your prediction.',
 };

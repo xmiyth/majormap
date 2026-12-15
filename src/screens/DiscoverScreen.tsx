@@ -18,11 +18,14 @@ type Props = {
   onTryMajor: (major: Major) => void;
   history: Assessment[];
   active?: Assessment;
+  latest?: Assessment;
+  onCompleted?: (answers: Answers) => void;
+  onKeepCurrent?: () => void;
   onSave: (answers: Answers) => Promise<Assessment>;
   onActivate: (assessment: Assessment) => Promise<void>;
 };
 
-export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTryMajor, history, active, onSave, onActivate }: Props) {
+export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTryMajor, history, active, latest, onCompleted, onKeepCurrent, onSave, onActivate }: Props) {
   const { isDark } = useTheme();
   const [answers, setAnswers] = useState<Answers>({});
   const [index, setIndex] = useState(0);
@@ -34,7 +37,7 @@ export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTry
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [transitioning, setTransitioning] = useState(false);
-  const [historyOpen, setHistoryOpen] = useState(false);
+  const [mapOpen, setMapOpen] = useState(false);
   const opacity = useRef(new Animated.Value(1)).current;
   const offset = useRef(new Animated.Value(0)).current;
   const [entering, setEntering] = useState(0);
@@ -80,6 +83,10 @@ export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTry
   useEffect(() => {
     if (active && !Object.keys(answers).length) setTaking(false);
   }, [active?.id]);
+
+  useEffect(() => {
+    if (latest && !Object.keys(answers).length && !selected) { setAnswers({ ...latest.answers }); setFinished(true); setTaking(true); }
+  }, [latest?.id]);
 
   const dimension = dimensions[Math.floor(index / 2)];
   const question = questions[index];
@@ -137,13 +144,14 @@ export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTry
 
   function choose(questionId: string, option: string) {
     if (locked.current) return;
-    setAnswers(current => ({ ...current, [questionId]: option }));
-    advance();
+    const nextAnswers = { ...answers, [questionId]: option };
+    setAnswers(nextAnswers);
+    advance(nextAnswers);
   }
 
-  function advance() {
+  function advance(nextAnswers = answers) {
     transition(() => {
-      if (index === questions.length - 1) setFinished(true);
+      if (index === questions.length - 1) { setFinished(true); onCompleted?.({ ...nextAnswers }); }
       else setIndex(current => current + 1);
     });
   }
@@ -154,29 +162,9 @@ export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTry
     });
   }
 
-  async function save() {
-    setBusy(true); setError('');
-    try {
-      const record = await onSave(answers);
-      setSelected(record); setTaking(false);
-      if (active) setPending(record);
-      else await onActivate(record);
-      scroll.current?.scrollTo({ y: 0, animated: true });
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save assessment. Please retry.');
-    } finally { setBusy(false); }
-  }
-
-  async function activate(record: Assessment) {
-    setBusy(true); setError('');
-    try { await onActivate(record); setPending(undefined); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Could not activate assessment. Please retry.'); }
-    finally { setBusy(false); }
-  }
-
   function retake() {
     setAnswers({}); setIndex(0); setReviewOpen(false); setFinished(false); setTaking(true);
-    setSelected(undefined); setPending(undefined); setError(''); setHistoryOpen(false);
+    setSelected(undefined); setPending(undefined); setError(''); setMapOpen(false);
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
 
@@ -189,30 +177,11 @@ export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTry
 
   return <ScrollView ref={scroll} style={[s.page, isDark && d.page]} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
     <View style={s.header}>
+      {inQuiz && <Text style={[s.title, isDark && d.text]}>Let's find your direction.</Text>}
       {!inQuiz && <Text style={[s.title, isDark && d.text]}>Your major matches</Text>}
-      <Text style={[s.intro, isDark && d.muted]}>{inQuiz
-        ? '24 quick questions. Pick what feels true for you. No right or wrong answers.'
-        : 'Compare your interests with these fields of study.'}</Text>
+      {!inQuiz && button('Retake test', retake, true)}
+      {inQuiz && <Text style={[s.intro, isDark && d.muted]}>24 questions about what you enjoy. No right or wrong answers.</Text>}
     </View>
-
-    {!inQuiz && <View style={[s.notice, isDark && d.surface]}>
-      <Text style={[s.sectionTitle, isDark && d.text]}>Your discovery map is ready!</Text>
-      <Text style={[s.body, isDark && d.muted]}>Revisit your answers or take the full test again whenever your interests change.</Text>
-      {button('Retake test', retake, true)}
-      {button(reviewOpen ? 'Hide answers' : 'View my answers', () => setReviewOpen(value => !value))}
-      {reviewOpen && questions.map((item, i) => {
-        const value = (taking ? answers : shown?.answers ?? answers)[item.id];
-        return <View key={item.id} style={s.reviewRow}><Text style={[s.body, isDark && d.text]}>{i + 1}. {item.text}</Text><Text style={[s.actionText, isDark && d.accent]}>{item.options.find(option => option.id === value)?.label ?? 'Not answered'}</Text></View>;
-      })}
-    </View>}
-
-    {pending && <View style={[s.notice, isDark && d.surface]}>
-      <Text style={[s.sectionTitle, isDark && d.text]}>Replace your active MajorMap?</Text>
-      <Text style={[s.body, isDark && d.muted]}>Use these results on Home and Explore. Your previous assessments will stay in history.</Text>
-      {button('Confirm replacement', () => void activate(pending), true)}
-      {button('Keep current MajorMap', () => setPending(undefined))}
-      {!!error && <Text accessibilityRole="alert" style={[s.error, isDark && d.error]}>{error}</Text>}
-    </View>}
 
     {inQuiz && <View style={s.progressSection}>
       <View style={s.row}>
@@ -242,36 +211,29 @@ export function DiscoverScreen({ owner, isSignedIn, onSignUp, onOpenMajor, onTry
       </View>}
 
       {taking && finished && <>
-        <Text style={[s.sectionTitle, isDark && d.text]}>Your Top 5</Text>
         <MatchResults matches={preview} onOpenMajor={onOpenMajor} onTryMajor={onTryMajor} />
-        <View style={[s.notice, isDark && d.surface]}>
-          <Text style={[s.sectionTitle, isDark && d.text]}>Save your results</Text>
-          <Text style={[s.body, isDark && d.muted]}>Save this assessment to revisit your matches and personalize your MajorMap.</Text>
-          {isSignedIn ? button(busy ? 'Saving...' : 'Save assessment', () => void save(), true) : button('Sign in to save your MajorMap', onSignUp, true)}
-          {button('Review answers', () => { setFinished(false); setIndex(0); setReviewOpen(false); scroll.current?.scrollTo({ y: 0, animated: false }); })}
-        </View>
       </>}
 
       {!taking && shown && <>
-        <Text style={[s.savedLabel, isDark && d.muted]}>{shown.id === active?.id ? 'Your active MajorMap' : 'Saved assessment'} · {new Date(shown.completedAt).toLocaleDateString()}</Text>
         {shown.modelVersion !== MODEL_VERSION && <Text style={[s.body, isDark && d.muted, s.versionNote]}>Scores updated from your saved answers. Your original assessment is preserved.</Text>}
         {!!shown.scoreError && <Text accessibilityRole="alert" style={[s.error, isDark && d.error]}>{shown.scoreError}</Text>}
         <MatchResults matches={shown.results} onOpenMajor={onOpenMajor} onTryMajor={onTryMajor} />
-        {shown.id !== active?.id && button('Use this assessment', () => active ? setPending(shown) : void activate(shown), true)}
       </>}
     </Animated.View>
 
     {!!error && !pending && <Text accessibilityRole="alert" style={[s.error, isDark && d.error]}>{error}</Text>}
-    {history.length > 0 && !inQuiz && <View style={s.history}>
-      <MotionPressable accessibilityRole="button" accessibilityState={{ expanded: historyOpen }} onPress={() => setHistoryOpen(value => !value)} style={s.row}>
-        <Text style={[s.sectionTitle, isDark && d.text]}>Assessment history ({history.length})</Text>
-        <Text style={[s.actionText, isDark && d.accent]}>{historyOpen ? 'Hide' : 'View'}</Text>
-      </MotionPressable>
-      {historyOpen && history.map(record => <View key={record.id}>{button(
-        `${new Date(record.completedAt).toLocaleString()}${record.id === active?.id ? ' · Active' : ''}`,
-        () => { setSelected(record); setTaking(false); setPending(undefined); scroll.current?.scrollTo({ y: 0, animated: true }); },
-      )}</View>)}
+    {!inQuiz && <View style={[s.notice, isDark && d.surface]}>
+      <MotionPressable accessibilityRole="button" accessibilityState={{ expanded: mapOpen }} onPress={() => setMapOpen(value => !value)} style={s.row}>
+      <Text style={[s.sectionTitle, isDark && d.text]}>Your discovery map</Text>
+      <Text style={[s.actionText, isDark && d.accent]}>{mapOpen ? "Hide" : "View"}</Text></MotionPressable>
+      {mapOpen && <>
+      {button(reviewOpen ? 'Hide answers' : 'View my answers', () => setReviewOpen(value => !value))}
+      {reviewOpen && questions.map((item, i) => {
+        const value = (taking ? answers : shown?.answers ?? answers)[item.id];
+        return <View key={item.id} style={s.reviewRow}><Text style={[s.body, isDark && d.text]}>{i + 1}. {item.text}</Text><Text style={[s.actionText, isDark && d.accent]}>{item.options.find(option => option.id === value)?.label ?? 'Not answered'}</Text></View>;
+      })}</>}
     </View>}
+
   </ScrollView>;
 }
 
@@ -279,7 +241,7 @@ const s = StyleSheet.create({
   reviewRow: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: '#DDE2EE', gap: 6 },
 
   page: { flex: 1, backgroundColor: '#F6F7FB' },
-  content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 44, maxWidth: 680, width: '100%', alignSelf: 'center' },
+  content: { paddingHorizontal: 24, paddingTop: 24, paddingBottom: 44, maxWidth: 760, width: '100%', alignSelf: 'center' },
   header: { marginBottom: 18 },
   eyebrow: { color: '#596BCB', fontSize: 10, fontWeight: '800', letterSpacing: 1.6, marginBottom: 12 },
   title: { color: '#182343', fontSize: 28, lineHeight: 34, fontWeight: '800', marginBottom: 6 },
@@ -297,7 +259,7 @@ const s = StyleSheet.create({
   partLabel: { color:'#69748A',fontSize:12,lineHeight:18,fontWeight:'700',marginBottom:8 },
   experienceLabel: { marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: '#E2E6EF' },
   options: { gap: 9 },
-  option: { minHeight: 50, flexDirection: 'row', alignItems: 'center', borderWidth: 2, borderBottomWidth: 4, borderColor: '#E1E5ED', borderRadius: 16, paddingVertical: 13, paddingHorizontal: 15, backgroundColor: '#FFF' },
+  option: { minHeight: 60, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderBottomWidth: 2, borderColor: '#E1E5ED', borderRadius: 16, paddingVertical: 13, paddingHorizontal: 15, backgroundColor: '#FFF' },
   optionText: { flex: 1, color: '#48536A', fontSize: 15, lineHeight: 21, fontWeight: '600' },
   radio: { display: 'none' },
   radioSelected: { borderColor: '#6574E8', backgroundColor: '#6574E8' },

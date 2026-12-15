@@ -1,0 +1,51 @@
+{
+  "checkedAt": "2026-12-13T07:18:37.519Z",
+  "mode": "Live public-provider discovery, no AI, no database writes",
+  "results": [
+    {
+      "country": "Japan",
+      "city": "Tokyo",
+      "diagnostics": [
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-unsupported-city"
+      ],
+      "localStatus": "unsupported-city",
+      "opportunities": [],
+      "openAgendaAccepted": 0
+    },
+    {
+      "country": "Germany",
+      "city": "Berlin",
+      "diagnostics": [
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked"
+      ],
+      "localStatus": "checked",
+      "opportunities": [
+        {
+          "title": "Studio Hours: Build Together",
+          "city": "Berlin",
+          "country": "Germany",
+          "category": "Workshops",
+          "start": "2026-12-15T13:00:00.000Z",
+          "url": "https://www.hackathonmaxxing.com/event/berlin-dec15-studio-hours"
+        }
+      ],
+      "openAgendaAccepted": 0
+    },
+    {
+      "country": "Brazil",
+      "city": "São Paulo",
+      "diagnostics": [
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-coverage-pending"
+      ],
+      "localStatus": "coverage-pending",
+      "opportunities": [],
+      "openAgendaAccepted": 0
+    }
+  ]
+}

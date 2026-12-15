@@ -18,12 +18,14 @@ const privacySections: Section[] = [
     title: '1. Information we collect',
     paragraphs: [
       'MajorMap collects account information such as your name, username, email address and password credentials. We also collect profile and academic information you provide, including grade, school, GPA, SAT or PSAT scores, interests, saved majors, biography and optional social links.',
+      'At account creation, we ask you to select your country, city and education level. If your city is not listed, you can select country only. These are details you enter manually; MajorMap does not request device location permission or collect GPS coordinates, a street address or background location through this feature.',
       'When you join a school community, we store that membership and any messages you send. We also store the users you choose to block and reports you submit, including the selected reason and optional details. We may also receive basic technical information needed to operate and secure the service, such as request logs and device or session identifiers.',
     ],
   },
   {
     title: '2. How we use information',
     paragraphs: [
+      'We use your selected country, city and education level to personalize Opportunities: country determines local matches, while city and education level help rank recommendations. Opportunities reuses your signup answers without asking you to enter them again.',
       'We use your information to create and secure your account, personalize major recommendations, save your preferences, provide school communities, display eligible school rankings, deliver chat messages, hide blocked users, review reports, prevent abuse and maintain the service.',
     ],
   },
@@ -31,6 +33,7 @@ const privacySections: Section[] = [
     title: '3. What other users can see',
     paragraphs: [
       'Signed-in users may see limited public profile information such as your name, username, grade, school, interests and current practice streak. Members of a school community can see the information disclosed when you join, including your name, username, grade, school, GPA and optional test scores. If you enable Share profile details, joined school members can also see your biography and optional Instagram, LinkedIn and public Gmail details. Joined members can see messages you post in that school chat.',
+      'Your selected signup country and city are not displayed on public profiles or in school chats by this feature.',
       'Do not post private contact information or anything you do not want other community members to read.',
       'Your block list is private to your account. Reports are available to you and MajorMap administrators for safety review; they are not displayed on the reported user\'s profile.',
     ],
@@ -39,6 +42,7 @@ const privacySections: Section[] = [
     title: '4. Services and storage',
     paragraphs: [
       'MajorMap stores account and community data in its self-hosted PocketBase service. Your device stores your login session and appearance preference. During school search, your search terms may be sent to public school-directory services, including NCES and Kazakhstan eGov sources, to return matching schools.',
+      'Your signup location and education level are stored with your account in PocketBase. Opportunity bookmarks are stored on your device for that account. Older versions may also have stored location and education preferences on that device; those saved preferences may still be used when account details are unavailable. Country and city searches in the signup picker use a bundled list and are not sent to a geolocation or map provider.',
       'We use reasonable safeguards, including encrypted HTTPS connections, but no internet service can guarantee absolute security.',
     ],
   },
@@ -51,6 +55,7 @@ const privacySections: Section[] = [
   {
     title: '6. Your choices',
     paragraphs: [
+      'To request correction or deletion of your saved signup location or education level, contact mrrawapple@gmail.com. Account deletion removes these details from the account, subject to the retention limits above. Device-stored opportunity preferences and bookmarks may remain until you clear the app or browser site data; signing out does not remove them.',
       'You can update your profile and academic information, leave a school community, sign out or delete your account from Settings. You may contact us to ask about access, correction or deletion of your information.',
     ],
   },
@@ -131,7 +136,7 @@ export function LegalDocumentModal({ document, onClose }: Props) {
       <ScrollView contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
         <Text style={[s.brand, isDark && d.accent]}>MAJORMAP</Text>
         <Text style={[s.title, isDark && d.text]}>{title}</Text>
-        <Text style={[s.effective, isDark && d.muted]}>Effective August 12, 2026</Text>
+        <Text style={[s.effective, isDark && d.muted]}>Effective {document === 'privacy' ? 'December 5, 2026' : 'August 12, 2026'}</Text>
         <Text style={[s.intro, isDark && d.muted]}>{document === 'terms' ? 'These terms explain the rules for using MajorMap.' : 'This policy explains how MajorMap collects, uses and protects personal information.'}</Text>
         {sections.map((section) => <View key={section.title} style={[s.section, isDark && d.card]}>
           <Text style={[s.sectionTitle, isDark && d.text]}>{section.title}</Text>

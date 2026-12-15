@@ -1,0 +1,25 @@
+﻿// All standard Brave attempts must reserve here before any network request.
+function value(r){try{return JSON.parse(r.getString('value') || '{}');}catch(_){return {};}}
+function record(app,key){var r=app.findRecordsByFilter('opportunity_pipeline_state','key = {:key}','',1,0,{key:key})[0];if(!r){r=new Record(app.findCollectionByNameOrId('opportunity_pipeline_state'));r.set('key',key);r.set('value',{});}return r;}
+function permit(app,input){var out={allowed:false,reason:'not-authorized'};app.runInTransaction(function(tx){
+ var lock=record(tx,'lease'),lease=value(lock),now=Date.now();
+ if(!input.token || !$security.equal(input.token,lease.token || '') || lease.until<now || lease.type!=='discover' || !lease.allowBrave || lease.braveUsed)return;
+ var month=new Date(now).toISOString().slice(0,7),r=record(tx,'brave-month:'+month),v=value(r);
+ if(v.blocked){out.reason='provider-blocked';return;}if(v.pending){out.reason='unresolved-attempt';return;}if(v.retryAt>now){out.reason='provider-backoff';return;}
+ if(!Number.isInteger(v.attempts || 0) || (v.attempts || 0)>=900){out.reason='monthly-cap';return;}
+ v.attempts=(v.attempts || 0)+1;v.pending=$security.randomString(32);v.lastAttemptAt=now;
+ lease.braveUsed=true;lease.braveMonth=month;lock.set('value',lease);tx.save(lock);r.set('value',v);tx.save(r);
+ var daily=record(tx,'budget'),d=value(daily);d.brave=(d.brave || 0)+1;daily.set('value',d);tx.save(daily);
+ out={allowed:true,month:month,permit:v.pending,remaining:900-v.attempts};
+ });return out;}
+function report(app,input){var out={recorded:false};app.runInTransaction(function(tx){
+ if(!/^\d{4}-\d{2}$/.test(input.month || ''))return;
+ var r=record(tx,'brave-month:'+input.month),v=value(r);
+ if(!input.permit || !v.pending || !$security.equal(input.permit,v.pending))return;
+ var statuses=['ok','credits-exhausted','auth-failed','rate-limited','request-failed'];if(statuses.indexOf(input.status)<0)return;
+ v.pending='';v.lastStatus=input.status;v.reportedAt=Date.now();
+ if(input.status==='credits-exhausted'||input.status==='auth-failed')v.blocked=true;
+ if(input.status==='rate-limited')v.retryAt=Math.max(Date.now()+60000,Math.min(Date.now()+31*86400000,Number(input.retryAt)||0));
+ r.set('value',v);tx.save(r);out.recorded=true;
+ });return out;}
+module.exports={permit:permit,report:report};

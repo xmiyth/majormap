@@ -1,0 +1,251 @@
+[
+  {
+    "url": "https://www.studyymap.com/api/competitions?category=arts_design",
+    "status": "approved",
+    "config": {
+      "name": "studymap student catalog arts_design",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://www.studyymap.com/api/competitions?category=coding",
+    "status": "approved",
+    "config": {
+      "name": "studymap student catalog coding",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://www.studyymap.com/api/competitions?category=mathematics",
+    "status": "approved",
+    "config": {
+      "name": "studymap student catalog mathematics",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://www.studyymap.com/api/competitions?category=scholarship",
+    "status": "approved",
+    "config": {
+      "name": "studymap student catalog scholarship",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://www.studyymap.com/api/competitions?category=research",
+    "status": "approved",
+    "config": {
+      "name": "studymap student catalog research",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://www.studyymap.com/api/competitions?category=stem",
+    "status": "approved",
+    "config": {
+      "name": "studymap student catalog stem",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://www.studyymap.com/api/competitions?category=business",
+    "status": "approved",
+    "config": {
+      "name": "studymap student catalog business",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://hackalendar.com/api/events?theme=student",
+    "status": "approved",
+    "config": {
+      "name": "hackalendar student catalog ",
+      "kind": "listing",
+      "adapter": "hackalendar",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://hackalendar.com/api/",
+      "permissionNotes": "Public documentation expressly invites building with free structured event data. Organizer registration links and attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://hackalendar.com/api"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://scistarter.org/p/finder?format=json&q=online",
+    "status": "approved",
+    "config": {
+      "name": "scistarter student catalog ",
+      "kind": "listing",
+      "adapter": "scistarter",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://scistarter.org/p/",
+      "permissionNotes": "API data licensed CC BY-SA 4.0. Powered by SciStarter attribution and licence retained; only public project fields copied.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://scistarter.org/api",
+          "https://scistarter.org/api/key"
+        ]
+      }
+    }
+  },
+  {
+    "url": "https://www.studyymap.com/api/competitions?age=16&region=international",
+    "status": "approved",
+    "config": {
+      "name": "StudyMap international teen opportunities",
+      "kind": "listing",
+      "adapter": "studymap",
+      "scope": "global",
+      "country": "",
+      "city": "",
+      "permittedPrefix": "https://www.studyymap.com/api/",
+      "permissionNotes": "Documented public API for reuse; repository MIT licence. Attribution retained.",
+      "trustedOfficial": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "review": {
+        "checkedAt": "2026-12-13",
+        "permissionStatus": "permitted-public-api",
+        "evidenceUrls": [
+          "https://www.studyymap.com/docs/competitions-api",
+          "https://github.com/StudentSuite/StudyMap/blob/main/LICENSE"
+        ]
+      }
+    }
+  }
+]

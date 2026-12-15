@@ -1,3 +1,4 @@
+import type { OpportunityPreferences } from './opportunities';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
 import PocketBase, { AsyncAuthStore, RecordModel } from 'pocketbase';
@@ -43,6 +44,7 @@ export function pocketBaseErrorMessage(error: unknown, fallback: string) {
 }
 
 export type PocketBaseUserRecord = RecordModel & {
+  opportunityPreferences?: OpportunityPreferences;
   username?: string;
   name?: string;
   grade?: string;

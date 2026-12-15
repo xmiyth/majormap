@@ -1,0 +1,177 @@
+[
+  {
+    "id": "google-internships",
+    "file": "assets/opportunities/google-internships.png",
+    "url": "https://www.gstatic.com/hiring/CportalUi/meta/og_image_google_careers.png",
+    "source": "https://www.google.com/about/careers/applications/internships",
+    "bytes": 28684
+  },
+  {
+    "id": "nasa-ostem-summer-2027",
+    "file": "assets/opportunities/nasa-ostem-summer-2027.jpg",
+    "url": "https://www.nasa.gov/wp-content/uploads/2023/01/nasa-interns-hs-worm.jpg",
+    "source": "https://www.nasa.gov/learning-resources/internship-programs/",
+    "bytes": 281568
+  },
+  {
+    "id": "forage-robotics",
+    "file": "assets/opportunities/forage-robotics.jpg",
+    "url": "https://cdn.theforage.com/vinternships/companyassets/3w79S9RRBtn9noDWZ/CZosvfoGXABq9g8HK/1733336121272/Forage%20Program%20card%20%20(3).jpg",
+    "source": "https://www.theforage.com/simulations/johnson-and-johnson/robotics-controls-aozc",
+    "bytes": 194260
+  },
+  {
+    "id": "forage-banking",
+    "file": "assets/opportunities/forage-banking.png",
+    "url": "https://cdn.theforage.com/vinternships/companyassets/fMCqmt8qR4G85Puue/J6Md4cccXnq7kokNB/1656477646058/BOA.png",
+    "source": "https://www.theforage.com/simulations/bank-of-america/investment-banking-bwp7",
+    "bytes": 287287
+  },
+  {
+    "id": "forage-security",
+    "file": "assets/opportunities/forage-security.jpg",
+    "url": "https://cdn.theforage.com/vinternships/companyassets/CA4pBqsy4b4PdyaBP/Y3PDZbifKwLAmaeET/1750559032703/pwc-cybersecurity.jpg",
+    "source": "https://www.theforage.com/simulations/pwc-us/cybersecurity-consulting-sr1m",
+    "bytes": 445672
+  },
+  {
+    "id": "google-skillshop",
+    "file": "assets/opportunities/google-skillshop.webp",
+    "url": "https://www.gstatic.com/marketing-cms/assets/images/9f/3f/fe2a1e3447afbbd1f25fa6a1e7d2/skillshop-home-1-new.webp=n-w1453-h700-fcrop64=1,02770000ffffffff-rw",
+    "source": "https://skillshop.withgoogle.com/",
+    "bytes": 11678
+  },
+  {
+    "id": "ibm-skillsbuild",
+    "file": "assets/opportunities/ibm-skillsbuild.jpg",
+    "url": "https://skillsbuild.org/api/social-image/2026/07/HighSchool_FB_LinkedIn_v3.jpg",
+    "source": "https://skillsbuild.org/high-school",
+    "bytes": 222677
+  },
+  {
+    "id": "nasa-planet-hunters",
+    "file": "assets/opportunities/nasa-planet-hunters.jpg",
+    "url": "https://science.nasa.gov/wp-content/uploads/2023/12/planet-hunter-tess-logo.jpeg",
+    "source": "https://science.nasa.gov/citizen-science/planet-hunters-tess/",
+    "bytes": 42825
+  },
+  {
+    "id": "nasa-galaxy-zoo",
+    "file": "assets/opportunities/nasa-galaxy-zoo.jpg",
+    "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/citizen-science/projects/galaxy-zoo-logo.jpeg?w=250&h=250&fit=clip",
+    "source": "https://science.nasa.gov/citizen-science/galaxy-zoo/",
+    "bytes": 11341
+  },
+  {
+    "id": "nasa-snapshot-wisconsin",
+    "file": "assets/opportunities/nasa-snapshot-wisconsin.png",
+    "url": "https://assets.science.nasa.gov/dynamicimage/assets/science/cds/general/images/2023/04/Bull_elk_Project_Snapshot_trail_cam_image_near_Clam_Lake_Wisconsin.png?w=660&h=373&fit=clip",
+    "source": "https://science.nasa.gov/citizen-science/snapshot-wisconsin/",
+    "bytes": 564994
+  },
+  {
+    "id": "mit-ocw",
+    "file": "assets/opportunities/mit-ocw.png",
+    "url": "https://ocw.mit.edu/static_shared/images/ocw_logo_white_on_black.dc6662ab918cec1c2f31.png",
+    "source": "https://ocw.mit.edu/about/",
+    "bytes": 12112
+  },
+  {
+    "id": "global-appathon-2027",
+    "file": "assets/opportunities/global-appathon-2027.png",
+    "url": "https://globalappathon.org/wp-content/uploads/2026/01/E_2018_SDG_Poster_with_UN_emblem-616x476-1.png",
+    "source": "https://globalappathon.org/",
+    "bytes": 171504
+  },
+  {
+    "id": "mlh-open-source-dec-2026",
+    "file": "assets/opportunities/mlh-open-source-dec-2026.jpg",
+    "url": "https://framerusercontent.com/images/IozWJPAHEVfK29yuPhYojswr5KE.jpg",
+    "source": "https://ghw.mlh.com/events/open-source-copy",
+    "bytes": 116258
+  },
+  {
+    "id": "hackclub-explorables",
+    "file": "assets/opportunities/hackclub-explorables.png",
+    "url": "https://explorables.hackclub.com/og-image.png",
+    "source": "https://explorables.hackclub.com/",
+    "bytes": 419992
+  },
+  {
+    "id": "stanford-aimi-2027",
+    "file": "assets/opportunities/stanford-aimi-2027.jpg",
+    "url": "https://aimi.stanford.edu/sites/g/files/sbiybj20451/files/styles/card_1192x596/public/media/image/3k4a3857_copy_rev_0.jpg?h=a1e1a043&itok=MovMVcbC",
+    "source": "https://aimi.stanford.edu/education/summer-research-internship",
+    "bytes": 147323
+  },
+  {
+    "id": "kz-economics-2027",
+    "file": "assets/opportunities/kz-economics-2027.jpg",
+    "url": "https://econolympiad.kz/img/og-cover.jpg",
+    "source": "https://econolympiad.kz/",
+    "bytes": 189154
+  },
+  {
+    "id": "kz-gamepreneurs-dec-2026",
+    "file": "assets/opportunities/kz-gamepreneurs-dec-2026.jpg",
+    "url": "https://cdn4.telesco.pe/file/g9Sopd_TVrRR3ubp6l2p-s82-RYNitI7a4vcuW4ja4i7DAXRRVAnCEjpc5pDQj3ovb-fl1bOgELPYOvpCXb5I4SnQ1lQZWz_SWLjqPB3Tgx6BVPdnmrVEP8mo3pwtL1VubK0WRIguYgL0VXtcQmgjlW2-G-g-eA9fm8syWUT96wHDWdTjSKXlNVUpk0LtIu14o_2Qo1l0PIJRp69CoiJPwIK51uy3dM2Yhggk599WPe0WOeUmCi88u51sV9_MC6jWeEEx6QJmVJBO9-B7Xj7na-PjmxmOow361YA-JINzOXK31-xWk25HkysLHan8pLfc-5eCvFgvsu9Il9URP4KTQ",
+    "source": "https://t.me/astana_hub/7554",
+    "bytes": 8572
+  },
+  {
+    "id": "checkpoint-games-2027",
+    "file": "assets/opportunities/checkpoint-games-2027.png",
+    "url": "https://one.checkpointhacks.org/assets/og-image.png",
+    "source": "https://one.checkpointhacks.org/",
+    "bytes": 147511
+  },
+  {
+    "id": "forgehacks-dec-2026",
+    "file": "assets/opportunities/forgehacks-dec-2026.png",
+    "url": "https://forgehacks.dev/cinder.png",
+    "source": "https://www.forgehacks.dev/",
+    "bytes": 903882
+  },
+  {
+    "id": "blue-ocean-2027",
+    "file": "assets/opportunities/blue-ocean-2027.jpg",
+    "url": "https://blueoceancompetition.org/wp-content/uploads/2022/09/Take-Part.jpg",
+    "source": "https://blueoceancompetition.org/compete/",
+    "bytes": 70459
+  },
+  {
+    "id": "sony-youth-2027",
+    "file": "assets/opportunities/sony-youth-2027.jpg",
+    "url": "https://www.worldphoto.org/sites/default/files/styles/social_card/public/image_media-files-05/Youth_0.jpg?h=4bfe631c&itok=2W3_vX-Q",
+    "source": "https://www.worldphoto.org/sony-world-photography-awards/youth",
+    "bytes": 19983
+  },
+  {
+    "id": "ghana-phenopulse",
+    "file": "assets/opportunities/ghana-phenopulse.png",
+    "url": "https://panoptes-uploads.zooniverse.org/project_avatar/b19cb954-622a-4c61-891b-f51e1b29affb.png",
+    "source": "https://www.zooniverse.org/projects/bofosubamfo/ghanaphenopulse",
+    "bytes": 62823
+  },
+  {
+    "id": "savanna-spy-sound",
+    "file": "assets/opportunities/savanna-spy-sound.jpg",
+    "url": "https://panoptes-uploads.zooniverse.org/project_avatar/18dd69d9-27bb-4900-9335-211d2f7b6d2b.jpeg",
+    "source": "https://www.zooniverse.org/projects/creisdorf/savanna-spy-sound",
+    "bytes": 63449
+  },
+  {
+    "id": "harvard-cs50x",
+    "file": "assets/opportunities/harvard-cs50x.jpg",
+    "url": "https://cs50.harvard.edu/x/2026/assets/sanders.jpg",
+    "source": "https://cs50.harvard.edu/x/",
+    "bytes": 422356
+  },
+  {
+    "id": "mit-architecture-design",
+    "file": "assets/opportunities/mit-architecture-design.jpg",
+    "url": "https://ocw.mit.edu/courses/4-111-introduction-to-architecture-environmental-design-spring-2014/b8ed9900fbd0f1085de7b220cd6454a2_4-111s14.jpg",
+    "source": "https://ocw.mit.edu/courses/4-111-introduction-to-architecture-environmental-design-spring-2014/",
+    "bytes": 10343
+  }
+]

@@ -1,115 +1,137 @@
-import { MotionPressable } from './MotionPressable';
+import { CareerDetailContent } from './CareerDetailContent';
+import { BackButton } from './BackButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-import { Text } from './Typography';
+import { MatchRing } from './MatchRing';
+import { MotionReveal } from './MotionReveal';
+import { MotionPressable } from './MotionPressable';
+import { Text, TextInput } from './Typography';
 import { majors } from '../data/majors';
+import { resolveAPCourses } from '../data/apCourses';
 import { Major } from '../types';
 import { useTheme } from '../lib/theme';
+import { useReducedMotion } from '../lib/useReducedMotion';
+import { Answers } from '../lib/matching';
 import { challengeForMajor } from '../data/majorChallenges';
 import { ChallengeAttempt } from '../lib/useChallengeAttempts';
 import { MajorEvidenceSummary } from './MajorEvidenceSummary';
 import { APCourseSheet, APCourseSheetHandle } from './APCourseSheet';
-type CommunityMember = { name:string; username:string; grade?:string; school?:string; interests?:string[]; dailySatStreak?:number };
-type Props = { hasAssessment:boolean; reviewed:boolean; error:string; onReviewed:()=>Promise<void>; selected:Major|null; setSelected:(major:Major)=>void; onClose:()=>void; savedIds:string[]; onToggleSave:(major:Major)=>void; isSignedIn:boolean; communityMembers:CommunityMember[]; attempts:ChallengeAttempt[]; matchScore?:number|null; onTryMajor:(major:Major)=>void };
-export function MajorDetail({hasAssessment,reviewed,error,onReviewed,selected,setSelected,onClose,savedIds,onToggleSave,isSignedIn,communityMembers,attempts,matchScore,onTryMajor}:Props) {
- const {isDark}=useTheme(); const detailScroll=useRef<ScrollView>(null);
- const [apCourse, setAPCourse] = useState<string | null>(null);
- const apSheet = useRef<APCourseSheetHandle>(null);
- const closeAP = useCallback(() => setAPCourse(null), []);
- useEffect(() => { setAPCourse(null); }, [selected?.id]);
- const interested=selected?communityMembers.filter(m=>m.interests?.includes(selected.title)):[];
- return (
-    <Modal visible={!!selected} animationType="slide" onRequestClose={() => apCourse ? apSheet.current?.close() : onClose()}>
-      <View style={{ flex: 1 }}>
-      {selected && <ScrollView ref={detailScroll} scrollEnabled={!apCourse} accessibilityElementsHidden={!!apCourse} importantForAccessibility={apCourse ? 'no-hide-descendants' : 'auto'} style={[s.detailPage, isDark && d.page]} contentContainerStyle={s.detailContent}>
-        <MotionPressable onPress={() => onClose()}><Text style={[s.back, isDark && d.accentText]}>Back to majors</Text></MotionPressable>
-        <View style={[s.detailHero, { backgroundColor: selected.color }]}>
-          <Text style={s.detailCategory}>{selected.category.toUpperCase()}</Text>
-          <Text style={s.detailTitle}>{selected.title}</Text>
-          <Text style={s.detailSub}>{selected.subtitle}</Text>
+import { MajorMatchSection } from './MajorMatchSection';
+import { schoolSubjectAction } from '../data/learningDetails';
+import { specializationFocus } from '../data/specializationFocus';
+import { careerDetail, verifiedCareers } from '../data/careerDetails';
+import { activityGuides, dimensionLabel, emphasisFor, guideFor, learningTopics, majorProfile, opportunityTopicFor, relatedDifference, relevantOpportunities } from '../lib/majorDetailModel';
+import { Opportunity } from '../lib/opportunities';
+
+type CommunityMember = { name: string; username: string; interests?: string[] };
+type Props = { hasAssessment: boolean; reviewed: boolean; error: string; onReviewed: () => Promise<void>; selected: Major | null; setSelected: (major: Major) => void; onClose: () => void; savedIds: string[]; onToggleSave: (major: Major) => void; isSignedIn: boolean; communityMembers: CommunityMember[]; attempts: ChallengeAttempt[]; matchScore?: number | null; onTryMajor: (major: Major) => void; answers?: Answers; profileInterests?: string[]; owner?: string; onAssessment?: () => void; onOpportunities?: (topic: string) => void };
+type Detail = { kind: 'career'; title: string } | { kind: 'specialization'; title: string } | { kind: 'opportunity'; item: Opportunity } | { kind: 'challenge' };
+const sections = ['Overview', 'Try It', 'AP Courses', 'Careers', 'Your Match', 'Major Profile', 'Right for You', 'Learning', 'Specializations', 'Preparation', 'Opportunities', 'Related'];
+
+export function MajorDetail(props: Props) {
+  const { selected, savedIds, setSelected, onClose, isSignedIn, onToggleSave } = props;
+  const { isDark } = useTheme();
+  const reduced = useReducedMotion();
+  const scroll = useRef<ScrollView>(null);
+  const offsets = useRef<Record<string, number>>({});
+  const nav = useRef<ScrollView>(null);
+  const navOffsets = useRef<Record<string, number>>({});
+  const [heroVisible, setHeroVisible] = useState(true);
+  const [heroMatch, setHeroMatch] = useState<{ id: string; score: number | null; complete: boolean }>({ id: '', score: null, complete: false });
+  const updateHeroMatch = useCallback((id: string, score: number | null, complete: boolean) => setHeroMatch(previous => previous.id === id && previous.score === score && previous.complete === complete ? previous : { id, score, complete }), []);
+  const [active, setActive] = useState('Overview');
+  const [apCourse, setAPCourse] = useState<string | null>(null);
+  const apSheet = useRef<APCourseSheetHandle>(null);
+  const [detail, setDetail] = useState<Detail | null>(null);
+  const [reflection, setReflection] = useState('');
+  const [challengeDone, setChallengeDone] = useState(false);
+  const [linkError, setLinkError] = useState('');
+  const closeAP = useCallback(() => setAPCourse(null), []);
+  useEffect(() => { setAPCourse(null); setDetail(null); setActive('Overview'); setHeroVisible(true); setReflection(''); setChallengeDone(false); scroll.current?.scrollTo({ y: 0, animated: false }); }, [selected?.id]);
+  useEffect(() => { nav.current?.scrollTo({ x: Math.max(0, (navOffsets.current[active] ?? 0) - 16), animated: !reduced }); }, [active, reduced]);
+  const ink = { color: isDark ? '#F2F5FC' : '#24324B' };
+  const muted = { color: isDark ? '#A5B1C7' : '#68758B' };
+  const accent = { color: isDark ? '#B5BFFF' : '#4056C6' };
+  const background = { backgroundColor: isDark ? '#0C1423' : '#FFFFFF' };
+  const line = { borderColor: isDark ? '#2B374D' : '#E6EAF1' };
+  const jump = (name: string) => { setActive(name); scroll.current?.scrollTo({ y: Math.max(0, (offsets.current[name] ?? 0) - 58), animated: !reduced }); };
+  const selectMajor = (major: Major) => { offsets.current = {}; setSelected(major); };
+  const toggleSave = () => { if (!selected) return; if (!isSignedIn) { Alert.alert('Sign up required', 'You have to sign up to save majors.'); return; } onToggleSave(selected); };
+  const openLink = async (url: string) => { setLinkError(''); try { await Linking.openURL(url); } catch { setLinkError('Could not open this link. Please try again.'); } };
+  function action(label: string, onPress: () => void, primary = false) { return <MotionPressable accessibilityRole="button" onPress={onPress} style={[s.action, primary && s.primary]}><Text style={[s.actionText, primary ? { color: '#FFFFFF' } : accent]}>{label}</Text></MotionPressable>; }
+  function section(name: string, title: string, children: React.ReactNode) { return <View key={name} onLayout={event => { offsets.current[name] = event.nativeEvent.layout.y; }} style={[s.section, line]}><Text accessibilityRole="header" style={[s.heading, ink]}>{title}</Text>{children}</View>; }
+  function body(text: string) { return <Text style={[s.body, muted]}>{text}</Text>; }
+  function row(title: string, description: string, onPress: () => void, label = title) { return <MotionPressable key={title} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={[s.linkRow, line]}><View style={s.rowCopy}><Text style={[s.rowTitle, ink]}>{title}</Text>{!!description && <Text style={[s.small, muted]}>{description}</Text>}</View><Feather name="chevron-right" size={17} color={isDark ? '#A5B1C7' : '#7D8AA0'} /></MotionPressable>; }
+  const guide = selected ? guideFor(selected) : null;
+  const featuredCareer = selected?.careers.find(title => verifiedCareers[title]);
+  const featuredStats = featuredCareer ? verifiedCareers[featuredCareer] : null;
+  const existingChallenge = selected ? challengeForMajor(selected.id) : undefined;
+  const hidden = !!apCourse || !!detail;
+  const career = selected && detail?.kind === 'career' ? careerDetail(detail.title, selected) : null;
+  const specialization = selected && detail?.kind === 'specialization' ? majors.find(m => m.title.toLowerCase() === detail.title.toLowerCase()) : null;
+  const availableSections = sections.filter(name => name !== 'Specializations' || !!selected?.specializations?.length).filter(name => name !== 'Related' || !!selected?.related.length);
+  return <Modal visible={!!selected} animationType={reduced ? 'none' : 'slide'} onRequestClose={() => apCourse ? apSheet.current?.close() : detail ? setDetail(null) : onClose()}>
+    <View style={[s.page, background]}>
+      {selected && guide && <View style={[s.toolbar, background, line]} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}><BackButton label="All majors" onPress={onClose} /><MotionPressable accessibilityRole="button" accessibilityLabel={`${savedIds.includes(selected.id) ? 'Unsave' : 'Save'} ${selected.title}`} accessibilityState={{ selected: savedIds.includes(selected.id) }} onPress={toggleSave} style={[s.bookmark, line]}><Feather name={savedIds.includes(selected.id) ? 'check' : 'bookmark'} size={16} color={isDark ? '#B5BFFF' : '#4056C6'} /><Text style={[s.actionText, accent]}>{savedIds.includes(selected.id) ? 'Saved' : 'Save'}</Text></MotionPressable></View>}
+      {selected && guide && <ScrollView style={{ flex: 1, minHeight: 0 }} ref={scroll} stickyHeaderIndices={[1]} scrollEnabled={!hidden} accessibilityElementsHidden={hidden} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'} contentContainerStyle={s.content} scrollEventThrottle={80} onScroll={event => { setHeroVisible(event.nativeEvent.contentOffset.y < 520); const y = event.nativeEvent.contentOffset.y + 90; const current = availableSections.filter(name => offsets.current[name] !== undefined && offsets.current[name] <= y).pop(); if (current) setActive(current); }}>
+        <View style={s.header}>
+          <MotionReveal key={selected.id}><Text style={[s.category, accent]}>{selected.category}</Text>
+          <Text accessibilityRole="header" style={[s.title, ink]}>{selected.title}</Text>
+          <Text style={[s.subtitle, muted]}>{selected.subtitle}</Text>
+          <View style={s.heroSummary}>
+            <MotionPressable accessibilityRole="button" accessibilityLabel="View your match breakdown" onPress={() => jump('Your Match')}><MatchRing score={heroMatch.id === selected.id ? heroMatch.score : null} complete={heroMatch.id === selected.id && heroMatch.complete} active={heroVisible && !hidden} /></MotionPressable>
+            <View style={[s.heroFacts, line]}>
+              {featuredStats && featuredCareer ? <MotionPressable accessibilityRole="button" accessibilityLabel={`View salary for ${featuredCareer}`} onPress={() => { setLinkError(''); setDetail({ kind: 'career', title: featuredCareer }); }} style={{ gap: 4 }}>
+                <Text style={[s.small, muted]}>Annual salary / US median</Text>
+                <Text style={[s.heroFact, ink]}>{featuredStats.pay}</Text>
+                <Text style={[s.small, accent]}>{featuredCareer}</Text>
+              </MotionPressable> : <View style={{ gap: 4 }}><Text style={[s.small, muted]}>Annual salary</Text><Text style={[s.heroOutlook, ink]}>Not available</Text></View>}
+              <View style={{ marginTop: 10, gap: 4 }}>
+                <Text style={[s.small, muted]}>Degree / duration</Text>
+                <Text style={[s.heroOutlook, ink]}>{selected.id === 'pre-medicine' ? 'Pre-med track' : ['pharmacy', 'architecture'].includes(selected.id) ? 'Varies by program' : "Bachelor's"}</Text>
+                <Text style={[s.small, muted]}>{['pharmacy', 'architecture'].includes(selected.id) ? 'Length varies by program' : 'Typically 3–4 years'}</Text>
+              </View>
+              <View style={{ marginTop: 10, gap: 4 }}><Text style={[s.small, muted]}>Difficulty</Text><Text style={[s.heroOutlook, ink]}>{selected.difficulty}</Text></View>
+            </View>
+          </View>
+          </MotionReveal>
         </View>
-        <View style={s.statRow}><Stat label="DIFFICULTY" value={selected.difficulty} /><Stat label="MEDIAN PAY" value={selected.salary} /><Stat label="CAREERS" value={`${selected.careers.length}`} /></View>
-        <View style={[s.overview, isDark && d.surface]}><Text style={[s.overviewLabel, isDark && d.accentText]}>ABOUT THIS MAJOR</Text><Text style={[s.detailText, isDark && d.muted]}>{selected.description}</Text></View>
-
-        <MajorEvidenceSummary attempts={attempts.filter(attempt=>attempt.majorId===selected.id)} matchScore={matchScore} />
-        {challengeForMajor(selected.id) ? <View style={[s.tryBox,isDark&&d.surface]}><Text style={[s.sectionTitle,isDark&&d.text]}>Try this major</Text><Text style={[s.detailText,isDark&&d.muted]}>{selected.id === 'cs' ? 'Guide a robot, fix a bug, and make a small game. Start with one 3–5 minute activity, then keep exploring if you like. No coding experience needed.' : 'Try a short guided task from this field. We explain the situation and what to do at every step. No preparation needed.'}</Text><MotionPressable style={s.tryButton} onPress={()=>onTryMajor(selected)}><Text style={s.saveText}>Try This Major</Text></MotionPressable></View> : <Text style={[s.comingSoon,isDark&&d.muted]}>Challenge coming soon</Text>}
-
-        {selected.specializations?.length ? <SpecializationSection items={selected.specializations} onSelect={(major) => { setSelected(major); requestAnimationFrame(() => detailScroll.current?.scrollTo({ y: 0, animated: false })); }} /> : null}
-
-        <View style={[s.community, isDark && d.surface]}>
-          <View><Text style={[s.communityTitle, isDark && d.text]}>Students interested</Text><Text style={[s.communitySub, isDark && d.muted]}>{interested.length ? `${interested.length} student${interested.length === 1 ? '' : 's'} picked this major` : 'Be the first student to pick this major.'}</Text></View>
-          {interested.length ? <View style={s.people}>{interested.map((member) => <View key={member.username} style={s.person}><View style={[s.avatar, { backgroundColor: selected.color }]}><Text style={s.avatarText}>{member.name.slice(0, 1).toUpperCase()}</Text></View><View style={s.personDetails}><Text style={[s.personName, isDark && d.text]}>{member.name}</Text><Text style={[s.handle, isDark && d.muted]}>@{member.username}</Text>{member.grade ? <Text style={[s.schoolGrade, isDark && d.muted]}>{member.school ? `${member.school} · ` : ''}Grade {member.grade}</Text> : null}</View><View style={[s.publicStreak, isDark && d.publicStreak]}><Feather name="zap" size={11} color="#D96420" /><Text style={s.publicStreakText}>{member.dailySatStreak ?? 0}</Text></View></View>)}</View> : null}
-        </View>
-
-        <Section title="What you will study" items={selected.courses} icon="book-open" numbered />
-        <Section title="Skills you will build" items={selected.skills} icon="zap" />
-        <Section title="Career ideas" items={selected.careers} icon="briefcase" numbered />
-        <Section title="Great high-school subjects" items={selected.highSchoolSubjects} icon="compass" />
-        <Section title="Helpful AP courses" items={selected.apCourses} icon="award" onSelect={setAPCourse} />
-        {selected.related.length > 0 && <SpecializationSection title="Explore related majors" eyebrow="KEEP EXPLORING" items={selected.related.map(id => majors.find(major => major.id === id)!.title)} onSelect={major => { setSelected(major); requestAnimationFrame(() => detailScroll.current?.scrollTo({ y: 0, animated: false })); }} />}
-        {isSignedIn&&hasAssessment&&<MotionPressable disabled={reviewed} onPress={()=>void onReviewed()} style={{padding:16}}><Text style={[s.back,isDark&&d.accentText]}>{reviewed?'Home checklist: major review complete':'Mark major reviewed for my Home checklist'}</Text></MotionPressable>}
-        {!!error&&<Text accessibilityRole="alert" style={{color:'#D94D67'}}>{error}</Text>}
-        <MotionPressable style={s.save} onPress={() => { if (!isSignedIn) { Alert.alert('Sign up required', 'You have to sign up to save majors.'); return; } onToggleSave(selected); }}><Text style={s.saveText}>{savedIds.includes(selected.id) ? 'Remove from saved majors' : 'Save this major'}</Text></MotionPressable>
+        <View style={[s.sticky, background, line]}><ScrollView ref={nav} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.navContent}>{availableSections.map(name => <MotionPressable key={name} onLayout={event => { navOffsets.current[name] = event.nativeEvent.layout.x; }} accessibilityRole="button" accessibilityLabel={`Jump to ${name}`} accessibilityState={{ selected: active === name }} onPress={() => jump(name)} style={[s.navItem, active === name && s.navActive]}><Text style={[s.navLabel, active === name ? accent : muted]}>{name}</Text></MotionPressable>)}</ScrollView></View>
+        {section('Overview', 'Overview', <>{body(selected.description)}{action('Explore pay & outlook by career', () => jump('Careers'))}</>)}
+        {section('Try It', 'Try this major', <><Text style={[s.subheading, ink]}>{selected.id === 'cs' ? 'Guide the robot' : existingChallenge?.title ?? guide.challenge}</Text>{body(selected.id === 'cs' ? 'Use direction buttons to guide a robot to a star. Short examples show you how.' : existingChallenge?.scenario ?? guide.steps[0])}<View style={s.spread}><Text style={[s.small, muted]}>{existingChallenge ? `${existingChallenge.minutes} minutes` : 'Self-paced'} / Beginner friendly</Text>{action('Start activity', () => existingChallenge ? props.onTryMajor(selected) : setDetail({ kind: 'challenge' }), true)}</View>{props.attempts.some(a => a.majorId === selected.id) && <MajorEvidenceSummary attempts={props.attempts.filter(a => a.majorId === selected.id)} />}</>)}
+        {section('AP Courses', 'AP courses to consider', <><Text style={[s.small, muted]}>Build your foundation.</Text><View style={s.apRecommendations}>{selected.apCourses.map(label => { const courses = resolveAPCourses(label); return <MotionPressable key={label} accessibilityRole="button" accessibilityLabel={`View ${label} details`} onPress={() => setAPCourse(label)} style={[s.apRecommendation, line, { backgroundColor: isDark ? '#15223A' : '#F0F3FF', borderLeftColor: isDark ? '#A9B2FF' : '#4056C6' }]}><View style={s.spread}><Text style={[s.apTitle, ink]}>{label}</Text><Feather name="arrow-up-right" size={17} color={isDark ? '#B5BFFF' : '#4056C6'} /></View><Text style={[s.small, muted]}>{courses[0]?.summary}</Text><Text style={[s.caption, accent]}>{courses.length > 1 ? 'Compare course options' : 'Explore course'}</Text></MotionPressable>; })}</View></>)}
+        {section('Careers', 'Career outcomes', <>{selected.careers.map(title => row(title, '', () => { setLinkError(''); setDetail({ kind: 'career', title }); }, `View career: ${title}`))}</>)}
+        {section('Your Match', 'Your Match', <MajorMatchSection onMatchChange={updateHeroMatch} key={props.owner ?? 'guest'} major={selected} answers={props.answers} owner={props.owner} interests={props.profileInterests} onAssessment={props.onAssessment} />)}
+        {section('Major Profile', 'Major Profile', <><View style={s.profileGrid}>{majorProfile(selected).map(metric => <View key={metric.label} style={s.profileMetric}><View style={s.spread}><Text style={[s.small, ink]}>{metric.label}</Text><Text style={[s.caption, muted]}>{metric.description}</Text></View><View accessibilityLabel={`${metric.label}: ${metric.description}`} style={s.segments}>{[0, 1, 2, 3].map(index => <View key={index} style={[s.segment, { backgroundColor: index <= metric.level ? (isDark ? '#8D9AE4' : '#6A7ED2') : isDark ? '#29354D' : '#E9EDF5' }]} />)}</View></View>)}</View><Text style={[s.caption, muted]}>MajorMap estimates. Programs vary.</Text></>)}
+        {section('Right for You', 'Is this major right for you?', <View style={s.columns}><View style={s.column}><Text style={[s.subheading, ink]}>You may enjoy</Text>{emphasisFor(selected).slice(0, 3).map(id => <Text key={id} style={[s.listText, muted]}>{dimensionLabel(id)}</Text>)}<Text style={[s.subheading, ink]}>Useful strengths</Text>{body(selected.skills.join(', '))}</View><View style={s.column}><Text style={[s.subheading, ink]}>Be ready for</Text>{body(guide.obstacle)}{emphasisFor(selected).slice(1, 2).map(id => <Text key={id} style={[s.body, muted]}>{activityGuides[id]?.obstacle}</Text>)}</View></View>)}
+        {section('Learning', "What you'll learn", <><Text style={[s.caption, muted]}>Illustrative university work; exact syllabi vary.</Text>{learningTopics(selected).map(topic => <LearningRow key={`${selected.id}:${topic.title}`} title={topic.title} explanation={topic.explanation} assignment={topic.assignment} />)}</>)}
+        {!!selected.specializations?.length && section('Specializations', 'Specializations', <>{selected.specializations.map(title => { const linked = majors.find(m => m.title.toLowerCase() === title.toLowerCase()); return row(title, linked ? linked.subtitle : specializationFocus[title] ?? `Explore this focus within ${selected.title}.`, () => setDetail({ kind: 'specialization', title }), `Explore specialization: ${title}`); })}</>)}
+        {section('Preparation', 'Your high school action plan', <><View style={s.prepStep}><Text style={[s.prepNumber, accent]}>01</Text><View style={s.rowCopy}><Text style={[s.subheading, ink]}>Strengthen your foundation</Text>{selected.highSchoolSubjects.map(subject => <View key={subject} style={{ marginTop: 10 }}><Text style={[s.rowTitle, ink]}>{subject}</Text>{body(schoolSubjectAction(subject))}</View>)}</View></View><View style={[s.prepStep, line]}><Text style={[s.prepNumber, accent]}>02</Text><View style={s.rowCopy}><Text style={[s.subheading, ink]}>Get experience outside class</Text>{body(guide.extracurricular)}</View></View><View style={[s.prepStep, line]}><Text style={[s.prepNumber, accent]}>03</Text><View style={s.rowCopy}><Text style={[s.subheading, ink]}>{guide.challenge}</Text>{body(guide.steps.join(' '))}<Text style={[s.caption, accent]}>Look for this: {guide.check}</Text>{action('Try the project', () => existingChallenge ? props.onTryMajor(selected) : setDetail({ kind: 'challenge' }))}</View></View></>)}
+        {section('Opportunities', 'Relevant opportunities', <><Text style={[s.caption, muted]}>Explore verified sources and check current eligibility.</Text>{relevantOpportunities(selected).map(item => row(item.title, `${item.category} / ${item.scope === 'global' ? 'Global' : item.country}`, () => setDetail({ kind: 'opportunity', item }), `View opportunity: ${item.title}`))}{props.onOpportunities && action('Browse Opportunities', () => props.onOpportunities!(opportunityTopicFor(selected)))}</>)}
+        {!!selected.related.length && section('Related', 'Related majors', <>{selected.related.map(id => majors.find(m => m.id === id)).filter((m): m is Major => !!m).map(major => row(major.title, relatedDifference(selected, major), () => selectMajor(major), `Explore ${major.title}`))}</>)}
+        {props.isSignedIn && props.hasAssessment && <MotionPressable accessibilityRole="button" disabled={props.reviewed} onPress={() => void props.onReviewed()} style={s.action}><Text style={[s.actionText, accent]}>{props.reviewed ? 'Reviewed' : 'Mark as reviewed'}</Text></MotionPressable>}
+        {!!props.error && <Text accessibilityRole="alert" style={s.error}>{props.error}</Text>}
       </ScrollView>}
       {selected && apCourse && <APCourseSheet key={`${selected.id}:${apCourse}`} ref={apSheet} label={apCourse} onClose={closeAP} />}
-      </View>
-    </Modal>
- );
+      {selected && detail && <Modal transparent={detail.kind !== 'career'} animationType={reduced ? 'none' : detail.kind === 'career' ? 'slide' : 'fade'} onRequestClose={() => setDetail(null)}><View style={detail.kind === 'career' ? [s.page, background] : s.scrim}><View accessibilityViewIsModal style={[s.sheet, background, detail.kind === 'career' && s.careerPage]}><View style={[s.sheetToolbar, line]}><BackButton label="Close details" onPress={() => setDetail(null)} /><Text style={[s.category, accent]}>{detail.kind === 'career' ? 'CAREER' : detail.kind === 'specialization' ? 'SPECIALIZATION' : detail.kind === 'challenge' ? 'TRY THIS MAJOR' : 'OPPORTUNITY'}</Text></View><ScrollView contentContainerStyle={s.sheetContent}>
+        {career && <CareerDetailContent career={career} onSource={() => void openLink(career.source)} />}
+        {detail.kind === 'specialization' && <><Text accessibilityRole="header" style={[s.sheetTitle, ink]}>{detail.title}</Text>{specialization ? <>{body(specialization.description)}<Text style={[s.subheading, ink]}>Focus</Text>{body(relatedDifference(selected, specialization))}<Text style={[s.subheading, ink]}>Study topics</Text>{body(specialization.courses.join(', '))}<Text style={[s.subheading, ink]}>Career directions</Text>{body(specialization.careers.join(', '))}{action(`Open ${specialization.title}`, () => { setDetail(null); selectMajor(specialization); }, true)}</> : <>{body(specializationFocus[detail.title] ?? `${detail.title} is a focus within ${selected.title}.`)}<Text style={[s.subheading, ink]}>Explore this pathway</Text>{body(`Look for ${detail.title.toLowerCase()} electives, a supervised project in this area, and how the program connects it to ${selected.courses.slice(0, 2).join(' and ')}.`)}</>}</>}
+        {detail.kind === 'opportunity' && <><Text accessibilityRole="header" style={[s.sheetTitle, ink]}>{detail.item.title}</Text>{body(detail.item.description)}<Text style={[s.subheading, ink]}>Who it is for</Text>{body(detail.item.eligibility)}<Text style={[s.subheading, ink]}>Format</Text>{body(detail.item.mode === 'online' ? 'Online' : `${detail.item.city}, ${detail.item.country}`)}{body(detail.item.costDetails)}{props.onOpportunities && action('Open in Opportunities', () => { const topic = opportunityTopicFor(selected, detail.item); setDetail(null); props.onOpportunities!(topic); }, true)}</>}
+        {detail.kind === 'challenge' && guide && <><Text accessibilityRole="header" style={[s.sheetTitle, ink]}>{guide.challenge}</Text>{guide.steps.map((step, index) => <Text key={step} style={[s.body, muted]}>{index + 1}. {step}</Text>)}<Text style={[s.subheading, ink]}>Your response</Text><TextInput accessibilityLabel="Activity response" multiline value={reflection} onChangeText={setReflection} placeholder="Describe what you tried and what you noticed." placeholderTextColor={isDark ? '#A5B1C7' : '#68758B'} style={[s.response, ink, line]} />{action('Check my approach', () => setChallengeDone(true), true)}{challengeDone && <><Text style={[s.subheading, ink]}>Compare your approach</Text>{body(guide.check)}{body('Would you enjoy doing more work like this? This practice response stays in this open page.')}</>}</>}
+        {!!linkError && <Text accessibilityRole="alert" style={s.error}>{linkError}</Text>}
+      </ScrollView></View></View></Modal>}
+    </View>
+  </Modal>;
 }
-function Stat({ label, value }: { label: string; value: string }) {
-  const { isDark } = useTheme();
-  return <View style={[s.statCard, isDark && d.surface]}><Text style={s.statLabel}>{label}</Text><Text style={[s.statValue, isDark && d.text]}>{value}</Text></View>;
+function LearningRow({ title, explanation, assignment }: { title: string; explanation: string; assignment: string }) {
+  const [open, setOpen] = useState(false); const { isDark } = useTheme();
+  return <View style={[s.learningRow, { borderColor: isDark ? '#2B374D' : '#E6EAF1' }]}><MotionPressable accessibilityRole="button" accessibilityLabel={`University assignment: ${title}`} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={s.learningButton}><View style={s.rowCopy}><Text style={[s.rowTitle, { color: isDark ? '#F2F5FC' : '#24324B' }]}>{title}</Text><Text style={[s.small, { color: isDark ? '#A5B1C7' : '#68758B' }]}>{explanation}</Text></View><Text style={{ color: isDark ? '#B5BFFF' : '#4056C6', fontSize: 22 }}>{open ? '-' : '+'}</Text></MotionPressable>{open && <MotionReveal><View style={s.assignment}><Text style={[s.caption, { color: isDark ? '#B5BFFF' : '#4056C6' }]}>EXAMPLE ASSIGNMENT</Text><Text style={[s.body, { color: isDark ? '#A5B1C7' : '#68758B' }]}>{assignment}</Text></View></MotionReveal>}</View>;
 }
-
-function Section({ title, items, icon, numbered = false, onSelect }: { title: string; items: string[]; icon: React.ComponentProps<typeof Feather>['name']; numbered?: boolean; onSelect?: (item: string) => void }) {
-  const { isDark } = useTheme();
-  const accent = isDark ? '#A9B2FF' : '#4056C6';
-  return <View style={s.section}>
-    <View style={s.sectionHeader}><View style={[s.sectionIcon, isDark && d.accent]}><Feather name={icon} size={19} color={accent} /></View><Text accessibilityRole="header" style={[s.sectionHeading, isDark && d.text]}>{title}</Text></View>
-    {onSelect && <Text style={[s.courseHint, isDark && d.muted]}>Tap a course for preparation and difficulty.</Text>}
-    <View style={numbered ? s.studyList : s.chips}>{items.map((item, index) => numbered
-      ? <View key={item} style={[s.studyRow, isDark && d.studyRow]}><Text style={[s.studyNumber, isDark && d.accentText]}>{String(index + 1).padStart(2, '0')}</Text><Text style={[s.studyText, isDark && d.text]}>{item}</Text></View>
-      : onSelect ? <MotionPressable key={item} accessibilityRole="button" accessibilityLabel={`View ${item} details`} onPress={() => onSelect(item)} style={({ pressed }) => [s.chip, s.courseChip, isDark && d.chip, pressed && { opacity: .7, transform: [{ scale: .97 }] }]}><Text style={[s.chipText, isDark && d.chipText]}>{item}</Text><Feather name="plus" size={14} color={accent} /></MotionPressable>
-      : <View key={item} style={[s.chip, isDark && d.chip]}><View style={[s.chipDot, { backgroundColor: accent }]} /><Text style={[s.chipText, isDark && d.chipText]}>{item}</Text></View>)}</View>
-  </View>;
-}
-
-function SpecializationSection({ items, onSelect, title = 'Choose a direction', eyebrow = 'PATHS WITHIN THIS MAJOR' }: { items: string[]; onSelect: (major: Major) => void; title?: string; eyebrow?: string }) {
-  const { isDark } = useTheme();
-  return <View style={[s.specializationSection, isDark && d.accent]}>
-    <Text style={[s.specializationEyebrow, isDark && d.accentText]}>{eyebrow}</Text>
-    <Text style={[s.specializationTitle, isDark && d.text]}>{title}</Text>
-    <Text style={[s.specializationIntro, isDark && d.muted]}>Start broad and explore a direction that interests you.</Text>
-    <View style={s.specializationGrid}>{items.map((item) => {
-      const linked = majors.find((major) => major.title.toLowerCase() === item.toLowerCase());
-      const content = <><View style={s.specializationDot} /><Text style={[s.specializationName, isDark && d.text]}>{item}</Text>{linked && <Feather name="chevron-right" size={17} color={isDark ? '#A9B2FF' : '#697ADE'} />}</>;
-      return linked ? <MotionPressable key={item} accessibilityRole="button" accessibilityLabel={`Explore ${linked.title}`} onPress={() => onSelect(linked)} style={({ pressed }) => [s.specializationCard, s.specializationLinked, isDark && d.surface, isDark && d.linked, pressed && { opacity: .75 }]}>{content}</MotionPressable> : <View key={item} style={[s.specializationCard, isDark && d.surface]}>{content}</View>;
-    })}</View>
-  </View>;
-}
-
 const s = StyleSheet.create({
-  courseHint: { color: '#667188', fontSize: 12, lineHeight: 18, marginTop: -5, marginBottom: 13 }, courseChip: { minHeight: 44 },
-
-  page: { backgroundColor: '#F6F7FB' }, content: { padding: 20, paddingBottom: 32 }, eyebrow: { color: '#63708F', fontSize: 10, fontWeight: '800', letterSpacing: 1.2, marginBottom: 5 }, title: { fontSize: 28, color: '#182343', fontWeight: '800', marginBottom: 6 }, subtitle: { color: '#667188', fontSize: 15, marginBottom: 18, lineHeight: 22 }, search: { backgroundColor: '#FFF', borderRadius: 14, padding: 14, fontSize: 16, borderWidth: 1, borderColor: '#E3E6EF', marginBottom: 16, color: '#263250' }, filterRow: { marginBottom: 16 }, filter: { backgroundColor: '#FFF', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 99, marginRight: 8, borderWidth: 1, borderColor: '#E3E6EF' }, activeFilter: { backgroundColor: '#4056C6', borderColor: '#4056C6' }, filterText: { color: '#5E6980', fontWeight: '700', fontSize: 13 }, activeText: { color: '#FFF' },
-  detailPage: { backgroundColor: '#F6F7FB' }, detailContent: { padding: 20, paddingBottom: 40 }, back: { color: '#4056C6', fontWeight: '800', marginBottom: 16 }, detailHero: { borderRadius: 22, padding: 21, marginBottom: 19 }, detailCategory: { color: '#EAF0FF', fontSize: 10, fontWeight: '900', letterSpacing: 1 }, detailTitle: { color: '#FFF', fontSize: 28, fontWeight: '800', marginTop: 8, marginBottom: 7 }, detailSub: { color: '#F0F4FF', lineHeight: 21 }, detailText: { color: '#4E5970', fontSize: 15, lineHeight: 23 },
-  statRow: { flexDirection: 'row', gap: 8, marginBottom: 18 }, statCard: { flex: 1, backgroundColor: '#FFF', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: '#E5E8F0' }, statLabel: { color: '#8B94A7', fontSize: 9, fontWeight: '900', letterSpacing: .5, marginBottom: 5 }, statValue: { color: '#2B3655', fontSize: 14, fontWeight: '800' }, overview: { backgroundColor: '#FFF', borderRadius: 17, padding: 16, marginBottom: 18, borderWidth: 1, borderColor: '#E5E8F0' }, overviewLabel: { color: '#4056C6', fontSize: 10, fontWeight: '900', letterSpacing: .8, marginBottom: 8 },
-  specializationSection: { backgroundColor: '#EEF0FF', borderRadius: 18, padding: 16, marginBottom: 18, borderWidth: 1, borderColor: '#DDE2FF' }, specializationEyebrow: { color: '#4056C6', fontSize: 9, fontWeight: '900', letterSpacing: .9 }, specializationTitle: { color: '#263250', fontSize: 18, fontWeight: '900', marginTop: 5 }, specializationIntro: { color: '#69758D', fontSize: 12, lineHeight: 18, marginTop: 5, marginBottom: 12 }, specializationGrid: { gap: 7 }, specializationCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,.68)', borderRadius: 11, paddingVertical: 10, paddingHorizontal: 11 }, specializationLinked: { backgroundColor: '#FFF', borderWidth: 1, borderColor: '#D5DBFF', minHeight: 44 }, specializationDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#697ADE', marginRight: 9 }, specializationName: { color: '#303C37', fontSize: 13, lineHeight: 19, fontWeight: '600', flex: 1 }, specializationArrow: { color: '#4056C6', fontSize: 22, lineHeight: 22 },
-  community: { backgroundColor: '#FFF', borderRadius: 17, padding: 16, marginBottom: 24, borderWidth: 1, borderColor: '#E5E8F0' }, communityTitle: { color: '#263250', fontSize: 16, fontWeight: '800' }, communitySub: { color: '#778197', fontSize: 12, marginTop: 4 }, people: { marginTop: 14, gap: 12 }, person: { flexDirection: 'row', alignItems: 'center', gap: 10 }, personDetails: { flex: 1 }, avatar: { width: 33, height: 33, borderRadius: 17, alignItems: 'center', justifyContent: 'center' }, avatarText: { color: '#FFF', fontWeight: '900' }, personName: { color: '#33405D', fontWeight: '800', fontSize: 13 }, handle: { color: '#7C879D', fontSize: 11, marginTop: 1 }, schoolGrade: { color: '#59667F', fontSize: 11, fontWeight: '600', marginTop: 3 }, publicStreak: { flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: '#FFF0E5', borderRadius: 99, paddingHorizontal: 8, paddingVertical: 5 }, publicStreakText: { color: '#B95B24', fontSize: 10, fontWeight: '900' },
-  tryBox:{backgroundColor:'#FFF',borderRadius:14,padding:17,marginBottom:18,borderWidth:1,borderColor:'#E5E8F0'},tryButton:{backgroundColor:'#5366D5',borderRadius:10,padding:14,alignItems:'center',marginTop:14},comingSoon:{fontSize:12,marginBottom:18},
-  section: { marginBottom: 30 }, sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 11, marginBottom: 14 }, sectionIcon: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#E6EAFF', alignItems: 'center', justifyContent: 'center' }, sectionHeading: { flex: 1, color: '#263250', fontSize: 18, lineHeight: 25, fontWeight: '800' }, studyList: { paddingLeft: 6 }, studyRow: { flexDirection: 'row', alignItems: 'baseline', gap: 15, paddingVertical: 13, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#DCE2F2' }, studyNumber: { color: '#697ADE', fontSize: 12, fontWeight: '800', letterSpacing: 1 }, studyText: { flex: 1, color: '#334366', fontSize: 14, lineHeight: 22, fontWeight: '600' }, chipDot: { width: 5, height: 5, borderRadius: 3 }, sectionTitle: { color: '#263250', fontSize: 17, fontWeight: '800', marginBottom: 10 }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 }, chip: { maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#E9EDFF', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 99 }, chipText: { color: '#40549C', fontSize: 13, lineHeight: 20, fontWeight: '600', flexShrink: 1 }, save: { backgroundColor: '#4056C6', borderRadius: 14, padding: 15, alignItems: 'center' }, saveText: { color: '#FFF', fontWeight: '800' },
-});
-
-const d = StyleSheet.create({
-  page: { backgroundColor: '#080D18' },
-  surface: { backgroundColor: '#131B2D', borderColor: '#2A3852' },
-  studyRow: { borderBottomColor: '#2A3852' }, chip: { backgroundColor: '#202B50' },
-  chipText: { color: '#C5CEFF' },
-  accent: { backgroundColor: '#202B50', borderColor: '#384873' },
-  text: { color: '#F4F7FC' },
-  muted: { color: '#A7B2C7' },
-  linked: { backgroundColor: '#182237', borderColor: '#435681' },
-  publicStreak: { backgroundColor: '#2C241F' },
-  accentText: { color: '#A9B2FF' },
+  careerPage: { flex: 1, maxWidth: 920, maxHeight: '100%', borderRadius: 0 }, apTitle: { fontSize: 20, lineHeight: 27, fontWeight: '800', flexShrink: 1 },
+  workSample: { borderRadius: 12, padding: 16, gap: 8 },
+  apRecommendations: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 }, apRecommendation: { flexGrow: 1, flexBasis: 240, borderLeftWidth: 4, borderLeftColor: '#4056C6', borderWidth: 1, borderRadius: 12, padding: 17, gap: 10 }, prepStep: { flexDirection: 'row', gap: 18, paddingVertical: 14, borderTopWidth: 1, borderTopColor: '#E6EAF1' }, prepNumber: { fontSize: 12, fontWeight: '700', paddingTop: 13 },
+  heroSummary: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 20, marginVertical: 20 }, heroFacts: { flexGrow: 1, flexBasis: 130, borderLeftWidth: 1, paddingLeft: 20, gap: 7 }, heroFact: { fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1 }, heroOutlook: { fontSize: 20, lineHeight: 27, fontWeight: '700' }, heroKeywords: { fontSize: 12, lineHeight: 20, textTransform: 'capitalize', maxWidth: 360 }, nextStep: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 18, padding: 20, borderRadius: 18 }, nextCopy: { flexGrow: 1, flexBasis: 220, gap: 5 }, nextTitle: { fontSize: 21, lineHeight: 28, fontWeight: '600', letterSpacing: -.3 },
+  page: { flex: 1 }, content: { width: '100%', maxWidth: 1040, alignSelf: 'center', paddingHorizontal: 22, paddingBottom: 36 }, header: { paddingTop: 18, paddingBottom: 22 }, toolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, paddingHorizontal: 22, width: '100%', maxWidth: 1040, alignSelf: 'center', borderBottomWidth: StyleSheet.hairlineWidth }, bookmark: { flexDirection: 'row', gap: 8, borderWidth: 1, borderRadius: 22, minHeight: 44, paddingHorizontal: 17, alignItems: 'center' }, category: { fontSize: 11, fontWeight: '700', letterSpacing: 1 }, title: { fontSize: 36, lineHeight: 43, letterSpacing: -.8, fontWeight: '700', marginTop: 8 }, subtitle: { fontSize: 15, lineHeight: 24, marginTop: 8, maxWidth: 760 }, sticky: { borderBottomWidth: 1, zIndex: 5 }, navContent: { gap: 22 }, navItem: { minHeight: 54, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent' }, navActive: { borderBottomColor: '#6175CC' }, navLabel: { fontSize: 13, fontWeight: '600' }, section: { borderBottomWidth: 1, paddingVertical: 25, gap: 13 }, heading: { fontSize: 26, lineHeight: 33, fontWeight: '700', letterSpacing: -.3 }, body: { fontSize: 14, lineHeight: 23 }, small: { fontSize: 12, lineHeight: 19 }, caption: { fontSize: 11, lineHeight: 17 }, stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginBottom: 3 }, stat: { flex: 1, minWidth: 90 }, statValue: { fontSize: 27, lineHeight: 36, fontWeight: '600', marginTop: 3 }, action: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start', paddingVertical: 10 }, actionText: { fontSize: 13, fontWeight: '600' }, primary: { backgroundColor: '#4056C6', paddingHorizontal: 18, borderRadius: 10 }, profileGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 20 }, profileMetric: { flexBasis: '43%', flexGrow: 1, minWidth: 140 }, spread: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }, segments: { flexDirection: 'row', gap: 4, marginTop: 8 }, segment: { flex: 1, height: 6, borderRadius: 3 }, columns: { flexDirection: 'row', flexWrap: 'wrap', gap: 24 }, column: { flexGrow: 1, flexBasis: 260, gap: 6 }, subheading: { fontSize: 20, lineHeight: 27, fontWeight: '800', marginTop: 8 }, listText: { fontSize: 14, lineHeight: 24, textTransform: 'capitalize' }, linkRow: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 15, borderTopWidth: 1, minHeight: 52 }, rowCopy: { flex: 1, gap: 4 }, rowTitle: { fontSize: 15, lineHeight: 23, fontWeight: '600' }, learningRow: { borderTopWidth: 1 }, learningButton: { flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 15, minHeight: 52 }, assignment: { borderLeftWidth: 2, borderLeftColor: '#8D9AE4', paddingLeft: 14, paddingBottom: 12, gap: 5 }, error: { color: '#BA425B', fontSize: 13, lineHeight: 20 }, scrim: { flex: 1, backgroundColor: '#070D1B66', justifyContent: 'center', padding: 16 }, sheet: { width: '100%', maxWidth: 700, alignSelf: 'center', maxHeight: '92%', borderRadius: 18, overflow: 'hidden' }, sheetToolbar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderBottomWidth: 1, paddingHorizontal: 20, gap: 8 }, sheetContent: { padding: 22, gap: 12 }, sheetTitle: { fontSize: 32, lineHeight: 39, fontWeight: '800' }, response: { borderWidth: 1, borderRadius: 10, padding: 12, minHeight: 130, textAlignVertical: 'top', fontSize: 14, lineHeight: 22 },
 });

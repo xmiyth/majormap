@@ -1,3 +1,4 @@
+import { MotionReveal } from '../components/MotionReveal';
 import { MotionPressable } from '../components/MotionPressable';
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Modal, ScrollView, StyleSheet, Switch, View } from 'react-native';
@@ -110,18 +111,18 @@ export function ProfileScreen({ onOpenMajor, challengeAttempts, onOpenAttempt, s
       <MotionPressable accessibilityRole="button" accessibilityLabel="Edit your interests" onPress={openPicker} style={s.interestLine}>
         {interests.length ? interests.map(item => <View key={item} style={[s.interestTag, isDark && d.option]}><Text style={[s.interestText, isDark && d.muted]}>{item}</Text></View>) : <Text style={[s.muted, isDark && d.link]}>+ Choose your interests</Text>}
       </MotionPressable>
-      <View style={[s.statsRow, isDark && d.rule]}>
+      <View style={[s.statsRow, isDark && d.option]}>
         <MotionPressable accessibilityRole="button" accessibilityLabel={`${saved.length} saved majors, view saved`} onPress={() => setSection('Saved')} style={s.stat}><Text style={[s.statValue, isDark && d.text]}>{saved.length}</Text><Text style={[s.statLabel, isDark && d.muted]}>Saved</Text></MotionPressable>
         <MotionPressable accessibilityRole="button" accessibilityLabel={`${triedCount} majors tried, view activity`} onPress={() => setSection('Activity')} style={s.stat}><Text style={[s.statValue, isDark && d.text]}>{triedCount}</Text><Text style={[s.statLabel, isDark && d.muted]}>Majors tried</Text></MotionPressable>
         <View style={s.stat}><View style={s.streakValue}><Feather name="zap" size={17} color={isDark ? '#FFBC7D' : '#BC6620'} /><Text style={[s.statValue, isDark && d.text]}>{student.dailySatStreak ?? 0}</Text></View><Text style={[s.statLabel, isDark && d.muted]}>Day streak</Text></View>
       </View>
       <View style={[s.profileTabs, isDark && d.rule]}>{(['Saved', 'Activity', 'About'] as const).map(tab => <MotionPressable key={tab} accessibilityRole="tab" accessibilityState={{ selected: section === tab }} onPress={() => setSection(tab)} style={[s.profileTab, section === tab && { borderBottomColor: isDark ? '#A9B2FF' : '#4056C6' }]}><Text style={[s.tabLabel, isDark && d.muted, section === tab && (isDark ? d.link : s.selectedTab)]}>{tab}</Text></MotionPressable>)}</View>
-      <View style={s.tabContent}>
+      <View style={s.tabContent}><MotionReveal key={section}>
         {section === 'Saved' && <>
           {saved.length ? saved.map(major => <View key={major.id} style={[s.savedRow, isDark && d.rule]}>
             <MotionPressable accessibilityRole="button" accessibilityLabel={`Open ${major.title}`} onPress={() => onOpenMajor(major)} style={s.savedOpen}><View style={[s.majorAvatar, { backgroundColor: major.color + '18' }]}><Text style={[s.majorInitial, { color: isDark ? '#CFD7F5' : major.color }]}>{major.title.slice(0, 1)}</Text></View><View style={s.flex}><Text style={[s.rowTitle, isDark && d.text]}>{major.title}</Text><Text style={[s.muted, isDark && d.muted]}>{major.category}</Text></View></MotionPressable>
             <MotionPressable accessibilityRole="button" accessibilityLabel={`Unsave ${major.title}`} onPress={() => onToggleSave(major)} style={s.iconButton}><Feather name="bookmark" size={20} color={isDark ? '#A9B2FF' : '#4056C6'} /></MotionPressable>
-          </View>) : <View style={s.emptyState}><Feather name="bookmark" size={27} color={muted} /><Text style={[s.emptyTitle, isDark && d.text]}>Your next possibility starts here</Text><Text style={[s.emptyCopy, isDark && d.muted]}>Save a few majors you're curious about. Come back as your plans take shape.</Text><MotionPressable accessibilityRole="button" style={s.primary} onPress={onExplore}><Text style={s.primaryText}>Find a major</Text></MotionPressable></View>}
+          </View>) : <View style={s.emptyState}><Feather name="bookmark" size={27} color={muted} /><Text style={[s.emptyTitle, isDark && d.text]}>Your next possibility starts here</Text><Text style={[s.emptyCopy, isDark && d.muted]}>Save majors to revisit them here.</Text><MotionPressable accessibilityRole="button" style={s.primary} onPress={onExplore}><Text style={s.primaryText}>Find a major</Text></MotionPressable></View>}
         </>}
         {section === 'Activity' && <>
           <View style={[s.streakSummary, isDark && d.option]}><Feather name="zap" size={20} color={isDark ? '#FFBC7D' : '#BC6620'} /><View style={s.flex}><Text style={[s.rowTitle, isDark && d.text]}>Your SAT practice</Text><Text style={[s.muted, isDark && d.muted]}>Best streak: {student.dailySatBest ?? 0} days</Text></View></View>
@@ -129,7 +130,7 @@ export function ProfileScreen({ onOpenMajor, challengeAttempts, onOpenAttempt, s
           {challengeAttempts.length ? [...challengeAttempts].sort((a, b) => b.completedAt.localeCompare(a.completedAt)).map(attempt => {
             const major = majors.find(item => item.id === attempt.majorId);
             const challenge = [...majorChallenges, csExperience].find(item => item.id === attempt.challengeId);
-            return <MotionPressable key={attempt.id} accessibilityRole="button" onPress={() => onOpenAttempt(attempt)} style={[s.activityRow, isDark && d.rule]}><View style={s.completionMark}><Feather name="check" size={16} color="#338466" /></View><View style={s.flex}><Text style={[s.rowTitle, isDark && d.text]}>{challenge?.title ?? 'Major activity'}</Text><Text style={[s.muted, isDark && d.muted]}>{major?.title ?? attempt.majorId}</Text><Text style={[s.activityDate, isDark && d.muted]}>{new Date(attempt.completedAt).toLocaleDateString()} ? Enjoyment {attempt.enjoyment}/5</Text></View><Feather name="chevron-right" size={17} color={muted} /></MotionPressable>;
+            return <MotionPressable key={attempt.id} accessibilityRole="button" onPress={() => onOpenAttempt(attempt)} style={[s.activityRow, isDark && d.rule]}><View style={s.completionMark}><Feather name="check" size={16} color="#338466" /></View><View style={s.flex}><Text style={[s.rowTitle, isDark && d.text]}>{challenge?.title ?? 'Major activity'}</Text><Text style={[s.muted, isDark && d.muted]}>{major?.title ?? attempt.majorId}</Text><Text style={[s.activityDate, isDark && d.muted]}>{new Date(attempt.completedAt).toLocaleDateString()} · Enjoyment {attempt.enjoyment}/5</Text></View><Feather name="chevron-right" size={17} color={muted} /></MotionPressable>;
           }) : <View style={s.emptyState}><Text style={[s.emptyTitle, isDark && d.text]}>Find out what you enjoy</Text><Text style={[s.emptyCopy, isDark && d.muted]}>Try a major activity. Your completed experiences will appear here.</Text><MotionPressable accessibilityRole="button" style={s.primary} onPress={onExplore}><Text style={s.primaryText}>Explore activities</Text></MotionPressable></View>}
         </>}
         {section === 'About' && <>
@@ -140,13 +141,13 @@ export function ProfileScreen({ onOpenMajor, challengeAttempts, onOpenAttempt, s
           <MotionPressable accessibilityRole="button" onPress={onOpenSettings} style={s.aboutAction}><Feather name="settings" size={17} color={muted} /><Text style={[s.rowTitle, isDark && d.text]}>Account settings</Text><Feather name="chevron-right" size={17} color={muted} /></MotionPressable>
           <MotionPressable accessibilityRole="button" onPress={onSignOut} style={s.signOut}><Text style={s.signOutText}>Sign out</Text></MotionPressable>
         </>}
-      </View>
+      </MotionReveal></View>
     </ScrollView>
 
     <Modal visible={editing} transparent animationType="slide" onRequestClose={() => setEditing(false)}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={s.backdrop}><ScrollView keyboardShouldPersistTaps="handled" style={[s.editorSheet, isDark && d.card]} contentContainerStyle={s.editorContent}>
         <View style={s.row}><Text style={[s.cardTitle, isDark && d.text]}>Edit profile</Text><MotionPressable accessibilityRole="button" accessibilityLabel="Cancel profile editing" onPress={() => setEditing(false)} style={s.iconButton}><Feather name="x" size={21} color={isDark ? '#D6DCEC' : '#43506A'} /></MotionPressable></View>
-        <Text style={[s.muted, isDark && d.muted]}>Add a little more about yourself.</Text>
+
         <Text style={[s.field, isDark && d.muted]}>Bio</Text>
         <TextInput value={bio} onChangeText={setBio} placeholder="Tell students about yourself" placeholderTextColor={isDark ? '#71809C' : '#98A0B0'} multiline style={[s.input, isDark && d.input]} />
         <Text style={[s.field, isDark && d.muted]}>Instagram</Text>
@@ -188,7 +189,7 @@ const s = StyleSheet.create({
   interestLine: { flexDirection: 'row', flexWrap: 'wrap', gap: 7, paddingVertical: 14, minHeight: 48 },
   interestTag: { borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: '#EBEEF5' },
   interestText: { fontSize: 12, color: '#536078', fontWeight: '500' },
-  statsRow: { flexDirection: 'row', paddingVertical: 17, borderTopWidth: StyleSheet.hairlineWidth, borderColor: '#DFE4ED', marginTop: 6 },
+  statsRow: { flexDirection: 'row', paddingVertical: 18, borderRadius: 22, backgroundColor: '#EBEEF8', marginTop: 6, marginBottom: 18 },
   stat: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 4, minHeight: 52 },
   statValue: { fontSize: 23, lineHeight: 28, fontWeight: '600', color: '#182343' },
   statLabel: { fontSize: 12, color: '#758097' },
@@ -222,7 +223,7 @@ const s = StyleSheet.create({
   editorSheet: { flexGrow: 0, maxHeight: '92%', backgroundColor: '#FFFFFF', borderTopLeftRadius: 24, borderTopRightRadius: 24 },
   editorContent: { padding: 20, paddingBottom: 40 },
   page: { flex: 1, backgroundColor: '#F6F7FB' },
-  content: { padding: 20, paddingBottom: 32 },
+  content: { width: '100%', maxWidth: 760, alignSelf: 'center', padding: 24, paddingBottom: 40 },
   title: { color: '#263250', fontSize: 28, fontWeight: '800', marginBottom: 20 },
   card: { backgroundColor: '#FFF', borderRadius: 16, padding: 16, marginBottom: 20 },
   cardTitle: { color: '#263250', fontSize: 16, fontWeight: '800', marginBottom: 6 },

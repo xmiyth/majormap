@@ -1,0 +1,37 @@
+[
+  {
+    "url": "https://devpost.com/hackathons",
+    "status": "pending",
+    "config": {
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "permittedPrefix": "https://devpost.com/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "allowChildren": false,
+      "linkTerms": ["hackathon", "devpost.com"]
+    }
+  },
+  {
+    "url": "https://news.mit.edu/rss/topic/student-life",
+    "status": "pending",
+    "config": {
+      "kind": "rss",
+      "country": "United States",
+      "city": "Cambridge",
+      "scope": "local",
+      "language": "en",
+      "locationTerms": ["Cambridge", "Massachusetts"],
+      "permittedPrefix": "https://news.mit.edu/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "officialHosts": ["news.mit.edu"],
+      "allowChildren": false
+    }
+  }
+]

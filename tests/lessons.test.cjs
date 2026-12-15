@@ -11,6 +11,7 @@ const storage = new Map();
 let failRead = false, failWrite = false, pendingRead;
 const original = Module._load;
 Module._load = function(request, parent, isMain) {
+  if (request.endsWith('/SuccessFeedback')) return { SuccessFeedback: ({children}) => React.createElement('View', null, children) };
   if (request.endsWith('/MotionPressable')) return { MotionPressable: 'Pressable' };
   if (request === 'react-native') return { Modal: 'Modal', SafeAreaView: 'SafeAreaView', ScrollView: 'ScrollView', View: 'View', Pressable: 'Pressable', StyleSheet: { create: value => value } };
   if (request.endsWith('/Typography')) return { Text: 'Text', TextInput: 'TextInput' };
@@ -91,7 +92,7 @@ test('full student journey supports hints, mistakes, all five missions, custom g
     await openMission(renderer, 0);
     await press(renderer, 'Show a hint'); assert.ok(shows(renderer, 'clear direction and distance'));
     await press(renderer, csLessons[0].activities[0].options[0]); await press(renderer, 'Check answer');
-    assert.ok(shows(renderer, 'Keep experimenting')); assert.equal(button(renderer, 'Continue'), undefined);
+    assert.ok(shows(renderer, 'Try again')); assert.equal(button(renderer, 'Continue'), undefined);
     await answerChoice(renderer, csLessons[0].activities[0]);
     await press(renderer, 'Collect ★'); assert.ok(shows(renderer, 'Move to the star first'));
     await robot(renderer);

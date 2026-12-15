@@ -1,3 +1,4 @@
+import { BackButton } from './BackButton';
 import { MotionPressable } from './MotionPressable';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
@@ -25,6 +26,7 @@ export function MajorChallengeFlow({ challenge, attempts, isSignedIn, onClose, o
   const [stage, setStage] = useState<Stage>('intro');
   const [step, setStep] = useState(0);
   const [learning, setLearning] = useState(true);
+  const [showContext, setShowContext] = useState(false);
   const scroll = useRef<ScrollView>(null);
   useEffect(() => { scroll.current?.scrollTo({ y: 0, animated: false }); }, [stage, step, learning]);
   const [responses, setResponses] = useState<Record<string, ChallengeResponse>>({});
@@ -88,7 +90,7 @@ export function MajorChallengeFlow({ challenge, attempts, isSignedIn, onClose, o
 
   return <Modal visible animationType="slide" onRequestClose={close}>
     <ScrollView ref={scroll} style={[s.page, isDark && d.page]} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      <MotionPressable onPress={close}><Text style={[s.back, isDark && d.accent]}>Close</Text></MotionPressable>
+      <BackButton label="Close" onPress={close} />
       <Text style={[s.major, isDark && d.accent]}>TRY THIS MAJOR</Text>
       <Text style={[s.heading, isDark && d.text]}>{majorTitle}</Text>
       <Text style={[s.title, isDark && d.text]}>{challenge.title}</Text>
@@ -103,12 +105,12 @@ export function MajorChallengeFlow({ challenge, attempts, isSignedIn, onClose, o
       </View>}
       {stage === 'intro' && <>
         <View style={[s.scenario, isDark && d.panel]}><Text style={[s.heading, isDark && d.text]}>Your situation</Text><Text style={[s.body, isDark && d.muted]}>{challenge.scenario}</Text></View>
-        <Text style={[s.note, isDark && d.muted]}>This short task samples one kind of work in the field. It cannot prove whether the major is right for you.</Text>
-        <View style={[s.panel, isDark && d.panel]}><Text style={[s.heading, isDark && d.text]}>Here is what you will do</Text><Text style={[s.body, isDark && d.muted]}>Learn a concept, apply it in each of {challenge.questions.length} checkpoints, then tell us how it felt. We tell you whether to choose one answer, choose several, or write a short idea. You can go back and change your choices.</Text><Text style={[s.note, isDark && d.muted]}>No research or preparation needed. Aim for a reasonable idea, not a perfect answer.</Text></View>
+        <Text style={[s.note, isDark && d.muted]}>A taste of the work, not a test of your ability.</Text>
+        <View style={[s.panel, isDark && d.panel]}><Text style={[s.heading, isDark && d.text]}>Your goal</Text><Text style={[s.body, isDark && d.muted]}>Work through {challenge.questions.length} short decisions about this situation. Finish with your recommendation.</Text><Text style={[s.note, isDark && d.muted]}>Everything you need is here. Examples and hints guide each step.</Text></View>
         {action('Start challenge', start, true)}
       </>}
       {stage === 'question' && question && <>
-        <View style={s.progressRow}><Text style={[s.progress, isDark && d.text]}>Checkpoint {step + 1} of {challenge.questions.length} ? {learning ? 'Learn' : 'Apply'}</Text><View style={[s.track, isDark && d.track]}><View style={[s.fill, { width:`${step / challenge.questions.length * 100}%` }]} /></View></View>
+        <View style={s.progressRow}><Text style={[s.progress, isDark && d.text]}>Checkpoint {step + 1} of {challenge.questions.length} · {learning ? 'Learn' : 'Apply'}</Text><View style={[s.track, isDark && d.track]}><View style={[s.fill, { width:`${step / challenge.questions.length * 100}%` }]} /></View></View>
         {learning && lesson ? <>
           <Text style={[s.major, isDark && d.accent]}>BRIEF LESSON</Text>
           <Text style={[s.heading, isDark && d.text]}>{lesson.title}</Text>
@@ -118,9 +120,9 @@ export function MajorChallengeFlow({ challenge, attempts, isSignedIn, onClose, o
           {action('Try it yourself', () => setLearning(false), true)}
         </> : <>
         {action('Review lesson', () => setLearning(true))}
-        <Text style={[s.note, isDark && d.muted]}>{challenge.scenario}</Text>
+        {action(showContext ? 'Hide situation' : 'View situation', () => setShowContext(value => !value))}{showContext && <Text style={[s.note, isDark && d.muted]}>{challenge.scenario}</Text>}
         <Text style={[s.prompt, isDark && d.text]}>{question.prompt}</Text>
-        <Text style={[s.note, isDark && d.muted]}>{question.type === 'multi' ? 'Choose all the options you think fit, then tap Next.' : question.type === 'text' ? 'Write 1-2 sentences in your own words. Say what you would do and why.' : 'Choose one option, then tap Next.'}</Text>
+        <Text style={[s.note, isDark && d.muted]}>{question.type === 'multi' ? 'Select one or more, then Next.' : question.type === 'text' ? 'Write 1-2 sentences: what would you do, and why?' : 'Choose one, then Next.'}</Text>
         {question.helper && <Text style={[s.body, isDark && d.muted]}>{question.helper}</Text>}
         {question.type === 'text' ? <TextInput multiline value={typeof response === 'string' ? response : ''} onChangeText={value => setResponses(all => ({ ...all, [question.id]: value }))} accessibilityLabel={question.prompt} placeholder="I would... because..." placeholderTextColor={isDark ? '#8290A8' : '#8A94A8'} style={[s.input, isDark && d.input]} /> : <View style={s.choices}>{question.options?.map(option => choice(option, question.type === 'multi' ? Array.isArray(response) && response.includes(option) : response === option, () => select(option)))}</View>}
         {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
@@ -140,7 +142,7 @@ export function MajorChallengeFlow({ challenge, attempts, isSignedIn, onClose, o
       </>}
       {stage === 'complete' && latest && <>
         <View style={[s.panel, isDark && d.panel]}><Text style={[s.heading, isDark && d.text]}>{challenge.title} complete</Text><Text style={[s.body, isDark && d.muted]}>{summary(latest)} One short challenge is only one piece of evidence.</Text><Text style={[s.result, isDark && d.text]}>Enjoyment: {latest.enjoyment}/5 · Difficulty: {latest.difficulty}/5</Text><Text style={[s.result, isDark && d.text]}>Would do similar work: {latest.futureInterest[0].toUpperCase()+latest.futureInterest.slice(1)}</Text>{challenge.questions.filter(item=>item.explanation).map(item=><Text key={item.id} style={[s.body,s.explanation,isDark&&d.muted]}>{item.explanation}</Text>)}</View>
-        {action('Back to major', close, true)}
+        <BackButton label="Back to major" onPress={close} />
         {action('Try another major', () => { trackChallengeEvent('try_another_major_clicked', { challengeId:challenge.id, majorId:challenge.majorId }); onTryAnother(); })}
       </>}
     </ScrollView>

@@ -31,9 +31,36 @@ export function MatchResults({ matches, onOpenMajor, onTryMajor }: { matches: Ma
   const tied = measured.length > 1 && measured[0].score === measured[1].score;
 
   return <View>
+    {matches.slice(0, 5).map((match, index) => {
+      const major = majors.find(item => item.id === match.majorId);
+      if (!major) return null;
+      const reasons = match.reasons.slice(0, 1);
+      return <Pressable key={match.majorId} accessibilityRole="button" accessibilityLabel={`View ${major.title} details`}
+        onPress={() => onOpenMajor(major)} style={({ pressed }) => [s.card, isDark && d.surface, pressed && s.pressed]}>
+        <View style={s.topRow}>
+          <Text style={[s.rankText, isDark && d.accent]}>#{index + 1}</Text>
+          <Text style={[s.category, isDark && d.muted]}>{major.category}</Text>
+        </View>
+        <Text style={[s.title, isDark && d.text]}>{major.title}</Text>
+
+        <View style={s.scorePanel}>
+          <Text style={[s.score, isDark && d.text]}>{match.score === null ? "Not scored" : `${Math.round(match.score)}%`}</Text><Text style={[s.fit, isDark && d.accent]}>{fitLabel(match.score)}</Text>
+        </View>
+
+        {!!reasons.length && <View style={s.reasonBlock}>
+          {reasons.map(reason => <View key={reason} style={s.reasonRow}><View style={s.dot} /><Text style={[s.reason, isDark && d.muted]}>{reason}</Text></View>)}
+        </View>}
+        {!!match.mismatches.length && <View style={[s.consideration, isDark && d.consideration]}>
+          <Text style={[s.label, isDark && d.text]}>What to consider</Text>
+          {match.mismatches.map(reason => <Text key={reason} style={[s.body, s.mismatch, isDark && d.muted]}>{reason}</Text>)}
+        </View>}
+        {match.confidence < 45 && <Text style={[s.footnote, isDark && d.muted]}>Limited evidence</Text>}
+        {onTryMajor&&challengeForMajor(major.id)&&<Pressable onPress={event=>{event.stopPropagation();onTryMajor(major);}} style={s.tryButton}><Text style={[s.link,isDark&&d.accent]}>Try This Major · {challengeForMajor(major.id)?.minutes} min</Text></Pressable>}
+        <View style={[s.footer, isDark && d.border]}><Text style={[s.link, isDark && d.accent]}>Explore major</Text><Text style={[s.arrow, isDark && d.accent]}>›</Text></View>
+      </Pressable>;
+    })}
     <View style={s.explanation}>
-      <Text style={[s.body, isDark && d.muted]}>These results compare your measured interests with the work emphasized by each field. The labels are guides, not probabilities or predictions.</Text>
-      {tied && <Text style={[s.tie, isDark && d.muted]}>Some fields fit equally well. Their order is not a meaningful difference.</Text>}
+      {tied && <Text style={[s.tie, isDark && d.muted]}>Tied scores mean equal compatibility.</Text>}
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: showMethod }} onPress={() => setShowMethod(value => !value)} style={s.methodButton}>
         <Text style={[s.link, isDark && d.accent]}>{showMethod ? 'Hide score explanation' : 'How to read your results'} {showMethod ? '−' : '+'}</Text>
       </Pressable>
@@ -45,37 +72,6 @@ export function MatchResults({ matches, onOpenMajor, onTryMajor }: { matches: Ma
       </View>}
     </View>
 
-    {matches.slice(0, 5).map((match, index) => {
-      const major = majors.find(item => item.id === match.majorId);
-      if (!major) return null;
-      const reasons = match.reasons.slice(0, 2);
-      return <Pressable key={match.majorId} accessibilityRole="button" accessibilityLabel={`View ${major.title} details`}
-        onPress={() => onOpenMajor(major)} style={({ pressed }) => [s.card, isDark && d.surface, pressed && s.pressed]}>
-        <View style={s.topRow}>
-          <Text style={[s.rankText, isDark && d.muted]}>#{index + 1}</Text>
-          <Text style={[s.category, isDark && d.muted]}>{major.category}</Text>
-        </View>
-        <Text style={[s.title, isDark && d.text]}>{major.title}</Text>
-        <Text style={[s.subtitle, isDark && d.muted]}>{major.subtitle}</Text>
-
-        <View style={s.scorePanel}>
-          <Text style={[s.fit, isDark && d.accent]}>{fitLabel(match.score)}</Text>
-          <Text style={[s.evidence, isDark && d.muted]}>Evidence: {evidenceLabel(match.confidence)}</Text>
-        </View>
-
-        {!!reasons.length && <View style={s.reasonBlock}>
-          <Text style={[s.label, isDark && d.text]}>Why it fits</Text>
-          {reasons.map(reason => <View key={reason} style={s.reasonRow}><View style={s.dot} /><Text style={[s.reason, isDark && d.muted]}>{reason}</Text></View>)}
-        </View>}
-        {!!match.mismatches.length && <View style={[s.consideration, isDark && d.consideration]}>
-          <Text style={[s.label, isDark && d.text]}>What to consider</Text>
-          {match.mismatches.map(reason => <Text key={reason} style={[s.body, s.mismatch, isDark && d.muted]}>{reason}</Text>)}
-        </View>}
-        {match.confidence < 45 && <Text style={[s.footnote, isDark && d.muted]}>An early starting point. More hands-on experience can help you judge the fit.</Text>}
-        {onTryMajor&&challengeForMajor(major.id)&&<Pressable onPress={event=>{event.stopPropagation();onTryMajor(major);}} style={s.tryButton}><Text style={[s.link,isDark&&d.accent]}>Try This Major · {challengeForMajor(major.id)?.minutes} min</Text></Pressable>}
-        <View style={[s.footer, isDark && d.border]}><Text style={[s.link, isDark && d.accent]}>View courses and careers</Text><Text style={[s.arrow, isDark && d.accent]}>›</Text></View>
-      </Pressable>;
-    })}
   </View>;
 }
 
@@ -87,21 +83,21 @@ const s = StyleSheet.create({
   method: { padding: 18, backgroundColor: '#EDF0FA', borderRadius: 8, gap: 6 },
   methodLabel: { marginTop: 10 },
   link: { color: '#4A5DC3', fontSize: 14, fontWeight: '700' },
-  card: { padding: 22, borderRadius: 12, backgroundColor: '#FFF', marginBottom: 20, borderWidth: 1, borderColor: '#E5E9F2' },
-  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
+  card: { padding: 22, borderRadius: 12, backgroundColor: '#FFF', marginBottom: 12, borderWidth: 1, borderColor: '#E5E9F2' },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 8 },
   rank: { width: 34, height: 34, borderRadius: 11, backgroundColor: '#EEF0FD', alignItems: 'center', justifyContent: 'center' },
-  rankText: { color: '#5366CE', fontSize: 13, fontWeight: '800' },
-  category: { color: '#7A859A', fontSize: 12, fontWeight: '600', flex: 1 },
-  title: { fontSize: 23, lineHeight: 30, fontWeight: '800', color: '#233050', marginBottom: 8 },
+  rankText: { color: '#4056C6', fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -1 },
+  category: { color: '#7A859A', fontSize: 15, lineHeight: 22, fontWeight: '600', flex: 1 },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: '800', color: '#233050', marginBottom: 8 },
   subtitle: { color: '#7A859A', fontSize: 14, lineHeight: 22, marginBottom: 20 },
-  scorePanel: { backgroundColor: 'transparent', borderRadius: 0, paddingVertical: 8, marginBottom: 22 },
+  scorePanel: { backgroundColor: 'transparent', borderRadius: 0, paddingVertical: 4, marginBottom: 12, flexDirection: 'row', alignItems: 'center', gap: 12 },
   scoreRow: { flexDirection: 'row', alignItems: 'center', gap: 18, flexWrap: 'wrap' },
   scoreNumber: { flexDirection: 'row', alignItems: 'baseline', gap: 3 },
   score: { color: '#293756', fontSize: 28, lineHeight: 36, fontWeight: '800' },
   outOf: { color: '#8A94A8', fontSize: 13 },
   scoreCaption: { gap: 4 },
   label: { color: '#354260', fontSize: 13, lineHeight: 19, fontWeight: '700' },
-  fit: { color: '#5366CE', fontSize: 12, lineHeight: 18 },
+  fit: { color: '#5366CE', fontSize: 20, lineHeight: 27, fontWeight: '800', flexShrink: 1 },
   track: { height: 4, borderRadius: 4, backgroundColor: '#E0E5F3', overflow: 'hidden', marginTop: 13, marginBottom: 12 },
   fill: { height: '100%', borderRadius: 4, backgroundColor: '#7885E9' },
   evidence: { marginTop: 10, fontSize: 12, lineHeight: 19, color: '#748098' },
@@ -112,7 +108,7 @@ const s = StyleSheet.create({
   consideration: { backgroundColor: '#FBF6EE', padding: 14, borderRadius: 12, marginTop: 12 },
   mismatch: { marginTop: 6 },
   footnote: { color: '#748098', fontSize: 12, lineHeight: 20, marginTop: 10 },
-  footer: { borderTopWidth: 1, borderTopColor: '#ECEFF6', marginTop: 20, paddingTop: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  footer: { borderTopWidth: 1, borderTopColor: '#ECEFF6', marginTop: 12, paddingTop: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tryButton:{alignSelf:'flex-start',paddingVertical:10,marginTop:6},
   arrow: { color: '#4A5DC3', fontSize: 20 },
   pressed: { opacity: .88 },

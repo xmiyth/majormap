@@ -32,7 +32,7 @@ export const questions = dimensions.flatMap(([id,label,activity]) => [
 // Every dimension has some relevance because a complete preference shape is more
 // informative than a few positive answers. Low-relevance dimensions have little effect,
 // and still have zero effect when they are unmeasured.
-const profiles: Record<string,string> = {
+export const profiles: Record<string,string> = {
  "luxury-management": "enterprise people visual",
  "fashion-design": "visual build perform",
  "fashion-management": "enterprise visual people",

@@ -47,33 +47,37 @@ function button(renderer,label){return renderer.root.findAllByType('Pressable').
 function shows(renderer,label){return renderer.root.findAllByType('Text').some(n=>text(n).includes(label));}
 async function press(renderer,label){const b=button(renderer,label);assert.ok(b,`Missing button: ${label}`);await act(async()=>{await b.props.onPress();});}
 async function finishQuiz(renderer){for(let index=0;index<questions.length;index+=2){await press(renderer,questions[index].options[0].label);await press(renderer,questions[index+1].options[0].label);}}
-test('retake saves history but requires confirmation; cancellation keeps active map; activation failure is visible',async()=>{
- const first=assessment('first'),second=assessment('second');let saves=0,activations=0,failActivation=false;let renderer;
- const props={isSignedIn:true,onSignUp:()=>{},onExplore:()=>{},onOpenMajor:()=>{},history:[first],active:first,onSave:async()=>{saves++;return second;},onActivate:async()=>{activations++;if(failActivation)throw new Error('Activation failed');}};
+test('quiz publishes every answer on completion and restores the latest result after remount',async()=>{
+ let renderer,completed;const props={isSignedIn:false,history:[],onSignUp:()=>{},onExplore:()=>{},onOpenMajor:()=>{},onSave:async()=>{},onActivate:async()=>{},onCompleted:answers=>{completed=answers;}};
  await act(async()=>{renderer=create(React.createElement(DiscoverScreen,props));});
- await press(renderer,'Retake test');
  await finishQuiz(renderer);
- await press(renderer,'Save assessment');assert.equal(saves,1);assert.equal(activations,0);
- await press(renderer,'Keep current MajorMap');assert.equal(activations,0);
- await press(renderer,'Use this assessment');failActivation=true;
- await press(renderer,'Confirm replacement');assert.equal(activations,1);assert.ok(JSON.stringify(renderer.toJSON()).includes('Activation failed'));
- failActivation=false;await press(renderer,'Confirm replacement');assert.equal(activations,2);
+ assert.equal(Object.keys(completed).length,questions.length);
+ assert.equal(completed[questions.at(-1).id],questions.at(-1).options[0].id);
+ const expected=rankMajors(completed);
+ assert.deepEqual(renderer.root.findByType(MatchResults).props.matches,expected);
+ await act(async()=>renderer.unmount());
+ const latest={id:'latest',owner:'guest',answers:completed,results:expected,modelVersion:require('../src/lib/matching.ts').MODEL_VERSION,completedAt:new Date().toISOString()};
+ await act(async()=>{renderer=create(React.createElement(DiscoverScreen,{...props,latest}));});
+ assert.deepEqual(renderer.root.findByType(MatchResults).props.matches,expected);
  await act(async()=>renderer.unmount());
 });
-test('failed assessment save retains answers and can be retried',async()=>{
- let fail=true,captured;let renderer;
- await act(async()=>{renderer=create(React.createElement(DiscoverScreen,{isSignedIn:true,history:[],onSignUp:()=>{},onExplore:()=>{},onOpenMajor:()=>{},onActivate:async()=>{},onSave:async a=>{captured=a;if(fail)throw new Error('Save failed');return assessment('saved');}}));});
+test('results show retake immediately while answer review remains optional',async()=>{
+ let renderer,completed;
+ const props={isSignedIn:true,history:[assessment('old')],onCompleted:a=>{completed=a;},onOpenMajor:()=>{},onSave:async()=>{throw Error('Manual saving should not run');},onActivate:async()=>{throw Error('Manual activation should not run');}};
+ await act(async()=>{renderer=create(React.createElement(DiscoverScreen,props));});
  await finishQuiz(renderer);
- await press(renderer,'Save assessment');assert.ok(JSON.stringify(renderer.toJSON()).includes('Save failed'));assert.equal(Object.keys(captured).length,24);
- fail=false;await press(renderer,'Save assessment');assert.ok(JSON.stringify(renderer.toJSON()).includes('Saved assessment'));
+ assert.equal(Object.keys(completed).length,24);
+ for(const label of ['Save assessment','Save your results','Use this assessment','Assessment history','View my answers']) assert.equal(button(renderer,label),undefined);
+ assert.ok(button(renderer,'Retake test'));
+ await press(renderer,'Retake test');assert.ok(shows(renderer,'Question 1 of 24'));
  await act(async()=>renderer.unmount());
 });
 test('completed guest answers survive sign-in',async()=>{
- let renderer,captured;const props={isSignedIn:false,history:[],onSignUp:()=>{},onExplore:()=>{},onOpenMajor:()=>{},onActivate:async()=>{},onSave:async a=>{captured=a;return assessment('guest-result');}};
+ let renderer,captured;const props={isSignedIn:false,history:[],onSignUp:()=>{},onExplore:()=>{},onOpenMajor:()=>{},onActivate:async()=>{},onCompleted:a=>{captured=a;},onSave:async()=>assessment('unused')};
  await act(async()=>{renderer=create(React.createElement(DiscoverScreen,props));});
  await finishQuiz(renderer);
  await act(async()=>renderer.update(React.createElement(DiscoverScreen,{...props,isSignedIn:true})));
- await press(renderer,'Save assessment');assert.equal(Object.keys(captured).length,24);
+ assert.equal(Object.keys(captured).length,24);assert.equal(renderer.root.findByType(MatchResults).props.matches.length,rankMajors(captured).length);
  await act(async()=>renderer.unmount());
 });
 test('persistence hook does not pretend failed saves succeeded and isolates accounts',async()=>{
@@ -138,7 +142,7 @@ test('result cards explain confidence separately and open the actual major',asyn
  let renderer,opened;
  const matches=rankMajors({'code:interest':'yes','code:evidence':'new'});
  await act(async()=>{renderer=create(React.createElement(MatchResults,{matches,onOpenMajor:m=>opened=m}));});
- assert.ok(JSON.stringify(renderer.toJSON()).includes('Early picture'));
+ assert.ok(JSON.stringify(renderer.toJSON()).includes('Limited evidence'));
  await press(renderer,'How to read your results');
  assert.ok(JSON.stringify(renderer.toJSON()).includes('Evidence confidence'));
  assert.ok(!JSON.stringify(renderer.toJSON()).includes('/100'));
@@ -255,8 +259,8 @@ test('completed answers remain available across hidden tabs, can be reviewed, an
  await finishQuiz(renderer);
  await act(async()=>renderer.update(React.createElement(Tabs,{tab:'Explore'})));
  await act(async()=>renderer.update(React.createElement(Tabs,{tab:'Discover'})));
- assert.ok(shows(renderer,'Your discovery map is ready!'));
- await press(renderer,'View my answers');
+ assert.ok(shows(renderer,'Your discovery map'));
+ await press(renderer,'Your discovery map');await press(renderer,'View my answers');
  for(const q of questions) assert.ok(shows(renderer,q.text));
  assert.ok(shows(renderer,'A lot')); assert.ok(shows(renderer,'Tried it several times'));
  await press(renderer,'Retake test');
@@ -270,7 +274,7 @@ test('saved answers can be reviewed and account switches clear unsaved quiz answ
  const record={...assessment('review'),answers:Object.fromEntries(questions.map(q=>[q.id,q.options[0].id]))};
  const props={owner:'alice',isSignedIn:true,history:[record],active:record,onSignUp:()=>{},onExplore:()=>{},onOpenMajor:()=>{},onActivate:async()=>{},onSave:async()=>record};
  await act(async()=>{renderer=create(React.createElement(DiscoverScreen,props));});
- await press(renderer,'View my answers'); assert.ok(shows(renderer,'A lot'));
+ await press(renderer,'Your discovery map');await press(renderer,'View my answers'); assert.ok(shows(renderer,'A lot'));
  await press(renderer,'Retake test'); await press(renderer,'A lot');
  await act(async()=>renderer.update(React.createElement(DiscoverScreen,{...props,owner:'bob',active:undefined,history:[]})));
  assert.ok(shows(renderer,'Question 1 of 24'));

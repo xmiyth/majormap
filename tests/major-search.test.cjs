@@ -27,6 +27,8 @@ test('search ranks exact names and aliases first and tolerates punctuation, word
     ['aerosapce enginering', 'aerospace-engineering'],
     ['mechatroncis', 'mechatronics'],
     ['CS', 'cs'], ['AI', 'artificial-intelligence'], ['EE', 'electrical-engineering'],
+    ['engineering', 'engineering'], ['engerneering', 'engineering'], ['engin', 'engineering'],
+    ['computer scince', 'cs'], ['psycholgy', 'psychology'], ['bio', 'biology'],
     ['bioengineering', 'biomedical-engineering'], ['cyber security', 'cybersecurity'],
     ['luxury brand management', 'luxury-management'], ['fashion business management', 'fashion-management'],
     ['fahsion design', 'fashion-design'], ['quant', 'quantitative-finance'],

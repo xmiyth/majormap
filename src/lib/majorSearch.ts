@@ -23,6 +23,9 @@ export function majorSearchScore(major: Major, raw: string): number {
   if (title === query) return 1000;
   if (aliases.includes(query)) return 900;
   const titles = title.split(' ');
+  const tokens = query.split(' ');
+  // A whole-name typo or prefix beats a specialist containing just that word.
+  if (tokens.length === titles.length && tokens.every((token, index) => token === titles[index] || (token.length >= 3 && titles[index].startsWith(token)) || nearWord(token, titles[index]))) return 800 + 100 / title.length;
   const all = normalizeSearch([major.title, major.subtitle, major.category, ...major.careers, ...major.courses, ...major.skills, ...major.highSchoolSubjects, ...major.apCourses, ...(major.specializations ?? []), ...(major.searchTerms ?? [])].join(' ')).split(' ');
   let score = 0;
   for (const token of query.split(' ')) {

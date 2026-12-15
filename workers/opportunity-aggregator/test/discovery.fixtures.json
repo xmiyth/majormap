@@ -1,0 +1,5 @@
+[
+  {"country":"Japan","city":"Tokyo","plan":{"language":"ja","countryCode":"JP","country":"日本","city":"東京","university":"大学","terms":["ハッカソン","コンテスト","奨学金","インターンシップ","ボランティア","研究"]}},
+  {"country":"Germany","city":"Berlin","plan":{"language":"de","countryCode":"DE","country":"Deutschland","city":"Berlin","university":"Universität","terms":["Hackathon","Wettbewerb","Stipendium","Praktikum","Ehrenamt","Forschung"]}},
+  {"country":"Brazil","city":"São Paulo","plan":{"language":"pt","countryCode":"BR","country":"Brasil","city":"São Paulo","university":"universidade","terms":["hackathon","competição","bolsa","estágio","voluntariado","pesquisa"]}}
+]

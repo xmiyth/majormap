@@ -14,3 +14,5 @@ The `users` collection permits public account creation and username-or-email pas
 The deployed API URL is `https://majormap.duckdns.org`. PocketBase runs as a systemd service on the Ubuntu VPS and manages TLS certificates for this hostname.
 
 Personalization and Try This Major use additive migrations in `pb_migrations/`. Challenge attempts are owner-only and immutable; retakes create new records. See `docs/TRY_THIS_MAJOR.md` before deploying the challenge migration.
+
+The optional scheduled opportunity collector has separate additive migrations, a scoped Worker secret, and explicit source permissions. See [the deployment guide](docs/OPPORTUNITY_AGGREGATOR.md). Do not enable the Worker until its Cloudflare Free plan and source permissions have been confirmed.

@@ -14,11 +14,11 @@ export function TabScene({ active, retain = false, reducedMotion, children }: Pr
     wasActive.current = active;
     if (!entering || reducedMotion) { progress.setValue(1); return; }
     progress.setValue(0);
-    const animation = Animated.timing(progress, { toValue: 1, duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web', isInteraction: false });
+    const animation = Animated.timing(progress, { toValue: 1, duration: 210, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web', isInteraction: false });
     animation.start();
     return () => animation.stop();
   }, [active, reducedMotion, progress]);
   if (!active && (!retain || !visited.current)) return null;
-  return <Animated.View pointerEvents={active ? 'auto' : 'none'} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'} style={[s.scene, !active && s.hidden, { opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [.72, 1] }), transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [8, 0] }) }] }]}>{children}</Animated.View>;
+  return <Animated.View pointerEvents={active ? 'auto' : 'none'} accessibilityElementsHidden={!active} importantForAccessibility={active ? 'auto' : 'no-hide-descendants'} style={[s.scene, !active && s.hidden, { opacity: progress.interpolate({ inputRange: [0, 1], outputRange: [.85, 1] }), transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [5, 0] }) }] }]}>{children}</Animated.View>;
 }
 const s = StyleSheet.create({ scene: { flex: 1 }, hidden: { display: 'none' } });

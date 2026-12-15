@@ -1,3 +1,5 @@
+import { LocationPicker } from '../components/LocationPicker';
+import { validLocation } from '../lib/locations';
 import { useReducedMotion } from '../lib/useReducedMotion';
 import { MotionPressable as Pressable } from '../components/MotionPressable';
 import React, { useEffect, useRef, useState } from 'react';
@@ -15,6 +17,7 @@ import { Text, TextInput } from '../components/Typography';
 import { StatusBar } from 'expo-status-bar';
 import { Feather } from '@expo/vector-icons';
 import { pocketBaseErrorMessage } from '../lib/pocketbase';
+import { educationLevels, OpportunityPreferences } from '../lib/opportunities';
 import { LegalDocumentModal, LegalDocumentType } from '../components/LegalDocumentModal';
 
 export type SignUpDetails = {
@@ -22,6 +25,7 @@ export type SignUpDetails = {
   username: string;
   email: string;
   password: string;
+  opportunityPreferences: OpportunityPreferences;
   grade: string;
   school: string;
   schoolId?: string;
@@ -34,6 +38,7 @@ export type SignUpDetails = {
 
 export type GoogleSignUpProfile = { name: string; username: string; email: string };
 type Props = {
+  opportunitiesSignup?: boolean;
   onComplete: (details: SignUpDetails) => Promise<void>;
   onCompleteGoogle: (details: SignUpDetails) => Promise<void>;
   initialGoogleProfile?: GoogleSignUpProfile | null;
@@ -71,7 +76,7 @@ async function loadAlmatyPrivateSchools(signal: AbortSignal) {
   return almatyPrivateSchoolCache;
 }
 
-export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfile, onLogin, onBack }: Props) {
+export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfile, onLogin, onBack, opportunitiesSignup = false }: Props) {
   const [legalDocument, setLegalDocument] = useState<LegalDocumentType | null>(null);
   const [step, setStep] = useState<1 | 2>(1);
   const [name, setName] = useState('');
@@ -80,6 +85,9 @@ export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfil
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [country, setCountry] = useState('');
+  const [city, setCity] = useState('');
+  const [opportunityLevel, setOpportunityLevel] = useState('');
   const [grade, setGrade] = useState('');
   const [school, setSchool] = useState('');
   const [selectedSchool, setSelectedSchool] = useState<SchoolResult | null>(null);
@@ -203,7 +211,7 @@ export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfil
   const submit = async () => {
     setTouched(true);
     setSubmitError('');
-    if (!academicsValid || !selectedSchool || submitting) return;
+    if (submitting || !validLocation(country, city) || (opportunitiesSignup ? !opportunityLevel : (!academicsValid || !selectedSchool))) return;
     setSubmitting(true);
     try {
       const details = {
@@ -211,12 +219,13 @@ export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfil
         username: username.trim().toLowerCase(),
         email: email.trim().toLowerCase(),
         password: googleMode ? '' : password,
-        grade,
-        school: selectedSchool.name,
-        schoolId: selectedSchool.id,
-        schoolCity: selectedSchool.city,
-        schoolState: selectedSchool.state,
-        gpa: gpa.trim(),
+        opportunityPreferences: { country: country.trim(), city: city.trim(), level: opportunitiesSignup ? opportunityLevel : `Grade ${grade}`, interests: [] },
+        grade: opportunitiesSignup ? '' : grade,
+        school: selectedSchool?.name ?? '',
+        schoolId: selectedSchool?.id,
+        schoolCity: selectedSchool?.city,
+        schoolState: selectedSchool?.state,
+        gpa: opportunitiesSignup ? '' : gpa.trim(),
         sat: sat.trim() || undefined,
         psat: psat.trim() || undefined,
       };
@@ -260,14 +269,14 @@ export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfil
         <View style={styles.cardHeading}>
           <View>
             <Text style={styles.cardTitle}>{step === 1 ? 'Account details' : 'Academic details'}</Text>
-            <Text style={styles.cardSubtitle}>{step === 1 ? 'Your login information' : 'Tell us where you are now'}</Text>
+
           </View>
           <View style={styles.stepPill}><Text style={styles.stepText}>STEP {step} OF 2</Text></View>
         </View>
 
         {step === 1 ? <>
           <Text style={styles.label}>First name</Text>
-          <TextInput style={[styles.input, touched && name.trim().length < 2 && styles.inputError]} value={name} onChangeText={setName} placeholder="How should we call you?" placeholderTextColor="#9CA5B8" autoCapitalize="words" autoCorrect={false} returnKeyType="next" />
+          <TextInput style={[styles.input, touched && name.trim().length < 2 && styles.inputError]} value={name} onChangeText={setName} placeholder="What should we call you?" placeholderTextColor="#9CA5B8" autoCapitalize="words" autoCorrect={false} returnKeyType="next" />
           <Text style={styles.label}>Username</Text>
           <TextInput style={[styles.input, touched && !validUsername && styles.inputError]} value={username} onChangeText={setUsername} placeholder="futurebuilder" placeholderTextColor="#9CA5B8" autoCapitalize="none" autoCorrect={false} returnKeyType="next" />
           <Text style={styles.label}>Email</Text>
@@ -279,11 +288,16 @@ export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfil
           </View>
           <Text style={styles.label}>Confirm password</Text>
           <TextInput style={[styles.input, touched && passwordConfirm !== password && styles.inputError]} value={passwordConfirm} onChangeText={setPasswordConfirm} placeholder="Enter your password again" placeholderTextColor="#9CA5B8" secureTextEntry={!passwordVisible} autoCapitalize="none" autoCorrect={false} returnKeyType="done" onSubmitEditing={next} />
+          {opportunitiesSignup && submitError ? <Text style={styles.error}>{submitError}</Text> : null}
           {touched && !accountValid && <Text style={styles.error}>Use a valid email, a 3–30 character username, and matching passwords of at least 8 characters.</Text>}
-          <Pressable style={[styles.continueButton, !accountValid && styles.continueButtonDisabled]} onPress={next}><Text style={styles.continueText}>Continue</Text><Text style={styles.arrow}>→</Text></Pressable>
+          <Pressable style={[styles.continueButton, !accountValid && styles.continueButtonDisabled]} disabled={submitting} onPress={next}><Text style={styles.continueText}>{'Continue'}</Text><Text style={styles.arrow}>→</Text></Pressable>
           <Pressable style={styles.loginOption} onPress={onLogin}><Text style={styles.loginOptionText}>Already have an account? <Text style={styles.loginOptionStrong}>Log in</Text></Text></Pressable>
         </> : <>
-          <Text style={styles.label}>Grade</Text>
+          <Text style={styles.label}>Your country, city and education level are saved with your account to personalize Opportunities. No GPS or background location is collected.</Text>
+          <LocationPicker country={country} city={city} light onChange={value => { setCountry(value.country); setCity(value.city); }} />
+          {opportunitiesSignup && <><Text style={styles.label}>Education level</Text><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{educationLevels.map(level => <Pressable key={level} accessibilityRole="button" accessibilityState={{ selected: opportunityLevel === level }} onPress={() => setOpportunityLevel(level)} style={[styles.preferenceChip, opportunityLevel === level && styles.gradeButtonActive]}><Text style={[styles.preferenceChipText, opportunityLevel === level && styles.gradeTextActive]}>{level}</Text></Pressable>)}</View></>}
+          {touched && (!validLocation(country, city) || (opportunitiesSignup && !opportunityLevel)) && <Text style={styles.error}>Select a country and city from the lists, then choose your education level.</Text>}
+          {!opportunitiesSignup && <><Text style={styles.label}>Grade</Text>
           <View style={styles.gradeRow}>{grades.map((item) => <Pressable key={item} onPress={() => setGrade(item)} style={[styles.gradeButton, grade === item && styles.gradeButtonActive]}><Text style={[styles.gradeText, grade === item && styles.gradeTextActive]}>{item}</Text></Pressable>)}</View>
           <Text style={styles.label}>School</Text>
           <TextInput style={[styles.input, (touched && !selectedSchool) && styles.inputError]} value={school} onChangeText={(value) => { setSchool(value); setSelectedSchool(null); setSchoolSearchError(''); }} placeholder="Search your high school" placeholderTextColor="#9CA5B8" autoCapitalize="words" returnKeyType="next" />
@@ -305,16 +319,16 @@ export function SignUpScreen({ onComplete, onCompleteGoogle, initialGoogleProfil
             <TextInput style={[styles.input, styles.scoreInput, touched && !scoreIsValid(psat, 400) && styles.inputError]} value={psat} onChangeText={(value) => updateScore(value, setPsat)} placeholder="Enter your PSAT score" placeholderTextColor="#9CA5B8" keyboardType="number-pad" maxLength={4} />
           </View>
 
-          {touched && !academicsValid && <Text style={styles.error}>Choose a grade, select a verified school, enter your GPA, and check any test-score ranges.</Text>}
+          {touched && !academicsValid && <Text style={styles.error}>Choose a grade, select a verified school, enter your GPA, and check any test-score ranges.</Text>}</>}
           {submitError ? <Text style={styles.error}>{submitError}</Text> : null}
           <View style={styles.actionRow}>
             {!googleMode ? <Pressable style={styles.backButton} onPress={() => { setTouched(false); setStep(1); }}><Text style={styles.backText}>Back</Text></Pressable> : null}
-            <Pressable disabled={submitting} style={[styles.continueButton, styles.submitButton, (!academicsValid || submitting) && styles.continueButtonDisabled]} onPress={submit}><Text style={styles.continueText}>{submitting ? 'Creating account…' : 'Start exploring'}</Text>{!submitting ? <Text style={styles.arrow}>→</Text> : null}</Pressable>
+            <Pressable disabled={submitting} style={[styles.continueButton, styles.submitButton, ((opportunitiesSignup ? !opportunityLevel : !academicsValid) || !validLocation(country, city) || submitting) && styles.continueButtonDisabled]} onPress={submit}><Text style={styles.continueText}>{submitting ? 'Creating account…' : 'Start exploring'}</Text>{!submitting ? <Text style={styles.arrow}>→</Text> : null}</Pressable>
           </View>
         </>}
         <Text style={styles.agreement}>By signing up, you agree to our <Text style={styles.legalLink} onPress={() => setLegalDocument('terms')}>Terms of Use</Text> and <Text style={styles.legalLink} onPress={() => setLegalDocument('privacy')}>Privacy Policy</Text>.</Text>
       </Animated.View>
-      <Text style={styles.footnote}>Your account is securely synced so you can sign in again on any device.</Text>
+
     </ScrollView>
   </KeyboardAvoidingView><LegalDocumentModal document={legalDocument} onClose={() => setLegalDocument(null)} /></>;
 }
@@ -359,6 +373,8 @@ const styles = StyleSheet.create({
   verifiedText: { color: '#388D66', fontSize: 11, fontWeight: '700' },
   schoolError: { color: '#C7445A', fontSize: 11, lineHeight: 16, marginTop: -5, marginBottom: 13 },
   gradeRow: { flexDirection: 'row', gap: 8, marginBottom: 15 },
+  preferenceChip: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', maxWidth: '100%', minHeight: 44, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 11, borderWidth: 1, borderColor: '#E1E5EE', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCFCFE' },
+  preferenceChipText: { color: '#6E7890', fontWeight: '600', fontSize: 13, lineHeight: 19, textAlign: 'center', flexShrink: 1, maxWidth: '100%' },
   gradeButton: { flex: 1, height: 44, borderRadius: 11, borderWidth: 1, borderColor: '#E1E5EE', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FCFCFE' },
   gradeButtonActive: { backgroundColor: '#4056C6', borderColor: '#4056C6' },
   gradeText: { color: '#6E7890', fontWeight: '800', fontSize: 14 },

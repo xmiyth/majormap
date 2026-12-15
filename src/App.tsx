@@ -1,12 +1,16 @@
+import { validLocation } from './lib/locations';
+import { LaunchReveal } from './components/LaunchReveal';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, View, Modal, Platform, SafeAreaView, StatusBar as NativeStatusBar, StyleSheet } from 'react-native';
+import { Pressable, View, Modal, AppState, Platform, SafeAreaView, StatusBar as NativeStatusBar, StyleSheet } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as WebBrowser from 'expo-web-browser';
 import { StatusBar } from 'expo-status-bar';
+import * as NavigationBar from 'expo-navigation-bar';
 import { useFonts } from 'expo-font';
 import { IBMPlexSans_500Medium } from '@expo-google-fonts/ibm-plex-sans/500Medium';
 import { IBMPlexSans_600SemiBold } from '@expo-google-fonts/ibm-plex-sans/600SemiBold';
 import { IBMPlexSans_700Bold } from '@expo-google-fonts/ibm-plex-sans/700Bold';
+import { AppLoadingScreen } from './components/AppLoadingScreen';
 import { AppHeader } from './components/AppHeader';
 import { SavedScreen } from './screens/SavedScreen';
 import { TabScene } from './components/TabScene';
@@ -14,7 +18,7 @@ import { useReducedMotion } from './lib/useReducedMotion';
 import { BottomTabBar, TabKey } from './components/BottomTabBar';
 import { enableCustomTypography, Text } from './components/Typography';
 import { LoginScreen } from './screens/LoginScreen';
-import { SchoolsScreen } from './screens/SchoolsScreen';
+import { OpportunitiesScreen } from './screens/OpportunitiesScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { ExploreScreen } from './screens/ExploreScreen';
 import { DiscoverScreen } from './screens/DiscoverScreen';
@@ -25,6 +29,7 @@ import { ThemeMode, ThemeProvider } from './lib/theme';
 import { completeDailySat as calculateDailySatProgress, DailySatProgress, emptyDailySatProgress } from './lib/dailySat';
 import { Major } from './types';
 import { majors } from './data/majors';
+import { useLatestAssessment } from './lib/useLatestAssessment';
 import { useMajorMap } from './lib/useMajorMap';
 import { MajorDetail } from './components/MajorDetail';
 import { useChallengeAttempts, ChallengeAttempt } from './lib/useChallengeAttempts';
@@ -35,12 +40,13 @@ import { BlockedUser, ModerationUser, ReportReason } from './types';
 import { pb, pocketbaseAuthReady, pocketBaseErrorMessage, PocketBasePublicProfileRecord, PocketBaseUserRecord, pocketbaseUrl } from './lib/pocketbase';
 import { RecordModel } from 'pocketbase';
 
-type Student = Omit<SignUpDetails, 'password'> & { id?: string; bio?: string; instagram?: string; linkedin?: string; gmail?: string; shareProfileDetails?: boolean; interests?: string[]; schoolMemberships?: string[]; dailySatStreak?: number; dailySatBest?: number; dailySatLastCompleted?: string; dailySatFreezeWeek?: string };
+type Student = Omit<SignUpDetails, 'password' | 'opportunityPreferences'> & { opportunityPreferences?: SignUpDetails['opportunityPreferences']; id?: string; bio?: string; instagram?: string; linkedin?: string; gmail?: string; shareProfileDetails?: boolean; interests?: string[]; schoolMemberships?: string[]; dailySatStreak?: number; dailySatBest?: number; dailySatLastCompleted?: string; dailySatFreezeWeek?: string };
 type UserBlockRecord = RecordModel & { blocked: string; blockedName?: string; blockedUsername?: string };
-const tabOrder: TabKey[] = ['Home', 'Explore', 'Schools', 'Discover', 'Profile'];
+const tabOrder: TabKey[] = ['Home', 'Explore', 'Opportunities', 'Discover', 'Profile'];
 
 const recordToStudent = (record: PocketBaseUserRecord): Student => ({
   id: record.id,
+  opportunityPreferences: record.opportunityPreferences,
   name: record.name ?? '',
   username: record.username ?? '',
   email: record.email ?? '',
@@ -87,6 +93,7 @@ const studentRecordData = (student: Student) => ({
 
 export default function App() {
   const [fontsLoaded, fontError] = useFonts({ IBMPlexSans_500Medium, IBMPlexSans_600SemiBold, IBMPlexSans_700Bold });
+  const [majorOpportunityRequest, setMajorOpportunityRequest] = useState({ topic: 'All topics', revision: 0 });
   const [activeScreen, setActiveScreen] = useState<TabKey>('Home');
   const [exploreCategory, setExploreCategory] = useState('All');
   const [exploreRequest, setExploreRequest] = useState(0);
@@ -96,11 +103,14 @@ export default function App() {
   const [interests, setInterests] = useState<string[]>([]);
   const [student, setStudent] = useState<Student | null>(null);
   const map=useMajorMap(student?.id);
+  const latestAssessment = useLatestAssessment(student?.id);
+  const displayedAssessment = latestAssessment.snapshot ?? map.active;
   const challenges=useChallengeAttempts(student?.id);
   const [activeChallenge,setActiveChallenge]=useState<MajorChallenge|null>(null);
   const [viewPreviousChallenge, setViewPreviousChallenge] = useState(false);
+  const [recentMajors, setRecentMajors] = useState<{ owner: string; ids: string[] }>({ owner: 'guest', ids: [] });
   const savedIds=map.savedIds;
-  const openMajor=(major:Major)=>{setSelectedMajor(major);};
+  const openMajor=(major:Major)=>{setSelectedMajor(major); const owner = student?.id ?? 'guest'; setRecentMajors(previous => ({ owner, ids: [major.id, ...(previous.owner === owner ? previous.ids : []).filter(id => id !== major.id)].slice(0, 6) }));};
   const tryMajor=(major:Major)=>{const challenge=challengeForMajor(major.id);if(challenge){setViewPreviousChallenge(false);setSelectedMajor(null);setActiveChallenge(challenge);}};
   const openAttempt=(attempt:ChallengeAttempt)=>{const challenge=[...majorChallenges,csExperience].find(item=>item.id===attempt.challengeId);if(challenge){setViewPreviousChallenge(true);setActiveChallenge(challenge);}};
   const closeChallenge=()=>{const major=majors.find(item=>item.id===activeChallenge?.majorId);setActiveChallenge(null);if(major)setSelectedMajor(major);};
@@ -108,10 +118,25 @@ export default function App() {
   const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([]);
   const [loginMode, setLoginMode] = useState(false);
   const [showSignUp, setShowSignUp] = useState(false);
+  const [launchVisible, setLaunchVisible] = useState(true);
   const [authInitializing, setAuthInitializing] = useState(true);
   const [showSettings, setShowSettings] = useState(false);
   const [dismissedBackendMessage, setDismissedBackendMessage] = useState('');
   const [themeMode, setThemeModeState] = useState<ThemeMode>('light');
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const background = themeMode === 'dark' ? '#080D18' : '#F6F7FB';
+    const syncNavigationBar = () => {
+      void Promise.all([
+        NavigationBar.setBackgroundColorAsync(background),
+        NavigationBar.setBorderColorAsync(background),
+        NavigationBar.setButtonStyleAsync(themeMode === 'dark' ? 'light' : 'dark'),
+      ]).catch(error => { if (__DEV__) console.warn('Could not update Android navigation bar', error); });
+    };
+    syncNavigationBar();
+    const subscription = AppState.addEventListener('change', state => { if (state === 'active') syncNavigationBar(); });
+    return () => subscription.remove();
+  }, [themeMode]);
   const [signupTarget, setSignupTarget] = useState<TabKey>('Profile');
   const [pendingGoogleProfile, setPendingGoogleProfile] = useState<GoogleSignUpProfile | null>(null);
   const swipe = useRef<{ x: number; y: number } | null>(null);
@@ -203,6 +228,7 @@ export default function App() {
       passwordConfirm: details.password,
       username: details.username.toLowerCase(),
       name: details.name,
+      opportunityPreferences: details.opportunityPreferences,
       grade: details.grade,
       school: details.school,
       schoolId: details.schoolId ?? '',
@@ -292,6 +318,7 @@ export default function App() {
     const record = await pb.collection('users').update<PocketBaseUserRecord>(recordId, {
       username: details.username,
       name: details.name,
+      opportunityPreferences: details.opportunityPreferences,
       grade: details.grade,
       school: details.school,
       schoolId: details.schoolId ?? '',
@@ -359,6 +386,23 @@ export default function App() {
     } catch (error) {
       return pocketBaseErrorMessage(error, 'Could not delete your account. Check your password.');
     }
+  };
+
+  const updateLocation = async (country: string, city: string) => {
+    if (!student || !pb.authStore.record?.id) return 'You are not signed in.';
+    if (!validLocation(country, city)) return 'Select a country and city.';
+    try {
+      const opportunityPreferences = { level: `Grade ${student.grade}`, interests: [], ...student.opportunityPreferences, country: country.trim(), city: city.trim() };
+      const record = await pb.collection('users').update(pb.authStore.record.id, { opportunityPreferences });
+      if (record.opportunityPreferences?.country !== opportunityPreferences.country || record.opportunityPreferences?.city !== opportunityPreferences.city) {
+        return 'The server did not save your location. Please try again after updating the backend.';
+      }
+      pb.authStore.save(pb.authStore.token, record);
+      const account = recordToStudent(record as PocketBaseUserRecord);
+      setStudent(account);
+      cacheAccount(account);
+      return null;
+    } catch (error) { return pocketBaseErrorMessage(error, 'Could not save your location.'); }
   };
 
   const updateAcademics = async (grade: string, sat: string, psat: string) => {
@@ -454,7 +498,7 @@ export default function App() {
   };
 
   const endSwipe = (x: number, y: number) => {
-    if (!swipe.current) return;
+    if (!swipe.current || activeScreen === 'Opportunities') return;
     const dx = x - swipe.current.x;
     const dy = y - swipe.current.y;
     swipe.current = null;
@@ -464,30 +508,24 @@ export default function App() {
   };
 
   if (fontsLoaded) enableCustomTypography();
-  if (!fontsLoaded && !fontError) return <SafeAreaView style={[styles.loading, themeMode === 'dark' && styles.loadingDark]}><ActivityIndicator size="large" color="#7388FF" /></SafeAreaView>;
-  if (authInitializing) return <SafeAreaView style={[styles.loading, themeMode === 'dark' && styles.loadingDark]}><ActivityIndicator size="large" color="#7388FF" /><Text style={[styles.loadingText, themeMode === 'dark' && styles.loadingTextDark]}>Restoring your session…</Text></SafeAreaView>;
+  if (!fontsLoaded && !fontError) return <AppLoadingScreen dark={themeMode === 'dark'} />;
+  if (authInitializing) return <AppLoadingScreen dark={themeMode === 'dark'} label="Restoring your session" />;
 
   return <ThemeProvider value={{ mode: themeMode, isDark: themeMode === 'dark', setMode: setThemeMode }}><SafeAreaView style={[styles.app, themeMode === 'dark' && styles.appDark]}>
     <StatusBar style={themeMode === 'dark' ? 'light' : 'dark'} backgroundColor={themeMode === 'dark' ? '#080D18' : '#F6F7FB'} translucent={false} />
     <AppHeader active={activeScreen} savedCount={savedIds.length} signedIn={!!student} onHome={() => navigateTo('Home')} onSearch={() => { setExploreCategory('All'); setExploreRequest(value => value + 1); setSearchRequest(value => value + 1); navigateTo('Explore'); }} onSaved={() => setShowSaved(true)} onSettings={() => setShowSettings(true)} />
     <View style={styles.screen} onTouchStart={(event) => { swipe.current = { x: event.nativeEvent.pageX, y: event.nativeEvent.pageY }; }} onTouchEnd={(event) => endSwipe(event.nativeEvent.pageX, event.nativeEvent.pageY)}>
-      <TabScene active={activeScreen === 'Home'} retain reducedMotion={reducedMotion}><HomeScreen active={map.active} reviewed={map.reviewed} savedCount={savedIds.length} onOpenMajor={openMajor} onTryMajor={tryMajor} onExplore={() => { setExploreCategory('All'); setExploreRequest(value => value + 1); navigateTo('Explore'); }} onExploreInterest={category => { setExploreCategory(category); setExploreRequest(value => value + 1); navigateTo('Explore'); }} onDiscover={() => navigateTo('Discover')} isSignedIn={!!student} userKey={pb.authStore.record?.id ?? 'guest'} dailySatProgress={dailySatProgress} onCompleteDailySat={completeDailySatQuestion} onSignUp={() => openSignUp('Home')} /></TabScene>
-      <TabScene key={`explore:${student?.id ?? 'guest'}`} active={activeScreen === 'Explore'} retain reducedMotion={reducedMotion}><ExploreScreen searchRequest={searchRequest} resetRequest={exploreRequest} initialCategory={exploreCategory} matches={map.active?.results??[]} onOpenMajor={openMajor} savedIds={savedIds} onToggleSave={toggleSaved} isSignedIn={!!student} communityMembers={accounts.filter((account) => !account.id || !blockedUsers.some((blocked) => blocked.id === account.id))} /></TabScene>
-      <TabScene active={activeScreen === 'Discover'} retain reducedMotion={reducedMotion}><DiscoverScreen owner={student?.id} active={map.active} history={map.history} onSave={map.saveAssessment} onActivate={map.activate} onOpenMajor={openMajor} onTryMajor={tryMajor} onExplore={() => navigateTo('Explore')} isSignedIn={!!student} onSignUp={() => openSignUp('Discover')} /></TabScene>
-      <TabScene active={activeScreen === 'Schools'} reducedMotion={reducedMotion}><SchoolsScreen joinedSchoolIds={student?.schoolMemberships ?? []} blockedUserIds={blockedUsers.map((item) => item.id)} onBlockUser={blockUser} onReportUser={reportUser} onToggleJoin={(schoolId) => {
-        if (!student) {
-          openSignUp('Schools');
-          return;
-        }
-        const currentSchoolId = student.schoolMemberships?.[0];
-        updateStudent({ ...student, schoolMemberships: currentSchoolId === schoolId ? [] : [schoolId] });
-      }} /></TabScene>
+      <TabScene active={activeScreen === 'Home'} retain reducedMotion={reducedMotion}><HomeScreen recentMajorIds={recentMajors.owner === (student?.id ?? 'guest') ? recentMajors.ids : []} active={displayedAssessment} reviewed={map.reviewed} savedCount={savedIds.length} onOpenMajor={openMajor} onTryMajor={tryMajor} onExplore={() => { setExploreCategory('All'); setExploreRequest(value => value + 1); navigateTo('Explore'); }} onExploreInterest={category => { setExploreCategory(category); setExploreRequest(value => value + 1); navigateTo('Explore'); }} onDiscover={() => navigateTo('Discover')} isSignedIn={!!student} userKey={pb.authStore.record?.id ?? 'guest'} dailySatProgress={dailySatProgress} onCompleteDailySat={completeDailySatQuestion} onSignUp={() => openSignUp('Home')} /></TabScene>
+      <TabScene key={`explore:${student?.id ?? 'guest'}`} active={activeScreen === 'Explore'} retain reducedMotion={reducedMotion}><ExploreScreen searchRequest={searchRequest} resetRequest={exploreRequest} initialCategory={exploreCategory} matches={displayedAssessment?.results??[]} onOpenMajor={openMajor} savedIds={savedIds} onToggleSave={toggleSaved} isSignedIn={!!student} communityMembers={accounts.filter((account) => !account.id || !blockedUsers.some((blocked) => blocked.id === account.id))} /></TabScene>
+      <TabScene active={activeScreen === 'Discover'} retain reducedMotion={reducedMotion}><DiscoverScreen latest={latestAssessment.snapshot} onCompleted={latestAssessment.complete} onKeepCurrent={latestAssessment.clear} owner={student?.id} active={map.active} history={map.history} onSave={map.saveAssessment} onActivate={async record => { await map.activate(record); latestAssessment.clear(); }} onOpenMajor={openMajor} onTryMajor={tryMajor} onExplore={() => navigateTo('Explore')} isSignedIn={!!student} onSignUp={() => openSignUp('Discover')} /></TabScene>
+      <TabScene key={`opportunities:${student?.id ?? 'guest'}`} active={activeScreen === 'Opportunities'} retain reducedMotion={reducedMotion}><OpportunitiesScreen initialTopic={majorOpportunityRequest.topic} navigationRequest={majorOpportunityRequest.revision} owner={student?.id ?? 'guest'} signedIn={!!student} accountPreferences={student?.opportunityPreferences} onOpenSettings={() => setShowSettings(true)} onAuthenticate={(mode) => { setSignupTarget('Opportunities'); setLoginMode(mode === 'login'); setShowSignUp(true); }} /></TabScene>
       <TabScene active={activeScreen === 'Profile'} reducedMotion={reducedMotion}><ProfileScreen onOpenMajor={openMajor} challengeAttempts={challenges.attempts} onOpenAttempt={openAttempt} onUpdateStudent={updateStudent} savedCount={savedIds.length} savedIds={savedIds} onToggleSave={toggleSaved} student={student} interests={interests} onUpdateInterests={(next) => { setInterests(next); if (student) updateStudent({ ...student, interests: next }); }} onSignUp={() => openSignUp('Profile')} onSignOut={signOut} onExplore={() => navigateTo('Explore')} onOpenSettings={() => setShowSettings(true)} /></TabScene>
     </View>
     {(map.loading||challenges.loading)&&<View style={styles.backendNotice}><Text style={styles.backendLoading}>Loading your MajorMap…</Text></View>}
     {!!backendMessage&&backendMessage!==dismissedBackendMessage&&<View style={[styles.backendNotice,themeMode==='dark'&&styles.backendNoticeDark]}><Text accessibilityRole="alert" style={[styles.backendError,themeMode==='dark'&&styles.backendErrorDark]}>{backendMessage}</Text><View style={styles.backendActions}><Pressable onPress={()=>{setDismissedBackendMessage('');setPersistenceError('');map.reload();challenges.reload();}}><Text style={styles.backendAction}>Retry</Text></Pressable><Pressable onPress={()=>{setDismissedBackendMessage(backendMessage);setPersistenceError('');}}><Text style={styles.backendAction}>Dismiss</Text></Pressable></View></View>}
-    <MajorDetail hasAssessment={!!map.active} reviewed={map.reviewed} selected={selectedMajor} setSelected={openMajor} onClose={()=>setSelectedMajor(null)} savedIds={savedIds} onToggleSave={toggleSaved} isSignedIn={!!student} communityMembers={accounts.filter(a=>!blockedUsers.some(b=>b.id===a.id))} attempts={challenges.attempts} matchScore={map.active?.results.find(result=>result.majorId===selectedMajor?.id)?.score} onTryMajor={tryMajor} onReviewed={async()=>{if(selectedMajor)try{await map.markReviewed(selectedMajor.id);setPersistenceError('');}catch(e){setPersistenceError(e instanceof Error?e.message:'Could not save checklist.');}}} error={persistenceError}/>
+    <MajorDetail owner={student?.id} answers={displayedAssessment?.answers} profileInterests={interests} onAssessment={() => { setSelectedMajor(null); navigateTo('Discover'); }} onOpportunities={topic => { setSelectedMajor(null); setMajorOpportunityRequest(previous => ({ topic, revision: previous.revision + 1 })); navigateTo('Opportunities'); }} hasAssessment={!!map.active} reviewed={map.reviewed} selected={selectedMajor} setSelected={openMajor} onClose={()=>setSelectedMajor(null)} savedIds={savedIds} onToggleSave={toggleSaved} isSignedIn={!!student} communityMembers={accounts.filter(a=>!blockedUsers.some(b=>b.id===a.id))} attempts={challenges.attempts} matchScore={displayedAssessment?.results.find(result=>result.majorId===selectedMajor?.id)?.score} onTryMajor={tryMajor} onReviewed={async()=>{if(selectedMajor)try{await map.markReviewed(selectedMajor.id);setPersistenceError('');}catch(e){setPersistenceError(e instanceof Error?e.message:'Could not save checklist.');}}} error={persistenceError}/>
     <MajorExperience challenge={activeChallenge} owner={student?.id} viewPrevious={viewPreviousChallenge} attempts={challenges.attempts} onClose={closeChallenge} onSignIn={()=>openSignUp(activeScreen)} onComplete={challenges.complete} onTryAnother={()=>{setActiveChallenge(null);navigateTo('Explore');}} />
+    {!!latestAssessment.error && <Text accessibilityRole="alert" style={styles.backendError}>{latestAssessment.error}</Text>}
     <BottomTabBar active={activeScreen} onSelect={navigateTo} />
     <Modal visible={showSaved} animationType={reducedMotion ? "none" : "slide"} onRequestClose={() => setShowSaved(false)}>
       <SafeAreaView style={[styles.app, themeMode === 'dark' && styles.appDark]}>
@@ -495,17 +533,18 @@ export default function App() {
         <SavedScreen savedIds={savedIds} onOpenMajor={major => { setShowSaved(false); openMajor(major); }} onToggleSave={toggleSaved} onExplore={() => { setShowSaved(false); navigateTo('Explore'); }} />
       </SafeAreaView>
     </Modal>
-    <Modal visible={showSignUp} animationType={reducedMotion ? "none" : "slide"} onRequestClose={() => setShowSignUp(false)}>
+    <Modal visible={showSignUp} animationType={reducedMotion ? "none" : "fade"} onRequestClose={() => setShowSignUp(false)}>
       <SafeAreaView style={styles.signup}>
-        {loginMode ? <LoginScreen onLogin={login} onGoogleLogin={loginWithGoogle} onSignUp={() => setLoginMode(false)} /> : <SignUpScreen onComplete={finishSignUp} onCompleteGoogle={finishGoogleSignUp} initialGoogleProfile={pendingGoogleProfile} onLogin={() => setLoginMode(true)} onBack={() => setShowSignUp(false)} />}
+        {loginMode ? <LoginScreen onLogin={login} onGoogleLogin={loginWithGoogle} onSignUp={() => setLoginMode(false)} /> : <SignUpScreen opportunitiesSignup={signupTarget === 'Opportunities'} onComplete={finishSignUp} onCompleteGoogle={finishGoogleSignUp} initialGoogleProfile={pendingGoogleProfile} onLogin={() => setLoginMode(true)} onBack={() => setShowSignUp(false)} />}
       </SafeAreaView>
     </Modal>
     <Modal visible={showSettings && !!student} animationType={reducedMotion ? "none" : "slide"} onRequestClose={() => setShowSettings(false)}>
-      {student ? <SettingsScreen student={student} blockedUsers={blockedUsers} onUnblockUser={unblockUser} onClose={() => setShowSettings(false)} onSignOut={signOut} onChangePassword={changePassword} onDeleteAccount={deleteAccount} onUpdateAcademics={updateAcademics} onLeaveSchool={(schoolId) => {
+      {student ? <SettingsScreen student={student} blockedUsers={blockedUsers} onUnblockUser={unblockUser} onClose={() => setShowSettings(false)} onSignOut={signOut} onChangePassword={changePassword} onDeleteAccount={deleteAccount} onUpdateAcademics={updateAcademics} onUpdateLocation={updateLocation} onLeaveSchool={(schoolId) => {
         const current = student.schoolMemberships ?? [];
         updateStudent({ ...student, schoolMemberships: current.filter((id) => id !== schoolId) });
       }} /> : null}
     </Modal>
+    <Modal transparent visible={launchVisible} animationType="none" onRequestClose={() => {}}><LaunchReveal reduced={reducedMotion} onComplete={() => setLaunchVisible(false)} /></Modal>
   </SafeAreaView></ThemeProvider>;
 }
 

@@ -7,3 +7,45 @@ pb_data/
 pocketbase.exe
 major_map_ed25519_*
 !.env.example
+
+search.env
+
+.dev.vars*
+.wrangler/
+
+*.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.db
+*.db-wal
+*.db-shm
+*ed25519*
+backups/
+
+# Local credentials, agent state, database exports and signing material.
+.aws/
+.ssh/
+.codex/
+.netrc
+.npmrc
+credentials/
+credentials.json
+service-account*.json
+*service_account*.json
+id_rsa*
+id_dsa*
+id_ecdsa*
+*.p12
+*.pfx
+*.keystore
+*.jks
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+dumps/
+
+# Accidental local Git-output scratch file.
+/t features*

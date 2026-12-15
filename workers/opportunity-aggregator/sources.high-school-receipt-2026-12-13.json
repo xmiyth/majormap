@@ -1,0 +1,92 @@
+{
+  "reviewDate": "2026-12-13",
+  "database": "https://majormap.duckdns.org",
+  "importer": "workers/opportunity-aggregator/import-sources.mjs",
+  "created": 1,
+  "alreadyPresent": 9,
+  "approved": 10,
+  "pending": 0,
+  "other": 0,
+  "records": [
+    {
+      "name": "studymap student catalog arts_design",
+      "url": "https://www.studyymap.com/api/competitions?category=arts_design",
+      "id": "rjxg1qim24tuq8r",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "studymap student catalog coding",
+      "url": "https://www.studyymap.com/api/competitions?category=coding",
+      "id": "20qz5t4xbljawon",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "studymap student catalog mathematics",
+      "url": "https://www.studyymap.com/api/competitions?category=mathematics",
+      "id": "sv3btvo0uvpahv1",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "studymap student catalog scholarship",
+      "url": "https://www.studyymap.com/api/competitions?category=scholarship",
+      "id": "rl57uamnd2ssk37",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "studymap student catalog research",
+      "url": "https://www.studyymap.com/api/competitions?category=research",
+      "id": "tsniw6i45sbrc7g",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "studymap student catalog stem",
+      "url": "https://www.studyymap.com/api/competitions?category=stem",
+      "id": "qrhn4uevbbrgj9b",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "studymap student catalog business",
+      "url": "https://www.studyymap.com/api/competitions?category=business",
+      "id": "4kp7a45n7jn77lr",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "hackalendar student catalog ",
+      "url": "https://hackalendar.com/api/events?theme=student",
+      "id": "tn7f06bza3luq5v",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "scistarter student catalog ",
+      "url": "https://scistarter.org/p/finder?format=json&q=online",
+      "id": "9h3k9nzl05bdo2n",
+      "status": "approved",
+      "createdByThisImport": false,
+      "reviewMatches": true
+    },
+    {
+      "name": "StudyMap international teen opportunities",
+      "url": "https://www.studyymap.com/api/competitions?age=16&region=international",
+      "id": "nooazohs35eosgg",
+      "status": "approved",
+      "createdByThisImport": true,
+      "reviewMatches": true
+    }
+  ]
+}

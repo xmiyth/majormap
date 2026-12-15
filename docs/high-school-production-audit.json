@@ -1,0 +1,229 @@
+{
+  "checkedAt": "2026-12-13T06:35:32.782Z",
+  "locations": {
+    "Japan": {
+      "Local": [],
+      "Global": [
+        {
+          "id": "c7tmukmmutn5p2c",
+          "title": "3rd ISAC International Junior Music Competition (2027)",
+          "country": "",
+          "city": "",
+          "url": "https://en.iseshimaart.com/competition-for-youngmusicians"
+        },
+        {
+          "id": "fa0neruwobto0ma",
+          "title": "American Computer Science League (ACSL)",
+          "country": "",
+          "city": "",
+          "url": "https://www.acsl.org/"
+        },
+        {
+          "id": "khppkjpdwecz0nw",
+          "title": "Diamond Challenge",
+          "country": "",
+          "city": "",
+          "url": "https://diamondchallenge.org/competition/"
+        },
+        {
+          "id": "604jh3jj5bgkffj",
+          "title": "EVE Online - Project Discovery",
+          "country": "",
+          "city": "",
+          "url": "https://www.eveonline.com/download"
+        },
+        {
+          "id": "5o0cx014savxipy",
+          "title": "International Brain Bee",
+          "country": "",
+          "city": "",
+          "url": "https://thebrainbee.org/"
+        },
+        {
+          "id": "jx148w89b35zmu3",
+          "title": "Ocean Awareness Contest",
+          "country": "",
+          "city": "",
+          "url": "https://bowseat.org/programs/blue-planet-awareness-contest/contest-overview/"
+        },
+        {
+          "id": "niqvdpwuatmwn3c",
+          "title": "Sony World Photography Awards Youth Competition",
+          "country": "",
+          "city": "",
+          "url": "https://www.worldphoto.org/sony-world-photography-awards/youth"
+        }
+      ]
+    },
+    "Germany": {
+      "Local": [],
+      "Global": [
+        {
+          "id": "c7tmukmmutn5p2c",
+          "title": "3rd ISAC International Junior Music Competition (2027)",
+          "country": "",
+          "city": "",
+          "url": "https://en.iseshimaart.com/competition-for-youngmusicians"
+        },
+        {
+          "id": "fa0neruwobto0ma",
+          "title": "American Computer Science League (ACSL)",
+          "country": "",
+          "city": "",
+          "url": "https://www.acsl.org/"
+        },
+        {
+          "id": "khppkjpdwecz0nw",
+          "title": "Diamond Challenge",
+          "country": "",
+          "city": "",
+          "url": "https://diamondchallenge.org/competition/"
+        },
+        {
+          "id": "604jh3jj5bgkffj",
+          "title": "EVE Online - Project Discovery",
+          "country": "",
+          "city": "",
+          "url": "https://www.eveonline.com/download"
+        },
+        {
+          "id": "5o0cx014savxipy",
+          "title": "International Brain Bee",
+          "country": "",
+          "city": "",
+          "url": "https://thebrainbee.org/"
+        },
+        {
+          "id": "jx148w89b35zmu3",
+          "title": "Ocean Awareness Contest",
+          "country": "",
+          "city": "",
+          "url": "https://bowseat.org/programs/blue-planet-awareness-contest/contest-overview/"
+        },
+        {
+          "id": "niqvdpwuatmwn3c",
+          "title": "Sony World Photography Awards Youth Competition",
+          "country": "",
+          "city": "",
+          "url": "https://www.worldphoto.org/sony-world-photography-awards/youth"
+        }
+      ]
+    },
+    "Brazil": {
+      "Local": [],
+      "Global": [
+        {
+          "id": "c7tmukmmutn5p2c",
+          "title": "3rd ISAC International Junior Music Competition (2027)",
+          "country": "",
+          "city": "",
+          "url": "https://en.iseshimaart.com/competition-for-youngmusicians"
+        },
+        {
+          "id": "fa0neruwobto0ma",
+          "title": "American Computer Science League (ACSL)",
+          "country": "",
+          "city": "",
+          "url": "https://www.acsl.org/"
+        },
+        {
+          "id": "khppkjpdwecz0nw",
+          "title": "Diamond Challenge",
+          "country": "",
+          "city": "",
+          "url": "https://diamondchallenge.org/competition/"
+        },
+        {
+          "id": "604jh3jj5bgkffj",
+          "title": "EVE Online - Project Discovery",
+          "country": "",
+          "city": "",
+          "url": "https://www.eveonline.com/download"
+        },
+        {
+          "id": "5o0cx014savxipy",
+          "title": "International Brain Bee",
+          "country": "",
+          "city": "",
+          "url": "https://thebrainbee.org/"
+        },
+        {
+          "id": "jx148w89b35zmu3",
+          "title": "Ocean Awareness Contest",
+          "country": "",
+          "city": "",
+          "url": "https://bowseat.org/programs/blue-planet-awareness-contest/contest-overview/"
+        },
+        {
+          "id": "niqvdpwuatmwn3c",
+          "title": "Sony World Photography Awards Youth Competition",
+          "country": "",
+          "city": "",
+          "url": "https://www.worldphoto.org/sony-world-photography-awards/youth"
+        }
+      ]
+    },
+    "United States": {
+      "Local": [
+        {
+          "id": "34ewe6fz23081dw",
+          "title": "MATHCOUNTS Competition Series",
+          "country": "United States",
+          "city": "",
+          "url": "https://www.mathcounts.org/programs/mathcounts-competition-series"
+        }
+      ],
+      "Global": [
+        {
+          "id": "c7tmukmmutn5p2c",
+          "title": "3rd ISAC International Junior Music Competition (2027)",
+          "country": "",
+          "city": "",
+          "url": "https://en.iseshimaart.com/competition-for-youngmusicians"
+        },
+        {
+          "id": "fa0neruwobto0ma",
+          "title": "American Computer Science League (ACSL)",
+          "country": "",
+          "city": "",
+          "url": "https://www.acsl.org/"
+        },
+        {
+          "id": "khppkjpdwecz0nw",
+          "title": "Diamond Challenge",
+          "country": "",
+          "city": "",
+          "url": "https://diamondchallenge.org/competition/"
+        },
+        {
+          "id": "604jh3jj5bgkffj",
+          "title": "EVE Online - Project Discovery",
+          "country": "",
+          "city": "",
+          "url": "https://www.eveonline.com/download"
+        },
+        {
+          "id": "5o0cx014savxipy",
+          "title": "International Brain Bee",
+          "country": "",
+          "city": "",
+          "url": "https://thebrainbee.org/"
+        },
+        {
+          "id": "jx148w89b35zmu3",
+          "title": "Ocean Awareness Contest",
+          "country": "",
+          "city": "",
+          "url": "https://bowseat.org/programs/blue-planet-awareness-contest/contest-overview/"
+        },
+        {
+          "id": "niqvdpwuatmwn3c",
+          "title": "Sony World Photography Awards Youth Competition",
+          "country": "",
+          "city": "",
+          "url": "https://www.worldphoto.org/sony-world-photography-awards/youth"
+        }
+      ]
+    }
+  }
+}

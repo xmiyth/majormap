@@ -22,5 +22,5 @@ function Row({ label, value }: { label: string; value: string }) {
   const { isDark } = useTheme();
   return <View style={s.row}><Text style={[s.label, isDark && d.muted]}>{label}</Text><Text style={[s.value, isDark && d.text]}>{value}</Text></View>;
 }
-const s = StyleSheet.create({ box:{padding:17,borderRadius:14,backgroundColor:'#FFF',borderWidth:1,borderColor:'#E5E8F0',marginBottom:18},title:{fontSize:17,fontWeight:'800',color:'#263250',marginBottom:12},row:{flexDirection:'row',justifyContent:'space-between',gap:16,paddingVertical:6},label:{color:'#748098',fontSize:13},value:{color:'#33405D',fontSize:13,fontWeight:'800',textAlign:'right'},note:{color:'#748098',fontSize:12,lineHeight:18,marginTop:10} });
-const d=StyleSheet.create({box:{backgroundColor:'#131B2D',borderColor:'#2A3852'},text:{color:'#F4F7FC'},muted:{color:'#A7B2C7'}});
+const s = StyleSheet.create({ box:{paddingVertical:12,borderTopWidth:1,borderColor:'#E3E6EC',marginBottom:20},title:{fontSize:18,fontWeight:'600',color:'#29263D',marginBottom:8},row:{flexDirection:'row',justifyContent:'space-between',gap:16,paddingVertical:6},label:{color:'#748098',fontSize:13},value:{color:'#33405D',fontSize:13,fontWeight:'600',textAlign:'right'},note:{color:'#748098',fontSize:12,lineHeight:18,marginTop:8} });
+const d=StyleSheet.create({box:{backgroundColor:'transparent',borderColor:'#403650'},text:{color:'#F4F7FC'},muted:{color:'#A7B2C7'}});

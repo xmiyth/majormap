@@ -104,7 +104,7 @@ export function DailySatCard({ progress, userKey, isSignedIn, onComplete, onSign
     return <View style={[s.card, s.successCard, isDark && d.card, isDark && d.successCard]}>
       <Animated.View style={[s.successContent, { opacity: successOpacity, transform: [{ scale: successScale }] }]}>
         <View style={s.successBurst}>{dots.map(([x, y], index) => <Animated.View key={index} style={[s.confetti, { backgroundColor: index % 2 ? '#4056C6' : '#F28A3B', opacity: burst.interpolate({ inputRange: [0, .2, .8, 1], outputRange: [0, 1, 1, 0] }), transform: [{ translateX: burst.interpolate({ inputRange: [0, 1], outputRange: [0, x] }) }, { translateY: burst.interpolate({ inputRange: [0, 1], outputRange: [0, y] }) }, { scale: burst.interpolate({ inputRange: [0, .25, 1], outputRange: [.4, 1, .5] }) }] }]} />)}<View style={s.successIcon}><Feather name="check" size={29} color="#FFF" /></View></View>
-        <Text style={[s.successEyebrow, isDark && d.accentText]}>DAILY QUESTION COMPLETE</Text>
+
         <Text style={[s.successTitle, isDark && d.text]}>Your streak increased!</Text>
         <Text style={[s.successCount, isDark && d.text]}>{successStreak} day{successStreak === 1 ? '' : 's'}</Text>
         <Text style={[s.successText, isDark && d.muted]}>Nice work. Come back tomorrow to keep it going.</Text>
@@ -112,25 +112,14 @@ export function DailySatCard({ progress, userKey, isSignedIn, onComplete, onSign
     </View>;
   }
 
-  if (!expanded) return <View style={[s.teaser, isDark && d.teaser]}>
-    <View style={s.teaserGlow} />
-    <View style={s.teaserTop}>
-      <View style={s.teaserIcon}><Feather name="zap" size={23} color="#FFF" /></View>
-      <View style={s.teaserStreak}><Text style={s.teaserStreakNumber}>{progress.streak}</Text><Text style={s.teaserStreakLabel}> day streak</Text></View>
-    </View>
-    <Text style={s.teaserEyebrow}>TODAY'S CHALLENGE</Text>
-    <Text style={s.teaserTitle}>Complete the daily SAT problem</Text>
-    <Text style={s.teaserText}>Get one question right to grow your streak. If you miss, you can try another.</Text>
-    <View style={s.teaserDetails}><View style={s.teaserDetail}><Feather name="clock" size={13} color="#DDE2FF" /><Text style={s.teaserDetailText}>About 1 minute</Text></View><View style={s.teaserDetail}><Feather name="shield" size={13} color="#DDE2FF" /><Text style={s.teaserDetailText}>{freezeReady ? 'Freeze ready' : 'Freeze used'}</Text></View></View>
-    <MotionPressable style={({ pressed }) => [s.openButton, pressed && s.openPressed]} onPress={() => setExpanded(true)}><Text style={s.openButtonText}>Open today’s question</Text><View style={s.openArrow}><Feather name="arrow-right" size={16} color="#4056C6" /></View></MotionPressable>
-  </View>;
+  if (!expanded) return <MotionPressable accessibilityRole="button" accessibilityLabel="Open today's SAT question" onPress={() => setExpanded(true)} style={[s.compactTeaser, { backgroundColor: isDark ? '#192641' : '#EFF4FF' }]}><View style={s.compactBolt}><Feather name="zap" size={24} color="#FFFFFF" /></View><View style={{ flex: 1, gap: 4 }}><Text style={[s.compactEyebrow, { color: isDark ? '#A9B2FF' : '#617196' }]}>DAILY CHALLENGE</Text><Text style={[s.compactTitle, isDark && d.text]}>Complete today's SAT problem</Text><Text style={[s.compactCopy, isDark && d.muted]}>{progress.streak ? `${progress.streak} day streak. Keep it going.` : 'One correct answer grows your streak.'}</Text></View><Feather name="arrow-right" size={22} color={isDark ? '#A9B2FF' : '#4056C6'} /></MotionPressable>;
 
   return <View style={[s.card, isDark && d.card]}>
     <View style={s.topRow}>
       <View style={s.headingRow}>
         <View style={s.flame}><Feather name="zap" size={17} color="#FFF" /></View>
         <View>
-          <Text style={[s.eyebrow, isDark && d.accentText]}>DAILY SAT PRACTICE</Text>
+
           <Text style={[s.heading, isDark && d.text]}>Today’s SAT question</Text>
         </View>
       </View>
@@ -166,6 +155,7 @@ export function DailySatCard({ progress, userKey, isSignedIn, onComplete, onSign
 }
 
 const s = StyleSheet.create({
+  compactTeaser: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 19, borderRadius: 18, marginBottom: 26, minHeight: 110 }, compactBolt: { width: 46, height: 46, borderRadius: 13, backgroundColor: '#4056C6', alignItems: 'center', justifyContent: 'center' }, compactEyebrow: { fontSize: 9, fontWeight: '700', letterSpacing: 1.5 }, compactTitle: { color: '#22314D', fontSize: 17, lineHeight: 23, fontWeight: '700' }, compactCopy: { color: '#68758B', fontSize: 12, lineHeight: 19 },
   teaser: { position: 'relative', overflow: 'hidden', backgroundColor: '#4056C6', borderRadius: 24, padding: 20, marginBottom: 25, shadowColor: '#263D9A', shadowOpacity: .24, shadowRadius: 20, shadowOffset: { width: 0, height: 9 }, elevation: 5 },
   teaserGlow: { position: 'absolute', width: 190, height: 190, borderRadius: 95, right: -64, top: -88, backgroundColor: 'rgba(255,255,255,.1)' },
   teaserTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },

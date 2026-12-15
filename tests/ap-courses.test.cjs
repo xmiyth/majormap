@@ -9,6 +9,9 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 let dark = false, reduced = false, durations = [], opened;
 const original = Module._load;
 Module._load = function(request, parent, isMain) {
+  if (request === '@react-native-async-storage/async-storage') return { getItem: async () => null, setItem: async () => {} };
+  if (request.endsWith('/MatchRing')) return { MatchRing: 'MatchRing' };
+  if (request.endsWith('/MotionReveal')) return { MotionReveal: ({ children }) => children };
   if (request.endsWith('/MotionPressable')) return { MotionPressable: 'Pressable' };
   if (request === 'react-native') return {
     View: 'View', Text: 'Text', ScrollView: 'ScrollView', Pressable: 'Pressable', Modal: 'Modal',
@@ -81,4 +84,43 @@ test('reduced motion skips transitions, dark mode renders, and unknown courses h
     assert.equal(closes, 1);
     assert.deepEqual(durations, [0, 0]);
   } finally { await act(async () => renderer?.unmount()); dark = false; reduced = false; }
+});
+
+test('major details open real career and specialization views, then return without losing the major', async () => {
+  let renderer, selected, closed = 0, topic;
+  const major = majors.find(m => m.id === 'cs');
+  const props = { selected: major, setSelected(m) { selected = m; }, onClose() { closed++; }, savedIds: [], onToggleSave() {}, isSignedIn: false, communityMembers: [], attempts: [], hasAssessment: false, reviewed: false, error: '', onReviewed: async () => {}, onTryMajor() {}, onOpportunities(value) { topic = value; } };
+  try {
+    await act(async () => { renderer = create(React.createElement(MajorDetail, props)); });
+    assert.deepEqual(renderer.root.findAllByType('ScrollView')[0].props.stickyHeaderIndices, [1]);
+    await act(async () => button(renderer, 'View career: Software Engineer').props.onPress());
+    assert.equal(renderer.root.findAllByType('Modal').at(-1).props.transparent, false, 'Careers open as a full page');
+    assert.ok(shows(renderer, '$135,980')); assert.ok(shows(renderer, 'Qualifications'));
+    await act(async () => button(renderer, 'Read the BLS occupation profile').props.onPress());
+    assert.ok(opened.includes('bls.gov/ooh/'));
+    await act(async () => button(renderer, 'Close details').props.onPress());
+    assert.equal(closed, 0);
+    await act(async () => button(renderer, 'Explore specialization: Software Engineering').props.onPress());
+    await act(async () => button(renderer, 'Open Software Engineering').props.onPress());
+    assert.equal(selected.id, 'software-engineering');
+    await act(async () => button(renderer, 'Browse Opportunities').props.onPress());
+    assert.ok(topic);
+  } finally { await act(async () => renderer?.unmount()); }
+});
+
+test('unlinked specialties and majors without a guided challenge still have usable details and activities', async () => {
+  let renderer;
+  const major = majors.find(m => m.id === 'graphic-design');
+  const props = { selected: major, setSelected() {}, onClose() {}, savedIds: [], onToggleSave() {}, isSignedIn: false, communityMembers: [], attempts: [], hasAssessment: false, reviewed: false, error: '', onReviewed: async () => {}, onTryMajor() {} };
+  try {
+    await act(async () => { renderer = create(React.createElement(MajorDetail, props)); });
+    await act(async () => button(renderer, 'Explore specialization: Typography').props.onPress());
+    assert.ok(shows(renderer, 'Arranging letterforms'));
+    await act(async () => button(renderer, 'Close details').props.onPress());
+    await act(async () => button(renderer, 'Start activity').props.onPress());
+    assert.ok(shows(renderer, 'Redesign an event poster'));
+    await act(async () => renderer.root.findByType('TextInput').props.onChangeText('I made the event time easier to find.'));
+    await act(async () => button(renderer, 'Check my approach').props.onPress());
+    assert.ok(shows(renderer, 'The strongest design makes the information clear'));
+  } finally { await act(async () => renderer?.unmount()); }
 });

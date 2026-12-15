@@ -1,3 +1,6 @@
+import { LocationPicker } from '../components/LocationPicker';
+import { validLocation } from '../lib/locations';
+import { OpportunityPreferences } from '../lib/opportunities';
 import { MotionPressable as Pressable } from '../components/MotionPressable';
 import React, { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
@@ -9,6 +12,7 @@ import { LegalDocumentModal, LegalDocumentType } from '../components/LegalDocume
 import { BlockedUser } from '../types';
 
 type Student = {
+  opportunityPreferences?: OpportunityPreferences;
   name: string;
   username: string;
   email: string;
@@ -28,10 +32,11 @@ type Props = {
   onLeaveSchool: (schoolId: string) => void;
   onChangePassword: (currentPassword: string, newPassword: string) => Promise<string | null>;
   onDeleteAccount: (password: string) => Promise<string | null>;
+  onUpdateLocation: (country: string, city: string) => Promise<string | null>;
   onUpdateAcademics: (grade: string, sat: string, psat: string) => Promise<string | null>;
 };
 
-export function SettingsScreen({ student, blockedUsers, onUnblockUser, onClose, onSignOut, onLeaveSchool, onChangePassword, onDeleteAccount, onUpdateAcademics }: Props) {
+export function SettingsScreen({ student, blockedUsers, onUnblockUser, onClose, onSignOut, onLeaveSchool, onChangePassword, onDeleteAccount, onUpdateAcademics, onUpdateLocation }: Props) {
   const { mode, isDark, setMode } = useTheme();
   const [legalDocument, setLegalDocument] = useState<LegalDocumentType | null>(null);
   const [currentPassword, setCurrentPassword] = useState('');
@@ -53,6 +58,21 @@ export function SettingsScreen({ student, blockedUsers, onUnblockUser, onClose, 
   const [savingAcademics, setSavingAcademics] = useState(false);
   const [unblockingId, setUnblockingId] = useState<string | null>(null);
   const [blockError, setBlockError] = useState('');
+
+  const [location, setLocation] = useState({ country: student.opportunityPreferences?.country ?? '', city: student.opportunityPreferences?.city ?? '' });
+  const [savingLocation, setSavingLocation] = useState(false);
+  const [locationError, setLocationError] = useState('');
+  const [locationStatus, setLocationStatus] = useState('');
+  const saveLocation = async () => {
+    setLocationError(''); setLocationStatus('');
+    if (!validLocation(location.country, location.city)) { setLocationError('Select a country and city.'); return; }
+    setSavingLocation(true);
+    try {
+      const error = await onUpdateLocation(location.country, location.city);
+      if (error) setLocationError(error); else setLocationStatus('Location saved.');
+    } catch { setLocationError('Could not save location. Please try again.'); }
+    finally { setSavingLocation(false); }
+  };
 
   const savePassword = async () => {
     setPasswordError('');
@@ -119,6 +139,14 @@ export function SettingsScreen({ student, blockedUsers, onUnblockUser, onClose, 
       <View style={[s.card, isDark && d.card]}>
         <View style={s.avatar}><Text style={s.avatarText}>{student.name.slice(0, 1).toUpperCase()}</Text></View>
         <View style={s.identity}><Text style={[s.name, isDark && d.text]}>{student.name}</Text><Text style={[s.muted, isDark && d.muted]}>@{student.username}</Text><Text style={[s.muted, isDark && d.muted]}>{student.email}</Text></View>
+      </View>
+
+      <Text style={[s.sectionLabel, isDark && d.sectionLabel]}>LOCATION</Text>
+      <View style={[s.cardColumn, isDark && d.card]}>
+        <LocationPicker country={location.country} city={location.city} onChange={value => { setLocation(value); setLocationStatus(''); }} />
+        {!!locationError && <Text accessibilityRole="alert" style={s.error}>{locationError}</Text>}
+        {!!locationStatus && <Text style={s.success}>{locationStatus}</Text>}
+        <Pressable accessibilityRole="button" disabled={savingLocation} style={[s.primaryButton, savingLocation && s.disabled]} onPress={saveLocation}>{savingLocation ? <ActivityIndicator color="#FFF" /> : <Text style={s.primaryText}>Save location</Text>}</Pressable>
       </View>
 
       <Text style={[s.sectionLabel, isDark && d.sectionLabel]}>APPEARANCE</Text>

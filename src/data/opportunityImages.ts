@@ -1,0 +1,30 @@
+// Official page preview images, retrieved December 9, 2026. Attribution stays with each listing.
+export const opportunityImages: Record<string, { source: number; credit: string; sourceUrl: string; fit: "contain" | "cover" }> = {
+  'checkpoint-games-2027': { source: require('../../assets/opportunities/checkpoint-games-2027.png'), credit: 'Official organizer image', sourceUrl: 'https://one.checkpointhacks.org/', fit: 'cover' },
+  'forgehacks-dec-2026': { source: require('../../assets/opportunities/forgehacks-dec-2026.png'), credit: 'Official organizer image', sourceUrl: 'https://www.forgehacks.dev/', fit: 'cover' },
+  'blue-ocean-2027': { source: require('../../assets/opportunities/blue-ocean-2027.jpg'), credit: 'Official organizer image', sourceUrl: 'https://blueoceancompetition.org/compete/', fit: 'cover' },
+  'sony-youth-2027': { source: require('../../assets/opportunities/sony-youth-2027.jpg'), credit: 'Official organizer image', sourceUrl: 'https://www.worldphoto.org/sony-world-photography-awards/youth', fit: 'cover' },
+  'ghana-phenopulse': { source: require('../../assets/opportunities/ghana-phenopulse.png'), credit: 'Official organizer image', sourceUrl: 'https://www.zooniverse.org/projects/bofosubamfo/ghanaphenopulse', fit: 'cover' },
+  'savanna-spy-sound': { source: require('../../assets/opportunities/savanna-spy-sound.jpg'), credit: 'Official organizer image', sourceUrl: 'https://www.zooniverse.org/projects/creisdorf/savanna-spy-sound', fit: 'cover' },
+  'harvard-cs50x': { source: require('../../assets/opportunities/harvard-cs50x.jpg'), credit: 'Official organizer image', sourceUrl: 'https://cs50.harvard.edu/x/', fit: 'cover' },
+  'mit-architecture-design': { source: require('../../assets/opportunities/mit-architecture-design.jpg'), credit: 'Official organizer image', sourceUrl: 'https://ocw.mit.edu/courses/4-111-introduction-to-architecture-environmental-design-spring-2014/', fit: 'cover' },
+
+  'kz-economics-2027': { source: require('../../assets/opportunities/kz-economics-2027.jpg'), credit: 'Official organizer image', sourceUrl: 'https://econolympiad.kz/', fit: 'cover' },
+  'kz-gamepreneurs-dec-2026': { source: require('../../assets/opportunities/kz-gamepreneurs-dec-2026.jpg'), credit: 'Official organizer image', sourceUrl: 'https://t.me/astana_hub/7554', fit: 'cover' },
+
+  'google-internships': { source: require('../../assets/opportunities/google-internships.png'), credit: 'Official organizer image', sourceUrl: "https://www.google.com/about/careers/applications/internships", fit: 'contain' },
+  'nasa-ostem-summer-2027': { source: require('../../assets/opportunities/nasa-ostem-summer-2027.jpg'), credit: 'Official organizer image', sourceUrl: "https://www.nasa.gov/learning-resources/internship-programs/", fit: 'cover' },
+  'forage-robotics': { source: require('../../assets/opportunities/forage-robotics.jpg'), credit: 'Official organizer image', sourceUrl: "https://www.theforage.com/simulations/johnson-and-johnson/robotics-controls-aozc", fit: 'contain' },
+  'forage-banking': { source: require('../../assets/opportunities/forage-banking.png'), credit: 'Official organizer image', sourceUrl: "https://www.theforage.com/simulations/bank-of-america/investment-banking-bwp7", fit: 'contain' },
+  'forage-security': { source: require('../../assets/opportunities/forage-security.jpg'), credit: 'Official organizer image', sourceUrl: "https://www.theforage.com/simulations/pwc-us/cybersecurity-consulting-sr1m", fit: 'contain' },
+  'google-skillshop': { source: require('../../assets/opportunities/google-skillshop.webp'), credit: 'Official organizer image', sourceUrl: "https://skillshop.withgoogle.com/", fit: 'contain' },
+  'ibm-skillsbuild': { source: require('../../assets/opportunities/ibm-skillsbuild.jpg'), credit: 'Official organizer image', sourceUrl: "https://skillsbuild.org/high-school", fit: 'contain' },
+  'nasa-planet-hunters': { source: require('../../assets/opportunities/nasa-planet-hunters.jpg'), credit: 'Official organizer image', sourceUrl: "https://science.nasa.gov/citizen-science/planet-hunters-tess/", fit: 'contain' },
+  'nasa-galaxy-zoo': { source: require('../../assets/opportunities/nasa-galaxy-zoo.jpg'), credit: 'Official organizer image', sourceUrl: "https://science.nasa.gov/citizen-science/galaxy-zoo/", fit: 'contain' },
+  'nasa-snapshot-wisconsin': { source: require('../../assets/opportunities/nasa-snapshot-wisconsin.png'), credit: 'Official organizer image', sourceUrl: "https://science.nasa.gov/citizen-science/snapshot-wisconsin/", fit: 'cover' },
+  'mit-ocw': { source: require('../../assets/opportunities/mit-ocw.png'), credit: 'Official organizer image', sourceUrl: "https://ocw.mit.edu/about/", fit: 'contain' },
+  'global-appathon-2027': { source: require('../../assets/opportunities/global-appathon-2027.png'), credit: 'Official organizer image', sourceUrl: "https://globalappathon.org/", fit: 'cover' },
+  'mlh-open-source-dec-2026': { source: require('../../assets/opportunities/mlh-open-source-dec-2026.jpg'), credit: 'Official organizer image', sourceUrl: "https://ghw.mlh.com/events/open-source-copy", fit: 'cover' },
+  'hackclub-explorables': { source: require('../../assets/opportunities/hackclub-explorables.png'), credit: 'Official organizer image', sourceUrl: "https://explorables.hackclub.com/", fit: 'cover' },
+  'stanford-aimi-2027': { source: require('../../assets/opportunities/stanford-aimi-2027.jpg'), credit: 'Official organizer image', sourceUrl: "https://aimi.stanford.edu/education/summer-research-internship", fit: 'cover' },
+};

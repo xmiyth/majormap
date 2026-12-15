@@ -1,0 +1,987 @@
+[
+  {
+    "url": "https://astanahub.com/ru/event/",
+    "status": "pending",
+    "config": {
+      "name": "Astana Hub",
+      "kind": "listing",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "ru",
+      "categories": [
+        "Hackathons",
+        "Workshops",
+        "Competitions"
+      ],
+      "permittedPrefix": "https://astanahub.com/ru/event/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "/event/"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://astanahub.com/ru/event/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 403,
+          "result": "source-http-403"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Publisher denied the bot request; do not bypass the restriction.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://qazvolunteer.kz/ru/projects",
+    "status": "pending",
+    "config": {
+      "name": "QazVolunteer",
+      "kind": "listing",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "ru",
+      "categories": [
+        "Volunteering"
+      ],
+      "permittedPrefix": "https://qazvolunteer.kz/ru/projects",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "/projects/",
+        "/project/"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://qazvolunteer.kz/ru/projects"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://yessenovfoundation.org/en/about-us/programs/science/research-internships/programma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027/",
+    "status": "pending",
+    "config": {
+      "name": "Yessenov Foundation research internships",
+      "kind": "event",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "en",
+      "categories": [
+        "Research",
+        "Internships"
+      ],
+      "permittedPrefix": "https://yessenovfoundation.org/en/about-us/programs/science/research-internships/programma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "internship",
+        "program"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://yessenovfoundation.org/en/about-us/programs/science/research-internships/programma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission. This is the specific 2027 research internship call, not a live or open-status assertion. Its application dates still require verification.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 57235,
+          "textCharacters": 5243,
+          "links": [
+            "https://yessenovfoundation.org/en/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fyessenovfoundation.org%2Fen%2Fabout-us%2Fprograms%2Fscience%2Fresearch-internships%2Fprogramma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027%2F",
+            "https://yessenovfoundation.org/en/wp-json/oembed/1.0/embed?url=https%3A%2F%2Fyessenovfoundation.org%2Fen%2Fabout-us%2Fprograms%2Fscience%2Fresearch-internships%2Fprogramma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027%2F&format=xml",
+            "https://yessenovfoundation.org/kk/about-us/programs/science/research-internships/programma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027/",
+            "https://yessenovfoundation.org/about-us/programs/science/research-internships/programma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027/",
+            "https://yessenovfoundation.org/ru/about-us/programs/science/research-internships/programma-nauchnyh-stazhirovok-v-laboratoriyah-mira-2027/",
+            "https://yessenovfoundation.org/en/about-us/programs/",
+            "https://yessenovfoundation.org/en/about-us/programs/science/",
+            "https://yessenovfoundation.org/en/about-us/programs/science/research-internships/",
+            "https://yessenovfoundation.org/wp-content/uploads/2026/10/research-internships-_-2027-_-apply_1080x1080-1.png"
+          ],
+          "policyLinks": [],
+          "result": "parser-compatible"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://www.kbtu.kz/en/events",
+    "status": "pending",
+    "config": {
+      "name": "KBTU events",
+      "kind": "listing",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "en",
+      "categories": [
+        "Hackathons",
+        "Competitions",
+        "Internships"
+      ],
+      "permittedPrefix": "https://www.kbtu.kz/en/events",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "event",
+        "news"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://www.kbtu.kz/en/events"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "result": "fetch-error: fetch failed",
+          "cause": "UNABLE_TO_VERIFY_LEAF_SIGNATURE"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. TLS verification failed in the local Node probe; confirm from the deployment environment without disabling certificate validation.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://www.gov.kz/situations/8/intro?lang=ru",
+    "status": "pending",
+    "config": {
+      "name": "Bolashak scholarships and internships",
+      "kind": "listing",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "ru",
+      "categories": [
+        "Scholarships",
+        "Internships",
+        "Research"
+      ],
+      "permittedPrefix": "https://www.gov.kz/situations/8/intro?lang=ru",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "bolashak",
+        "scholar",
+        "stipend"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://www.gov.kz/situations/8/intro?lang=ru"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://daryn.kz/",
+    "status": "pending",
+    "config": {
+      "name": "Daryn student competitions",
+      "kind": "listing",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "kk",
+      "categories": [
+        "Competitions"
+      ],
+      "permittedPrefix": "https://daryn.kz/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "olimpi",
+        "olymp",
+        "konkurs",
+        "baiqau",
+        "?p="
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://daryn.kz/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://fnn.kz/en/contests",
+    "status": "pending",
+    "config": {
+      "name": "First President Foundation competitions",
+      "kind": "listing",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "en",
+      "categories": [
+        "Competitions",
+        "Scholarships",
+        "Research"
+      ],
+      "permittedPrefix": "https://fnn.kz/en/contests",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "contest",
+        "project",
+        "news"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://fnn.kz/en/contests"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://aao.nu.edu.kz/research_opportunities",
+    "status": "pending",
+    "config": {
+      "name": "Nazarbayev University research opportunities",
+      "kind": "listing",
+      "country": "Kazakhstan",
+      "city": "",
+      "scope": "local",
+      "language": "en",
+      "categories": [
+        "Research",
+        "Internships"
+      ],
+      "permittedPrefix": "https://aao.nu.edu.kz/research_opportunities",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [
+        "Kazakhstan",
+        "Қазақстан",
+        "Казахстан"
+      ],
+      "linkTerms": [
+        "research",
+        "internship",
+        "opportunit"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://aao.nu.edu.kz/research_opportunities"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission. The page links a handbook requiring a university account; private content and Telegram chats are outside this review.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://devpost.com/hackathons",
+    "status": "pending",
+    "config": {
+      "name": "Devpost hackathons",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Hackathons"
+      ],
+      "permittedPrefix": "https://devpost.com/hackathons",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "hackathon"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "restricted",
+        "evidenceUrls": [
+          "https://info.devpost.com/legal/terms-of-service-1"
+        ],
+        "notes": "Terms prohibit scraping/crawling. Requires written permission or an authorized feed/API agreement. Do not crawl.",
+        "workerCheck": {
+          "result": "not-probed-policy-restriction"
+        },
+        "nextAction": "Obtain a written exception or an authorized feed/API agreement. No automated collection while pending.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://www.mlh.com/seasons/2027/events",
+    "status": "pending",
+    "config": {
+      "name": "Major League Hacking season events",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Hackathons"
+      ],
+      "permittedPrefix": "https://www.mlh.com/seasons/2027/events",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "event",
+        "hack"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://www.mlh.com/seasons/2027/events"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://www.outreachy.org/blog/",
+    "status": "approved",
+    "config": {
+      "name": "Outreachy internship announcements",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Internships",
+        "Volunteering"
+      ],
+      "permittedPrefix": "https://www.outreachy.org/blog/",
+      "permissionNotes": "Reviewed 2026-12-12: Outreachy public blog footer licenses its text under CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), excluding logos and separately credited pictures. Approve only public announcement-index monitoring and link discovery. Robots.txt returned 404, which the existing Worker accepts. Preserve source attribution and license metadata. No image reuse, login access, child approval or automatic republication authorized by this review.",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "-initial-applications-open/",
+        "-call-for-mentoring-organizations/"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "licensed-discovery-only",
+        "evidenceUrls": [
+          "https://www.outreachy.org/blog/",
+          "https://www.outreachy.org/apply/",
+          "https://creativecommons.org/licenses/by/3.0/"
+        ],
+        "notes": "CC BY 3.0 notice verified on the fetched index. Only announce/application links are selected. Discovered event pages remain pending for date, eligibility, license/attribution and publication review. The latest visible application announcement concerned May 2026; do not present historical entries as currently open.",
+        "attribution": {
+          "creator": "Outreachy",
+          "source": "https://www.outreachy.org/blog/",
+          "license": "CC BY 3.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+          "changes": "Link discovery only; no opportunity content published by this import."
+        },
+        "workerCheck": {
+          "name": "Outreachy internship announcements",
+          "url": "https://www.outreachy.org/blog/",
+          "robotsStatus": 404,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "bytes": 23599,
+          "textCharacters": 5012,
+          "links": [
+            "https://www.outreachy.org/blog/feed/",
+            "https://www.outreachy.org/login/?next=/blog/",
+            "https://www.outreachy.org/blog/2026-02-06/may-2026-call-for-mentoring-organizations/",
+            "https://www.outreachy.org/blog/2026-02-06/may-2026-initial-applications-open/",
+            "https://www.outreachy.org/blog/2025-08-25/december-2025-initial-applications-open/",
+            "https://www.outreachy.org/blog/2025-08-14/december-2025-call-for-mentoring-organizations/",
+            "https://www.outreachy.org/blog/2025-01-27/june-2025-initial-applications-open/",
+            "https://www.outreachy.org/blog/2025-01-20/june-2025-call-for-mentoring-organizations/",
+            "https://www.outreachy.org/blog/2024-08-14/outreachy-needs-your-help/",
+            "https://www.outreachy.org/blog/2024-07-19/outreachy-impact-ahmed-rafiat/",
+            "https://www.outreachy.org/blog/2024-04-03/mentor-spotlight-agien-petra/",
+            "https://www.outreachy.org/blog/2024-01-15/may-2024-initial-applications-open/",
+            "https://www.outreachy.org/blog/2024-01-11/outreachy-2023-in-review/",
+            "https://www.outreachy.org/blog/2024-01-08/may-2024-call-for-mentoring-organizations/",
+            "https://www.outreachy.org/blog/2023-08-24/outreachy-welcomes-mentor-advocate/",
+            "https://www.outreachy.org/blog/2023-08-08/december-2023-initial-applications-open/",
+            "https://www.outreachy.org/blog/2023-08-01/december-2023-call-for-mentoring-organizations/",
+            "https://www.outreachy.org/blog/2023-01-16/may-2023-initial-applications-open/",
+            "https://www.outreachy.org/blog/2023-01-05/may-2023-call-for-mentoring-organizations/",
+            "https://www.outreachy.org/blog/2022-12-05/thank-you-december-2022-mentors-and-coordinators/",
+            "https://www.outreachy.org/blog/2022-08-09/december-2022-initial-applications-open/",
+            "https://www.outreachy.org/blog/2022-06-14/remembering-and-honoring-marina-zhurakhinskaya-founder-of-outreachy/",
+            "https://www.outreachy.org/blog/2022-04-15/outreachy-welcomes-new-community-manager/",
+            "https://www.outreachy.org/blog/2022-02-04/may-2022-initial-applications-open/"
+          ],
+          "ccBy30Notice": true,
+          "result": "parser-compatible"
+        },
+        "nextAction": "Monitor this public index when the existing scheduler is enabled. Review each discovered announcement before enabling event collection/publication.",
+        "eligibilityNote": "Program eligibility varies. This is not universal eligibility approval."
+      }
+    }
+  },
+  {
+    "url": "https://summerofcode.withgoogle.com/",
+    "status": "pending",
+    "config": {
+      "name": "Google Summer of Code",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Internships"
+      ],
+      "permittedPrefix": "https://summerofcode.withgoogle.com/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "program",
+        "organization",
+        "project"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://summerofcode.withgoogle.com/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 404,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://careers.cern/programmes/summer-studentship/",
+    "status": "pending",
+    "config": {
+      "name": "CERN summer studentship",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Research",
+        "Internships"
+      ],
+      "permittedPrefix": "https://careers.cern/programmes/summer-studentship/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "summer",
+        "student",
+        "job"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://careers.cern/programmes/summer-studentship/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/",
+    "status": "pending",
+    "config": {
+      "name": "DAAD scholarships",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Scholarships",
+        "Research"
+      ],
+      "permittedPrefix": "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "scholarship",
+        "stipend"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://www.daad.de/en/studying-in-germany/scholarships/daad-scholarships/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html;charset=utf-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+    "status": "pending",
+    "config": {
+      "name": "Erasmus Mundus Joint Masters",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Scholarships"
+      ],
+      "permittedPrefix": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "erasmus",
+        "catalogue",
+        "scholar"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "conditional-license-review",
+        "evidenceUrls": [
+          "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+          "https://commission.europa.eu/legal-notice_en"
+        ],
+        "notes": "The Commission legal notice permits reuse of covered EU-owned content under CC BY 4.0 with attribution and change notices, with third-party exclusions. Confirm this page is covered and preserve licensing before any publication; current page fails the Worker size cap.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://app.unv.org/",
+    "status": "pending",
+    "config": {
+      "name": "UN Volunteers",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Volunteering"
+      ],
+      "permittedPrefix": "https://app.unv.org/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "opportunit",
+        "assignment"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "restricted",
+        "evidenceUrls": [
+          "https://www.unv.org/terms-use-unified-volunteering-platform"
+        ],
+        "notes": "Personal non-commercial copying only; redistribution and compilation not granted. Platform requires a separate authorized integration. Do not crawl.",
+        "workerCheck": {
+          "result": "not-probed-policy-restriction"
+        },
+        "nextAction": "Obtain a written exception or an authorized feed/API agreement. No automated collection while pending.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://www.zooniverse.org/projects",
+    "status": "pending",
+    "config": {
+      "name": "Zooniverse research projects",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Research",
+        "Volunteering"
+      ],
+      "permittedPrefix": "https://www.zooniverse.org/projects",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "/projects/"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://www.zooniverse.org/projects"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "result": "page-too-large"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current page exceeds the 65,536-byte cap; request a smaller official feed instead of increasing the cap.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://www.spaceappschallenge.org/",
+    "status": "pending",
+    "config": {
+      "name": "NASA International Space Apps Challenge",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Hackathons",
+        "Competitions"
+      ],
+      "permittedPrefix": "https://www.spaceappschallenge.org/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "challenge",
+        "event",
+        "participat"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://www.spaceappschallenge.org/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "result": "fetch-error: fetch failed",
+          "cause": "UNABLE_TO_GET_ISSUER_CERT_LOCALLY"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. TLS verification failed in the local Node probe; confirm from the deployment environment without disabling certificate validation.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://technovationchallenge.org/get-involved/students/",
+    "status": "pending",
+    "config": {
+      "name": "Technovation Girls",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Competitions"
+      ],
+      "permittedPrefix": "https://technovationchallenge.org/get-involved/students/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "student",
+        "register",
+        "season",
+        "competition"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://technovationchallenge.org/get-involved/students/"
+        ],
+        "notes": "Official source identified; affirmative automated collection and republication permission not established. Public access is not permission.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": false,
+          "result": "robots-denied"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval. Current robots policy is incompatible with the Worker; do not bypass it.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  },
+  {
+    "url": "https://breakthroughjuniorchallenge.org/",
+    "status": "pending",
+    "config": {
+      "name": "Breakthrough Junior Challenge",
+      "kind": "listing",
+      "country": "",
+      "city": "",
+      "scope": "global",
+      "language": "en",
+      "categories": [
+        "Competitions"
+      ],
+      "permittedPrefix": "https://breakthroughjuniorchallenge.org/",
+      "permissionNotes": "",
+      "trustedOfficial": false,
+      "worldwideEligibilityApproved": false,
+      "officialHosts": [],
+      "applicationPrefixes": [],
+      "allowChildren": false,
+      "locationTerms": [],
+      "linkTerms": [
+        "rule",
+        "enter",
+        "apply"
+      ],
+      "review": {
+        "checkedAt": "2026-12-12",
+        "permissionStatus": "unverified",
+        "evidenceUrls": [
+          "https://breakthroughjuniorchallenge.org/",
+          "https://breakthroughjuniorchallenge.org/terms"
+        ],
+        "notes": "Official competition and terms reviewed; no affirmative automated collection/republication grant established. Parser compatibility alone is insufficient for approval.",
+        "workerCheck": {
+          "robotsStatus": 200,
+          "robotsAllowed": true,
+          "httpStatus": 200,
+          "contentType": "text/html; charset=UTF-8",
+          "bytes": 12191,
+          "textCharacters": 2231,
+          "links": [
+            "https://breakthroughjuniorchallenge.org/rules",
+            "https://breakthroughjuniorchallenge.org/enter"
+          ],
+          "policyLinks": [
+            "https://breakthroughjuniorchallenge.org/terms",
+            "https://breakthroughjuniorchallenge.org/terms"
+          ],
+          "result": "parser-compatible"
+        },
+        "nextAction": "Obtain explicit collection/reuse permission or a licensed official feed; then recheck the existing Worker before approval.",
+        "eligibilityNote": "Source discovery context only. Check nationality, residence, age, student status and event location separately for each opportunity."
+      }
+    }
+  }
+]
