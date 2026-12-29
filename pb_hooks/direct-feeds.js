@@ -12,19 +12,48 @@ function due(app,now,refresh){
  app.db().newQuery(
   "WITH saved AS (SELECT DISTINCT lower(trim(opportunityPreferences->>'country')) country, "+
   "lower(trim(opportunityPreferences->>'city')) city FROM users WHERE json_valid(opportunityPreferences)), "+
-  "cities AS (SELECT q.id,s.city IS NOT NULL active,coalesce(q.value->>'$.direct.checked',0) checked,"+
+  "cities AS (SELECT q.id,s.city IS NOT NULL active,coalesce(q.value->>'coverage',0) n,coalesce(q.value->>'$.direct.checked',0) checked,"+
   "coalesce(q.value->>'$.direct.next',0) due,coalesce(q.value->>'$.direct.active',0) previouslyActive,"+
   "coalesce(q.value->>'$.direct.retry',0) retry,coalesce(q.value->>'retryAt',0) hold,"+
   "EXISTS (SELECT 1 FROM json_each(q.value,'$.coverageIds') i LEFT JOIN opportunities o ON o.id=i.value "+
   "WHERE o.id IS NULL OR o.status!='published' OR o.expiresAt<={:date} OR (o.deadline!='' AND o.deadline<={:date}) OR (o.endsAt!='' AND o.endsAt<={:date})) lost "+
   "FROM opportunity_pipeline_state q LEFT JOIN saved s ON s.country=lower(q.value->>'country') AND s.city=lower(q.value->>'city') "+
-  "WHERE q.key LIKE 'discovery-location:%' AND q.value->>'city'!='' AND coalesce(q.value->>'status','')!='processing') "+
+  "WHERE q.key LIKE 'discovery-location:%' AND q.value->>'city'!='' AND (coalesce(q.value->>'status','')!='processing' OR coalesce(q.value->>'lastAttemptAt',0)<{:now}-2400000)) "+
   "SELECT id,active FROM cities WHERE retry<={:now} AND hold<={:now} AND (due<={:now} OR lost OR (active AND NOT previouslyActive)) "+
-  "ORDER BY active DESC,CASE WHEN {:refresh} AND checked>0 THEN 0 WHEN checked=0 THEN 1 WHEN lost THEN 2 ELSE 3 END, checked,due,id LIMIT 1"
+  "ORDER BY active DESC,CASE WHEN {:refresh} AND checked>0 THEN 0 WHEN checked=0 THEN 1 WHEN lost THEN 2 WHEN n<2 THEN 3 ELSE 4 END, checked,due,id LIMIT 1"
  ).bind({now:now,date:new Date(now).toISOString().replace('T',' '),refresh:refresh?1:0}).all(result);
  return result.length?{id:result[0].id,active:!!result[0].active}:null;
 }
 function roleKey(p){return 'direct-roles:'+$security.sha256(p.country.toLowerCase());}
+// One download per feed for a group of due cities. Never forward account data.
+function internshipBatch(tx,now){
+ var result=arrayOf(new DynamicModel({id:'',country:'',city:'',turn:0}));
+ tx.db().newQuery(
+  "SELECT id,value->>'country' country,value->>'city' city,coalesce(value->>'$.internships.turn',0) turn "+
+  "FROM opportunity_pipeline_state WHERE key LIKE 'discovery-location:%' AND value->>'city'!='' "+
+  "AND coalesce(value->>'$.internships.next',0)<={:now} "+
+  "ORDER BY CASE WHEN coalesce(value->>'coverage',0)<2 THEN 0 ELSE 1 END,coalesce(value->>'$.internships.next',0),id LIMIT 12"
+ ).bind({now:now}).all(result);
+ return result.map(function(row){return {id:row.id,country:row.country,city:row.city,limit:Math.min(20,4+row.turn*4)};});
+}
+function publishInternships(tx,places,output,now){
+ var total=0,failed=0;
+ places.forEach(function(place,i){
+  var row=tx.findRecordById(table,place.id),p=queue.value(row),b=output.batches&&output.batches[i];
+  if(p.city!==place.city||p.country!==place.country)return;
+  var prev=p.internships||{};
+  if(!b){failed++;prev.next=now+2*HOUR;prev.status='deferred';p.internships=prev;}
+  else{
+   var count=require('./internship-feed.js').ingest(tx,b,queue.place(p),now);
+   var inventory=queue.inventory(tx,p,now);
+   p.coverage=inventory.count;p.coverageIds=inventory.ids;p.coverageLossAt=inventory.lossAt;
+   p.internships={checked:now,next:now+12*HOUR,turn:(prev.turn||0)+1,status:'checked',upserts:count,scanned:b.scanned,generatedAt:b.generatedAt};
+   total+=count;
+  }
+  save(tx,row,p);
+ });
+ return {status:failed?'internships-deferred':'internships',upserts:total};
+}
 function claim(app,now){
  var ticket=null;
  app.runInTransaction(function(tx){
@@ -33,7 +62,11 @@ function claim(app,now){
   var catalog=queue.value(state(tx,'direct-club')),job={index:true},pick;
   if(catalog.next>now){
    pick=due(tx,now,(v.turn||0)%4===3);
-   if(!pick)return;
+   var places=(!pick||v.turn%4===2)&&!(v.internshipHold>now)?internshipBatch(tx,now):[];
+   if(!pick){
+    if(!places.length)return;
+    job={internships:places};
+   }else{
    var row=tx.findRecordById(table,pick.id),p=queue.value(row),d=p.direct||{},place=queue.place(p);
    var known=tx.findRecordsByFilter('opportunities','source = "majormap-aggregator" && status = "published" && city = {:city} && country = {:country} && mode != "online" && expiresAt > {:now}','verifiedAt',48,0,{country:p.country,city:p.city,now:new Date(now).toISOString().replace('T',' ')});
    var roles=queue.value(state(tx,roleKey(place)));
@@ -42,6 +75,8 @@ function claim(app,now){
    job={location:place,plan:p.plan||null,cursor:d.cursor||0,blocked:blocked,club:club,
     roles:pick.active&&!(roles.next>now)?(roles.last==='Volunteer'?'Intern':'Volunteer'):'',
     known:known.map(function(r){var m=JSON.parse(r.getString('aggregatorMeta')||'{}');return m.catalogProvider==='foundercal'?m.sourceUrl:r.getString('officialUrl');}).filter(function(url){return url&&url.length<500;})};
+   if(places.length)job.internships=places;
+   }
   }
   v.token=$security.randomString(32);v.until=now+55000;v.minute=Math.floor(now/60000);
   v.turn=(v.turn||0)+1;save(tx,lock,v);
@@ -89,7 +124,15 @@ function finish(app,ticket,output,now){
    else data.next=now+HOUR;
    save(tx,record,data);
    result={status:output.records?'indexed':'index-deferred',upserts:0};
-  }else result=publish(tx,ticket,output,now,v);
+  }else{
+   if(ticket.job.location)result=publish(tx,ticket,output,now,v);
+   if(ticket.job.internships){
+    var roles=publishInternships(tx,ticket.job.internships,output,now);
+    v.internshipHold=now+(output.batches?60000:HOUR);
+    if(!result)result=roles;
+    else result={status:roles.status==='internships'?result.status:roles.status,upserts:result.upserts+roles.upserts};
+   }
+  }
   v.until=0;delete v.token;
   var day=new Date(now).toISOString().slice(0,10);
   if(v.day!==day){v.day=day;v.batches=0;v.upserts=0;v.failures=0;}

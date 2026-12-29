@@ -17,7 +17,8 @@ test('split turns isolate search, stream large responses once and yield before t
    events.push(action);
    if(action==='claim'){
      assert.equal(JSON.parse(options.body).split,true);
-     const next=[{paused:true,stages:4},{nonce:'search-only',search,stages:1},{nonce:'english',ai:{max_completion_tokens:4000}}][claim++];
+     assert.equal(JSON.parse(options.body).inlinePermit,true);
+     const next=[{paused:true,stages:4},{nonce:'search-only',search,stages:1,reservation:{allowed:true,permit:'receipt',month:'2026-12'}},{nonce:'english',ai:{max_completion_tokens:4000}}][claim++];
      return Response.json({job:{type:'discover',resumed:claim>1,nonce:'first',split:true},next});
    }
    if(action==='brave-permit'){
@@ -45,7 +46,7 @@ test('split turns isolate search, stream large responses once and yield before t
    assert.deepEqual(events.splice(0),['claim']);
    const hit=await dispatch(env,true);
    assert.equal(hit.result,'checkpointed');assert.equal(hit.brave,1);assert.equal(hit.ai,0);
-   assert.deepEqual(events.splice(0),['claim','brave-permit','search','search-result']);
+   assert.deepEqual(events.splice(0),['claim','search','search-result']);
    assert.equal((await dispatch(env,true)).result,'recorded');
    assert.deepEqual(events,['claim','ai','step']);
  }finally{globalThis.fetch=original;}

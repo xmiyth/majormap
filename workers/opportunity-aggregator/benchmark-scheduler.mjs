@@ -37,6 +37,7 @@ const mock="let phase;const fixture="+JSON.stringify(fixture)+";"+`
       if(phase==='idle')return Response.json({job:null,reason:'nothing-due'});
       const split=phase!=='previous';
       const next=phase==='collect'?{paused:true,stages:4}:split?{nonce,stages:1,search}:{nonce,stages:2};
+      if(phase==='inline'&&data.inlinePermit)next.reservation={allowed:true,month:'2026-12',permit};
       return Response.json({job:{type:'discover',split,nonce,resumed:split},next});
     }
     if(action==='step'){
@@ -44,7 +45,7 @@ const mock="let phase;const fixture="+JSON.stringify(fixture)+";"+`
       if(data.answer.urls.length!==20)throw Error('invalid-result');
       return Response.json({done:true,stages:1,status:'recorded'});
     }
-    if(action==='brave-permit')return Response.json({allowed:true,month:'2026-12',permit});
+    if(action==='brave-permit'&&phase!=='inline')return Response.json({allowed:true,month:'2026-12',permit});
     if(action==='brave-report')return Response.json({recorded:true});
     throw Error(action);
   }};
@@ -68,7 +69,7 @@ try{
   const batches=100;
   const iterations=repeats*batches;
   const result={responseBytes:fixture.length,iterations,workerd:{}};
-  for(const [phase,expected] of Object.entries({idle:'nothing-due',previous:'recorded',collect:'checkpointed',relay:'recorded'})){
+  for(const [phase,expected] of Object.entries({idle:'nothing-due',previous:'recorded',collect:'checkpointed',relay:'recorded',inline:'recorded'})){
     const once=async()=>{
       const r=await mf.dispatchFetch('https://fixture.example.org/'+phase);
       if(!r.ok)throw Error((await r.text()).slice(0,800));

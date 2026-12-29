@@ -21,6 +21,14 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const slug=city?.toLowerCase().replaceAll(' ','-');
     return async url=>{
       const u=new URL(url);
+      if(job.internships&&u.hostname==='raw.githubusercontent.com'){
+        if(u.pathname.endsWith('/LICENSE'))return new Response('MIT License\nCopyright (c) 2026 Dreamwork\nPermission is hereby granted, free of charge');
+        const id='00000000-0000-0000-0000-000000000001';
+        const target=job.internships.find(p=>p.country==='Canada');
+        return Response.json({list:'Tech-Internships-2027',scope:'international',source:'https://www.dreamworkhq.com',
+          generatedAt:new Date().toISOString(),count:1,listings:[{id,location:target?.city,locationCountryCode:'CA',remoteType:'onsite',
+          company:'Fixture Company',title:'Data Science Intern',url:'https://www.dreamworkhq.com/job/'+id}]});
+      }
       if(u.hostname!=='www.hackathonmaxxing.com'||u.pathname!=='/'+slug+'.json')return new Response('',{status:404});
       const topics=job.blocked?Array.from({length:16},(_,i)=>'Direct'+i):['Robotics',job.coverage===1?'Chemistry':'Coding'];
       const events=topics.map(topic=>({
@@ -34,6 +42,7 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
   }
   fs.writeFileSync(runnerPath,'globalThis.fetch=('+fixtureFetch.toString()+')();\n'+fs.readFileSync(runnerPath,'utf8'));
   fs.copyFileSync('pb_hooks/discovery-runner.js',path.join(hooks,'discovery-runner.js'));
+  fs.copyFileSync('pb_hooks/internship-feed.js',path.join(hooks,'internship-feed.js'));
   for(const file of fs.readdirSync('pb_migrations'))if(file.endsWith('.js'))fs.copyFileSync(path.join('pb_migrations',file),path.join(migrations,file));
   for(const file of ['direct-feeds.js','hack-club.js','source-availability.js','youth-programs.js','public-event-feed.js','opportunity-series.js','opportunity-presentation.js','opportunity-geo.js','aggregator-policy.js','aggregator-service.js','discovery-queue.js','licensed-events.js','student-relevance.js','student-jobs.js','student-catalogs.js','local-events.js','brave-budget.js','syndicated-events.js','opportunity-aggregator.pb.js'])fs.copyFileSync(path.join('pb_hooks',file),path.join(hooks,file));
   fs.writeFileSync(path.join(hooks,'test-backfill.pb.js'),"routerAdd('POST','/test/backfill',function(e){require(__hooks+'/discovery-queue.js').backfill(e.app);return e.json(200,{ok:true});},$apis.requireAuth('_superusers'));\n");
@@ -41,6 +50,7 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
   // Only the disposable test server exposes this authenticated clock.
   fs.writeFileSync(path.join(hooks,'test-direct.pb.js'),`routerAdd('POST','/test/direct',function(e){
     var d=require(__hooks+'/direct-feeds.js'),now=Date.now(),body=e.requestInfo().body;
+    if(body.idle)return e.json(200,{result:require(__hooks+'/aggregator-service.js').refreshCovered(e.app)});
     if(body.sample){
       var cities=[],begin=Date.now();
       for(var i=0;i<Number(body.sample);i++){
@@ -305,6 +315,17 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     assert.equal(budget.value.ai,16,'discovery succeeds without increasing the existing AI cap');
     await update('opportunity_pipeline_state',budget.id,{value:{...budget.value,discovery:24}});
     assert.equal((await rpc('claim',{discoveryEnabled:true})).job,null,'discovery is capped even with waiting locations');
+    const overdue={country:'Fixture country',city:'Due city'};
+    await create('opportunity_pipeline_state',{key:'discovery-location:overdue-test',value:{...overdue,lastCheckedAt:Date.now()-90000000,nextRunAt:Date.now()-1000,status:'published',coverage:0}});
+    assert.equal((await request('/test/direct','POST',{idle:true})).result,null,'a low-coverage city retains its search turn');
+    const extra=(await rpc('claim',{discoveryEnabled:true,urgentOnly:true,braveEnabled:true})).job;
+    assert.deepEqual(extra.location,overdue);
+    assert.equal(extra.allowBrave,true);
+    await rpc('complete',{token:extra.token,links:[]});
+    const accounting=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
+    assert.equal(accounting.discovery,24);
+    assert.equal(accounting.catchup,1);
+    assert.equal(accounting.jobs,budget.value.jobs+1);
     const month=new Date().toISOString().slice(0,7);
     const monthly=await create('opportunity_pipeline_state',{key:'brave-month:'+month,value:{attempts:897}});
     // Exercise the streamed protocol in PocketBase and the real Node runner,
@@ -322,10 +343,11 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     assert.equal((await rpc('brave-permit',{token:pending.job.token,nonce:pending.nonce})).allowed,false);
     pending.touched-=151000;
     await update('opportunity_pipeline_state',lease.id,{value:checkpoint.value});
-    const resumedSearch=await rpc('claim',{...split,urgentOnly:true});
+    const resumedSearch=await rpc('claim',{...split,urgentOnly:true,inlinePermit:true});
     assert.equal(resumedSearch.job.resumed,true);
     const {nonce,search}=resumedSearch.next;
-    const receipt=await rpc('brave-permit',{token:search.token,nonce});
+    const receipt=resumedSearch.next.reservation;
+    assert.equal((await rpc('brave-permit',{token:search.token,nonce})).allowed,false);
     assert.equal(receipt.remaining,2);
     const postHits=key=>fetch(base+'/api/majormap/aggregator/search-result',{method:'POST',headers:{
       'Content-Type':'application/octet-stream','X-Aggregator-Key':secret,
@@ -409,7 +431,7 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
       await update('opportunity_pipeline_state',timer.id,{value:{...timer.value,minute:0}});
     };
     for(const row of await locationQueue())if(row.value.city!==fixture.city){
-      await update('opportunity_pipeline_state',row.id,{value:{...row.value,direct:{active:true,checked:Date.now(),next:Date.now()+86400000,retry:Date.now()+86400000}}});
+      await update('opportunity_pipeline_state',row.id,{value:{...row.value,internships:{next:Date.now()+86400000},direct:{active:true,checked:Date.now(),next:Date.now()+86400000,retry:Date.now()+86400000}}});
     }
     const firstPass=await direct();
     assert.equal(firstPass.result?.upserts,8,JSON.stringify(firstPass));
@@ -424,8 +446,24 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     await update('opportunity_pipeline_state',expanded.id,{value:{...expanded.value,direct:{...expanded.value.direct,next:0}}});
     assert.equal((await direct()).result?.upserts,8);
     assert.equal((await fixtureQueue())[0].value.coverage,14,'reserved slots advance beyond known listings');
+    await advanceMinute();
+    const internshipRun=await direct();
+    assert.equal(internshipRun.result?.status,'internships',JSON.stringify(internshipRun));
+    assert.equal(internshipRun.result.upserts,1);
+    assert.equal((await request(records+'opportunities/records?filter='+encodeURIComponent('aggregatorMeta.catalogProvider="dreamwork"'))).items[0].aggregatorMeta.presentationPending,false);
     assert.equal((await request(records+'opportunity_pipeline_state/records/'+monthly.id)).value.attempts,2);
     assert.equal((await request(records+'opportunity_pipeline_state/records/'+budget.id)).value.ai,3);
+    const dueFixture=(await fixtureQueue())[0];
+    const previousBudget=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
+    await update('opportunity_pipeline_state',budget.id,{value:{...previousBudget,discovery:24}});
+    await update('opportunity_pipeline_state',dueFixture.id,{value:{...dueFixture.value,nextRunAt:Date.now()-1000,lastCheckedAt:Date.now()-90000000}});
+    const background=await direct({idle:true});
+    assert.equal(background.result?.done,true,JSON.stringify(background));
+    const afterIdle=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
+    assert.equal(afterIdle.ai,previousBudget.ai);
+    assert.equal(afterIdle.brave,previousBudget.brave);
+    assert.equal(afterIdle.catchup,(previousBudget.catchup||0)+1);
+    assert.ok((await fixtureQueue())[0].value.nextRunAt>Date.now());
     if(process.env.DISCOVERY_LOAD){
       // Only against this disposable PocketBase. Password creation is setup,
       // outside the measured burst of distinct users saving their preferences.

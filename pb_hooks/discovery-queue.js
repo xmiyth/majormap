@@ -36,7 +36,7 @@ function inventory(app, place, now) {
   return {count:best.length,ids:tracked.map(function(r){return r.id;}),lossAt:tracked.length?tracked[tracked.length-1].until:0};
 }
 function coverage(app,p,now){return inventory(app,p,now).count;}
-function due(app, now, activeOnly, preferRefresh) {
+function due(app, now, activeOnly, preferRefresh, catchupOnly) {
   // Join all distinct preferences before limiting. Never send users, names or
   // account IDs to the worker. Only check the tracked IDs per job.
   var result=arrayOf(new DynamicModel({id:'',active:0,lost:0}));
@@ -50,6 +50,7 @@ function due(app, now, activeOnly, preferRefresh) {
     "WHERE o.id IS NULL OR o.status!='published' OR o.expiresAt<={:date} OR (o.deadline!='' AND o.deadline<={:date}) OR (o.endsAt!='' AND o.endsAt<={:date})) lost "+
     "FROM opportunity_pipeline_state q LEFT JOIN saved s ON s.country=lower(q.value->>'country') AND s.city=lower(q.value->>'city') WHERE q.key LIKE 'discovery-location:%') "+
     "SELECT id,active,lost FROM jobs WHERE (active OR {:allowHistory}) AND retry<={:now} AND "+
+    "({:catchup}=0 OR (city!='' AND checked>0 AND due<={:now})) AND "+
     "(due<={:now} OR lost OR (active AND savedBefore=0 AND n<2) OR (city!='' AND rev<{:rev} AND due<=checked+CASE WHEN n<2 THEN 43200000 ELSE 64800000 END)) "+
     // Older jobs lack coverage IDs. Prioritize a previously populated city
     // that has lost all its results during its first pass on this revision.
@@ -58,8 +59,8 @@ function due(app, now, activeOnly, preferRefresh) {
     "ORDER BY active DESC, CASE WHEN {:refresh} AND active AND checked>0 THEN CASE WHEN lost THEN -2 ELSE -1 END WHEN checked=0 THEN 0 WHEN lost THEN 1 "+
     "WHEN rev<{:rev} AND n=0 AND city!='' AND EXISTS (SELECT 1 FROM opportunities old WHERE old.country=jobs.country AND old.city=jobs.city "+
     "AND old.source='majormap-aggregator' AND old.status='archived' AND old.expiresAt!='' AND old.expiresAt<={:date}) THEN 2 "+
-    "WHEN checked<={:overdue} THEN 3 WHEN city!='' AND n<2 THEN 4 WHEN city!='' THEN 5 ELSE 6 END, checked, due, id LIMIT 1"
-  ).bind({now:now,date:new Date(now).toISOString().replace('T',' '),rev:REVISION,allowHistory:activeOnly?0:1,refresh:preferRefresh?1:0,overdue:now-86400000}).all(result);
+    "WHEN city!='' AND checked<={:overdue} THEN 3 WHEN city!='' AND n<2 THEN 4 WHEN city!='' THEN 5 ELSE 6 END, checked, due, id LIMIT 1"
+  ).bind({now:now,date:new Date(now).toISOString().replace('T',' '),rev:REVISION,allowHistory:activeOnly?0:1,refresh:preferRefresh?1:0,catchup:catchupOnly?1:0,overdue:now-86400000}).all(result);
   if(!result.length)return null;
   var row=result[0],record=app.findRecordById('opportunity_pipeline_state',row.id),v=value(record);
   return {record:record,active:!!row.active,urgent:!!row.active&&(preferRefresh||!v.lastCheckedAt||!!row.lost||v.coverage<2||v.discoveryRevision!==REVISION)};

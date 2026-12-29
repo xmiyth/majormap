@@ -3,10 +3,11 @@ var english=require('./opportunity-presentation.js').templates.hackathonmaxxing;
 var relevance=require('./student-relevance.js');
 function norm(v){return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
 function slug(v){return norm(v).replace(/\s+/g,'-');}
+function countryName(v){return norm(v).replace(/^the\s+/,'');}
 function review(row,bundle,location,now){
- if(!row || !location.city || !bundle.city || norm(bundle.city.country)!==norm(location.country))return {reason:'wrong-country'};
+ if(!row || !location.city || !location.country || !bundle.city || countryName(bundle.city.country)!==countryName(location.country))return {reason:'wrong-country'};
  var aliases=[location.city].concat(bundle.cityAliases || []).map(norm);
- if(aliases.indexOf(norm(bundle.city.name))<0 || row.city!==bundle.city.slug || norm(row.country)!==norm(location.country))return {reason:'wrong-city-or-country'};
+ if(aliases.indexOf(norm(bundle.city.name))<0 || row.city!==bundle.city.slug || countryName(row.country)!==countryName(location.country))return {reason:'wrong-city-or-country'};
  // A metro feed slug is not evidence that an outlying municipality is the saved city.
  if(row.location && aliases.indexOf(norm(String(row.location).split(',')[0]))<0)return {reason:'wrong-venue-city'};
  if(row.mode!=='in-person' || (!row.venue && !row.location) || /\b(?:live stream|livestream|online only|virtual only)\b/i.test(row.summary||row.description||''))return {reason:'physical-locality-unconfirmed'};

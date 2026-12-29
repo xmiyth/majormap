@@ -6,7 +6,7 @@ export function queryFor(place,plan,hosts=[],now=new Date(),cursor=0){
   const month=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+now.getUTCDate()%2,1)).toISOString().slice(0,7).replace('-','/');
   return [place.city?(plan.city||place.city):plan.country,place.city?'学生 プログラミング':'学生 '+([...plan.terms,'ワークショップ','ハンズオン'][cursor%8]||'ワークショップ'),'"'+month+'"','site:connpass.com'].join(' ');
  }
- const audience={ja:'学生',kk:'оқушы',ru:'студент',de:'Studierende',pt:'estudantes',fr:'étudiants',es:'estudiantes',zh:'学生',ko:'학생'}[plan.language] || 'student';
+ const audience={ja:'学生',kk:'оқушы',ru:'студент',de:'Studierende',pt:'estudantes',fr:'étudiants',es:'estudiantes',zh:'学生',ko:'학생',sw:'wanafunzi',nl:'studenten',it:'studenti',tr:'öğrenci',pl:'studenci',id:'mahasiswa',hi:'छात्र',ar:'طلاب'}[plan.language] || 'student';
  const practical=plan.language==='ja'?['ハンズオン','プログラミング','ワークショップ']:[];
  return [place.city?(plan.city || place.city):'',plan.country,[...plan.terms,...practical,'workshop','summer program'][cursor % (plan.terms.length+practical.length+2)],'('+audience+' OR student'+(plan.language==='ja'?' OR 初心者':'')+')',hosts.length?'('+hosts.map(h=>'site:'+h).join(' OR ')+')':''].filter(Boolean).join(' ');
 }
@@ -22,11 +22,11 @@ export function responseStatus(response,body){
 export async function braveSearch(job,place,plan,env,rpc,relay){
  if(!job.allowBrave || env.ALLOW_BRAVE_DISCOVERY!=='true' || env.BRAVE_FREE_PLAN_CONFIRMED!=='true' || !env.BRAVE_SEARCH_API_KEY)return {status:'disabled',urls:[]};
  if(!rpc)return {status:'budget-unavailable',urls:[]};
- const p=await rpc('brave-permit',{token:job.token,nonce:job.nonce});if(!p.allowed)return {status:p.reason,urls:[]};
+ const p=await rpc('brave-permit',{token:job.token,nonce:job.nonce});if(p.allowed!==true||!p.permit||!p.month)return {status:p.reason||'invalid-permit',urls:[]};
  let status='request-failed',retryAt=0,urls=[];
  try{
   // Search collection-capable publishers rather than repeatedly finding uncollectable directories.
-  const hosts=[...new Set(['foundercal.com',...(plan.countryCode==='JP'?['connpass.com']:[]),'stavleak.com','hackathonmaxxing.com','hackalendar.com',...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])].slice(0,8);
+  const hosts=[...new Set(['foundercal.com','openagenda.com',...(plan.countryCode==='JP'?['connpass.com']:[]),...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])].slice(0,8);
   const url=new URL('https://api.search.brave.com/res/v1/web/search');url.search=new URLSearchParams({q:queryFor(place,plan,hosts,new Date(),Number(job.searchCursor)||0),count:'20',offset:String(Math.floor((Number(job.searchCursor)||0)/8)%3),safesearch:'strict',country:'ALL',text_decorations:'false'});
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{'X-Subscription-Token':env.BRAVE_SEARCH_API_KEY,Accept:'application/json'}});
   // Inspect the status first so a malformed/oversized payment error still stops future calls.

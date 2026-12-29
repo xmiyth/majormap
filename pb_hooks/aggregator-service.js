@@ -52,10 +52,13 @@ function presentationDue(app,now,staged){
  }
  return out;
 }
-function claim(app, input) {
+function claim(app, input, coveredRefreshOnly) {
   var response = { job: null, reason: 'nothing-due' };
   app.runInTransaction(function (tx) {
     var now = Date.now(), budget = reserve(tx, now), lock = state(tx, 'lease'), lease = json(lock, 'value');
+    // An idle backend tick may start bounded, provider-only refreshes. It
+    // cannot steal or resume another claim, even a paused Worker job.
+    if(coveredRefreshOnly&&lease.until>now)return;
     if (lease.until > now) {
       // One consumer at a time, even if several triggers arrive together.
       // Rotate the nonce before resuming, invalidating a late original caller.
@@ -90,7 +93,21 @@ function claim(app, input) {
     // Retain four slots for saved locations that arrive late in the UTC day.
     var discovery=budget.value.discovery||0, reserveActive=discovery>=20 || budget.value.jobs>=76;
     var candidate=input.discoveryEnabled===true&&discovery<24?queue.due(tx,now,reserveActive||input.urgentOnly===true,discovery%4===3):null;
+    // Borrow only spare background turns from the 80-job envelope. Never
+    // charge a historical refresh against the last four new-location slots.
+    var catchup=false;
+    if(!candidate&&reserveActive&&input.discoveryEnabled===true&&!input.presentationOnly&&
+       budget.value.jobs<72&&(budget.value.catchup||0)<16){
+      candidate=queue.due(tx,now,false,false,true);
+      catchup=!!candidate;
+      if(catchup)candidate.urgent=true;
+    }
     var pending=candidate&&candidate.record;
+    if(coveredRefreshOnly){
+      if(!catchup)return;
+      var historic=queue.value(pending);
+      if(!historic.plan||historic.coverage<2||queue.coverage(tx,historic,now)<2)return;
+    }
     if(input.urgentOnly===true&&(!candidate||!candidate.urgent)){response.reason='no-urgent-location';return;}
     if(budget.value.jobs>=76&&!pending&&!input.presentationOnly){response.reason='saved-location-reserve';return;}
     var locationState = state(tx, 'locations'), places = json(locationState, 'value');
@@ -130,16 +147,18 @@ function claim(app, input) {
       pending.set('value', target); tx.save(pending);
       // Use the picker ISO/CLDR fallback when only one AI call per new
       // location remains. Spend that call on the actual opportunity text.
-      var languageAI = !target.plan && budget.value.ai < (candidate.active?12:16);
-      var brave = input.braveEnabled === true && !!target.city;
+      var languageAI = !catchup&&!target.plan && budget.value.ai < (candidate.active?12:16);
+      var coverage=queue.coverage(tx,target,now);
+      var brave = input.braveEnabled === true && !!target.city && coverage<2;
       if (languageAI) budget.value.ai++;
-      budget.value.discovery = (budget.value.discovery || 0) + 1;
-      job = {type:'discover', token:$security.randomString(40), location:{country:target.country,city:target.city}, coverage:queue.coverage(tx,target,now),discoveryPass:target.discoveryPass||0,searchCursor:target.searchCursor||0, plan:target.plan || null, allowAI:languageAI, allowBrave:brave, queueKey:pending.getString('key')};
+      if(catchup)budget.value.catchup=(budget.value.catchup||0)+1;
+      else budget.value.discovery = (budget.value.discovery || 0) + 1;
+      job = {type:'discover', token:$security.randomString(40), location:{country:target.country,city:target.city}, coverage:coverage,discoveryPass:target.discoveryPass||0,searchCursor:target.searchCursor||0, plan:target.plan || null, allowAI:languageAI, allowBrave:brave, queueKey:pending.getString('key')};
     }
     if (!job) return;
     if(job.allowBrave)job.publisherSources=rows(tx,'opportunity_sources','status = "approved"','',24).map(sourceData).filter(function(s){return s.trustedOfficial && s.allowChildren;}).map(function(s){return {id:s.id,status:s.status,permittedPrefix:s.permittedPrefix,permissionNotes:s.permissionNotes,allowChildren:true,trustedOfficial:true};});
     // Leave four of the existing sixteen reservations for discovery/extraction, not display-only work.
-    job.allowPresentationAI=(job.type==='discover'||job.type==='presentation'||!!(job.source&&job.source.adapter))&&budget.value.ai<(job.type==='discover'&&candidate&&candidate.active?16:12);
+    job.allowPresentationAI=!coveredRefreshOnly&&(job.type==='discover'||job.type==='presentation'||!!(job.source&&job.source.adapter))&&budget.value.ai<(job.type==='discover'&&candidate&&candidate.active?16:12);
     if(job.allowPresentationAI)budget.value.ai++;
     if(job.type==='discover'&&job.location.city){
       var activeEvents='source = "majormap-aggregator" && status = "published" && country = {:country} && city = {:city} && expiresAt > {:now} && (endsAt = "" || endsAt > {:now}) && (deadline = "" || deadline > {:now})';
@@ -379,4 +398,9 @@ function maintenance(app) {
   var now = new Date().toISOString().replace('T', ' '), stale = new Date(Date.now() - 30 * 86400000).toISOString().replace('T', ' ');
   rows(app, 'opportunities', 'source = "majormap-aggregator" && status = "published" && (expiresAt <= {:now} || verifiedAt < {:stale})', '', 500, { now: now, stale: stale }).forEach(function (record) { record.set('status', 'archived'); app.save(record); });
 }
-module.exports = { claim: claim, complete: complete, maintenance: maintenance };
+function refreshCovered(app){
+  var ticket=claim(app,{discoveryEnabled:true,urgentOnly:true,staged:true,batch:true,split:true},true);
+  if(!ticket.job)return null;
+  return require('./discovery-runner.js').batch(app,{nonce:ticket.job.nonce},{complete:complete},true);
+}
+module.exports = { claim: claim, complete: complete, maintenance: maintenance, refreshCovered:refreshCovered };

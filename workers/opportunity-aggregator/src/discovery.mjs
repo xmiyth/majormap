@@ -1,5 +1,4 @@
 import {MODEL, boundedText, publicUrl, parseAI} from './policy.mjs';
-import relevance from '../../../pb_hooks/student-relevance.js';
 import series from '../../../pb_hooks/opportunity-series.js';
 import licensedEvents from '../../../pb_hooks/licensed-events.js';
 import localEventData from '../../../pb_hooks/local-events.js';
@@ -66,18 +65,32 @@ async function json(url) {
   if(data.error)throw Error('provider-api-error');
   return data;
 }
-export function agendaUrl(place, plan, now=new Date()) {
+export function agendaUrl(place, plan, now=new Date(), selected=[]) {
   const quote=v=>JSON.stringify(clean(v));
   const clauses=['location_countrycode='+quote(plan.countryCode),'lastdate_end >= date\''+now.toISOString().slice(0,10)+'\''];
   if(place.city && plan.nearby && plan.origin)clauses.push(`within_distance(location_coordinates, GEOM'POINT(${plan.origin.lon} ${plan.origin.lat})', 50 km)`);
   else if(place.city)clauses.push('(location_city='+quote(place.city)+' OR location_city='+quote(plan.city || place.city)+' )');
   // This global dataset's descriptions are indexed in French as well as original languages.
   const terms=[...plan.terms,'hackathon','workshop','atelier','ワークショップ','oficina','scholarship','internship','volunteering','research placement','summer program','summer school','summer camp','research internship','concurso','beca','concours','bourse','bénévolat','stage étudiant','école d’été'];
-  clauses.push('('+[...new Set(terms)].map(t=>'search('+quote(t)+')').join(' OR ')+')');
-  clauses.push('('+['student','étudiant','lycéen','adolescent','débutant','beginner','学生','初心者','Studierende','Schüler','estudante','студент','оқушы'].map(t=>'search('+quote(t)+')').join(' OR ')+')');
+  terms.push('université d’été','service civique','mission bénévole','bourse de mobilité','summer university','programme de recherche étudiant');
+  if(selected.length){
+    clauses.push('('+selected.map(u=>'canonicalurl='+JSON.stringify(u)).join(' OR ')+')');
+  }else{
+    clauses.push('('+[...new Set(terms)].map(t=>'search('+quote(t)+')').join(' OR ')+')');
+    const audience=['student','étudiant','lycéen','adolescent','débutant','beginner','学生','初心者','Studierende','Schüler','estudante','студент','оқушы','estudiante','universitario','학생','wanafunzi','mahasiswa','öğrenci','studenci','छात्र','طلاب'];
+    clauses.push('('+audience.map(t=>'search('+quote(t)+')').join(' OR ')+')');
+  }
   const url=new URL(agendaAPI);
-  url.search=new URLSearchParams({select:'uid,canonicalurl,title_fr,description_fr,longdescription_fr,conditions_fr,firstdate_begin,lastdate_end,location_city,location_countrycode,location_address,location_coordinates,originagenda_title,updatedat,age_min,age_max,status,attendancemode',where:clauses.join(' AND '),limit:'20',offset:String(Math.floor((Number(plan.searchCursor)||0)/8)%3*20),order_by:'lastdate_end ASC'});
+  url.search=new URLSearchParams({select:'uid,canonicalurl,title_fr,description_fr,longdescription_fr,conditions_fr,firstdate_begin,lastdate_end,location_city,location_countrycode,location_address,location_coordinates,originagenda_title,updatedat,age_min,age_max,status,attendancemode',where:clauses.join(' AND '),limit:'20',offset:String(plan.agendaOffset||0),order_by:'lastdate_end ASC'});
   return url.href;
+}
+function selectAgenda(rows,records,place,plan){
+  for(const row of rows){
+    if(records.length>=8)break;
+    if(records.some(r=>r.uid===row.uid)||!licensedEvents.convert(row,{country:place.country,countryCode:plan.countryCode},Date.now()))continue;
+    const bounded={...row,longdescription_fr:String(row.longdescription_fr||'').slice(0,6000),description_fr:String(row.description_fr||'').slice(0,1000),conditions_fr:String(row.conditions_fr||'').slice(0,1500)};
+    if(new TextEncoder().encode(JSON.stringify([...records,bounded])).length<=22000)records.push(bounded);
+  }
 }
 async function universities(place, plan) {
   const url=new URL('https://'+plan.language+'.wikipedia.org/w/api.php');
@@ -147,13 +160,10 @@ export async function directories(job,state){
     try {
       const metadata=await json(agendaDataset);
       if(metadata.metas?.default?.license!=='Open License v1.0')throw Error('license-review-required');
+      // A sparse city should never be paged past its only results by a Brave cursor.
       const data=await json(agendaUrl(place,plan));
       const records=[];
-      for(const row of (data.results || []).slice(0,20)){
-        if(!relevance.classify(String(row.title_fr || ''),String(row.longdescription_fr || row.description_fr || '')+' '+String(row.conditions_fr || '')))continue;
-        const bounded={...row,longdescription_fr:String(row.longdescription_fr || '').slice(0,6000),description_fr:String(row.description_fr || '').slice(0,1000),conditions_fr:String(row.conditions_fr || '').slice(0,1500)};
-        if(records.length<8 && new TextEncoder().encode(JSON.stringify([...records,bounded])).length<=22000)records.push(bounded);
-      }
+      selectAgenda((data.results||[]).slice(0,20),records,place,plan);
       licensed={provider:'openagenda-public',license:metadata.metas.default.license,country:place.country,countryCode:plan.countryCode,origin:plan.origin,records};
       for(const event of data.results || []){
         const url=publicUrl(event.canonicalurl);
@@ -212,6 +222,15 @@ export async function finishDiscovery(job,state,result){
     try {
       if(!result)throw Error('search-unavailable');
       publisherCandidates=await verifiedPublishers(result.urls,job.publisherSources);
+      // Search results can select public records but never supply the facts.
+      const events=result.urls.filter(u=>/^https:\/\/openagenda\.com\/[a-z0-9_-]+\/events\/[a-z0-9_-]+\/?$/i.test(u)&&u.length<=250).slice(0,5);
+      if(events.length&&licensed?.license==='Open License v1.0'){
+        try{
+          const page=await json(agendaUrl(place,plan,new Date(),events));
+          selectAgenda(page.results||[],licensed.records,place,plan);
+          diagnostics.push('openagenda-search-checked');
+        }catch(error){failed('openagenda-search',error);}
+      }
       if(result.urls.length){const found=await publicEventUrls(result.urls,place,plan);if(!publicListings)publicListings=found;else{const seen=new Set(publicListings.records.map(r=>r.sourceUrl));publicListings.records.push(...found.records.filter(r=>!seen.has(r.sourceUrl)));publicListings.rejections.push(...found.rejections);}}
       if(syndicated && result.urls.length){
         const collected=await syndicatedDiscovery(result.urls.filter(u=>!knownCalendars.includes(u)&&/\.connpass\.com\/event\/|\/\/connpass\.com\/event\//.test(u)).slice(0,calendarLimit-knownCalendars.length),place,plan,{directory:false});

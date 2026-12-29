@@ -1,5 +1,13 @@
 // CLDR language selection and language vocabulary, never city-specific listings or URLs.
 const vocabulary={
+ kk:['университет','хакатон','байқау','шәкіртақы','тағылымдама','еріктілік','зерттеу'],
+ sw:['chuo kikuu','hackathon','mashindano','ufadhili wa masomo','mafunzo kwa vitendo','kujitolea','utafiti'],
+ nl:['universiteit','hackathon','wedstrijd','studiebeurs','stage','vrijwilligerswerk','onderzoek'],
+ it:['università','hackathon','concorso','borsa di studio','tirocinio','volontariato','ricerca'],
+ tr:['üniversite','hackathon','yarışma','burs','staj','gönüllülük','araştırma'],
+ pl:['uniwersytet','hackathon','konkurs','stypendium','staż','wolontariat','badania'],
+ id:['universitas','hackathon','kompetisi','beasiswa','magang','relawan','penelitian'],
+ hi:['विश्वविद्यालय','हैकाथॉन','प्रतियोगिता','छात्रवृत्ति','इंटर्नशिप','स्वयंसेवा','अनुसंधान'],
  en:['university','hackathon','competition','scholarship','internship','volunteering','research'],
  ko:['대학교','해커톤','공모전','장학금','인턴십','봉사활동','연구'],
  ja:['大学','ハッカソン','コンテスト','奨学金','インターンシップ','ボランティア','研究'],

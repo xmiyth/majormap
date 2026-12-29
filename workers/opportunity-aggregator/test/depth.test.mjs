@@ -5,7 +5,7 @@ test('category and page rotation keeps one monthly permit per run',async()=>{
  assert.notEqual(queryFor(place,plan,[],new Date(),0),queryFor(place,plan,[],new Date(),1));
  let permits=0,calls=0;const old=globalThis.fetch;
  globalThis.fetch=async url=>{calls++;assert.equal(new URL(url).searchParams.get('count'),'20');assert.equal(new URL(url).searchParams.get('offset'),'1');return Response.json({web:{results:[]}});};
- try{await braveSearch({allowBrave:true,searchCursor:8},place,plan,{ALLOW_BRAVE_DISCOVERY:'true',BRAVE_FREE_PLAN_CONFIRMED:'true',BRAVE_SEARCH_API_KEY:'test'},async action=>action==='brave-permit'?(permits++,{allowed:true}):{recorded:true});assert.equal(permits,1);assert.equal(calls,1);}finally{globalThis.fetch=old;}
+ try{await braveSearch({allowBrave:true,searchCursor:8},place,plan,{ALLOW_BRAVE_DISCOVERY:'true',BRAVE_FREE_PLAN_CONFIRMED:'true',BRAVE_SEARCH_API_KEY:'test'},async action=>action==='brave-permit'?(permits++,{allowed:true,month:'2026-12',permit:'fixture'}):{recorded:true});assert.equal(permits,1);assert.equal(calls,1);}finally{globalThis.fetch=old;}
 });
 test('nearby API query uses 50 km and remains country-bound; absent coordinates cannot broaden to worldwide',()=>{
  const place={city:'Example',country:'Canada'},plan={countryCode:'CA',terms:['workshop'],city:'Example',nearby:true,origin:{lat:45,lon:-75},searchCursor:1};

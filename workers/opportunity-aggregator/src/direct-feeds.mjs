@@ -60,6 +60,14 @@ async function matches(job,plan){
 }
 export async function directFeeds(job){
  if(job.index)return index();
+ // Run the shared shortlist alongside the city batch so a busy queue
+ // still checks one city each minute. Isolate independent provider failures.
+ const internships=job.internships?import('./internship-feed.mjs').then(m=>m.readInternships(job.internships)).catch(()=>({})):null;
+ if(!job.location)return internships||{};
+ const [extra,city]=await Promise.all([internships,cityFeeds(job)]);
+ return {...city,...extra};
+}
+async function cityFeeds(job){
  const place=job.location;
  const code=Object.hasOwn(countryCodes,place.country)?countryCodes[place.country]:job.plan?.countryCodeVerified&&job.plan.countryCode;
  const plan=job.plan?.countryCodeVerified&&job.plan.countryCode===code?job.plan:locationPlan(place,code);
@@ -73,14 +81,16 @@ export async function directFeeds(job){
   }
  }
  const known=job.known,cursor=job.cursor;
- // At most 3 directory calls, 10 FounderCal calls, 8 youth calls,
- // 4 organizer checks and 1 country call. Reduce detail slots on overlap.
+ // Hold room for up to 3 list/license, 3 directory, 5 public feed,
+ // 2 youth, 4 club and 1 country requests before allocating details.
  const withClub=job.club.length>0;
+ const slots=24-(job.internships?3:0)-3-5-(withClub?4:0)-(job.roles?1:0)-(code==='KR'?2:0);
+ const youthSlots=code==='KR'?Math.min(6,Math.ceil(slots/2)):0;
  const tasks=[
   attempt('local',()=>filteredEvents(place,plan,cursor,known)),
-  attempt('public',()=>publicEventFeed(place,plan,cursor,known,withClub?4:6)),
+  attempt('public',()=>publicEventFeed(place,plan,cursor,known,Math.min(6,slots-youthSlots))),
  ];
- if(code==='KR')tasks.push(attempt('youth',()=>youthPrograms(place,plan,cursor,known,withClub?5:6)));
+ if(youthSlots)tasks.push(attempt('youth',()=>youthPrograms(place,plan,cursor,known,youthSlots)));
  if(withClub)tasks.push(attempt('club',()=>matches(job,plan)));
  if(job.roles)tasks.push(attempt('roles',()=>studentJobs(place,code,3,job.roles)));
  await Promise.all(tasks);

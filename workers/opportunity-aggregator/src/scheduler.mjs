@@ -21,7 +21,7 @@ export async function rpc(env, action, data, stream) {
 export async function dispatch(env,urgentOnly=false) {
   if(env.ENABLED!=='true'||env.FREE_PLAN_CONFIRMED!=='true')return {result:'disabled'};
   const braveEnabled=env.ALLOW_BRAVE_DISCOVERY==='true'&&env.BRAVE_FREE_PLAN_CONFIRMED==='true'&&!!env.BRAVE_SEARCH_API_KEY;
-  const {job,reason,next:first}=await rpc(env,'claim',{staged:true,batch:true,split:true,urgentOnly,presentationEnabled:true,discoveryEnabled:true,braveEnabled});
+  const {job,reason,next:first}=await rpc(env,'claim',{staged:true,batch:true,split:true,inlinePermit:true,urgentOnly,presentationEnabled:true,discoveryEnabled:true,braveEnabled});
   if(!job)return {result:reason};
   let nonce=job.nonce,answer=null,ai=0,brave=0;
   const summary={type:job.type,resumed:!!job.resumed,stages:0};
@@ -49,7 +49,9 @@ export async function dispatch(env,urgentOnly=false) {
       const relay=job.split?async(body,{month,permit},status,retryAt)=>({
         next:await rpc(env,'search-result',{nonce,month,permit,status,retryAt},body)
       }):undefined;
-      answer=await braveSearch({...request,nonce},place,plan,env,(action,data)=>rpc(env,action,data),relay);
+      const reservation=job.split&&steps===1?next.reservation:undefined;
+      answer=await braveSearch({...request,nonce},place,plan,env,(action,data)=>
+        action==='brave-permit'&&reservation?reservation:rpc(env,action,data),relay);
       if(answer.next){
         const result=answer.next;
         if(!result.done&&!result.paused)throw Error('unexpected-continuation');

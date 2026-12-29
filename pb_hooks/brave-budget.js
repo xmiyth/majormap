@@ -5,6 +5,11 @@ function permit(app,input){var out={allowed:false,reason:'not-authorized'};app.r
  var lock=record(tx,'lease'),lease=value(lock),now=Date.now();
  if(!input.token || !$security.equal(input.token,lease.token || '') || lease.until<now || lease.type!=='discover' || !lease.allowBrave || lease.braveUsed)return;
  if(lease.runner&&lease.runner.split&&(lease.runner.stage!=='searched'||lease.runner.pending||lease.runner.paused||lease.runner.nonce!==input.nonce))return;
+ // A direct batch can fill a city while a staged job is waiting for cron.
+ // Recount before charging the ledger, including grouped series and expiry.
+ if(!lease.validationKey&&lease.location&&lease.location.city&&require('./discovery-queue.js').coverage(tx,lease.location,now)>=2){
+  out.reason='sufficient-coverage';return;
+ }
  var month=new Date(now).toISOString().slice(0,7),r=record(tx,'brave-month:'+month),v=value(r);
  if(v.blocked){out.reason='provider-blocked';return;}if(v.pending){out.reason='unresolved-attempt';return;}if(v.retryAt>now){out.reason='provider-backoff';return;}
  if(!Number.isInteger(v.attempts || 0) || (v.attempts || 0)>=900){out.reason='monthly-cap';return;}

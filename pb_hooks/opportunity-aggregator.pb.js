@@ -11,6 +11,12 @@ routerAdd('POST', '/api/majormap/aggregator/{action}', function (e) {
     var claimed=service.claim(e.app,input);
     if(input.staged===true&&input.batch===true&&claimed.job){
       claimed.next=require(__hooks+'/discovery-runner.js').batch(e.app,{nonce:claimed.job.nonce},service,true);
+      // Only a Worker advertising this protocol can receive a pre-reserved
+      // permit. The same lease/nonce and monthly ledger guard both paths.
+      var next=claimed.next;
+      if(input.inlinePermit===true&&input.braveEnabled===true&&claimed.job.split&&next.search){
+        next.reservation=require(__hooks+'/brave-budget.js').permit(e.app,{token:next.search.token,nonce:next.nonce});
+      }
     }
     return e.json(200,claimed);
   }
