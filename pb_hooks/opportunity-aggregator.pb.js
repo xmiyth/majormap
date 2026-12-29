@@ -7,10 +7,28 @@ routerAdd('POST', '/api/majormap/aggregator/{action}', function (e) {
   var action = e.request.pathValue('action');
   if (action === 'brave-permit') return e.json(200,require(__hooks+'/brave-budget.js').permit(e.app,input));
   if (action === 'brave-report') return e.json(200,require(__hooks+'/brave-budget.js').report(e.app,input));
-  if (action === 'claim') return e.json(200, service.claim(e.app, input));
+  if (action === 'claim') {
+    var claimed=service.claim(e.app,input);
+    if(input.staged===true&&input.batch===true&&claimed.job){
+      claimed.next=require(__hooks+'/discovery-runner.js').batch(e.app,{nonce:claimed.job.nonce},service,true);
+    }
+    return e.json(200,claimed);
+  }
+  if (action === 'step') return e.json(200, require(__hooks+'/discovery-runner.js').batch(e.app,input,service));
   if (action === 'complete') return e.json(200, service.complete(e.app, input));
   throw new NotFoundError();
 }, $apis.bodyLimit(50000));
+
+// Streaming endpoint for one reserved Brave response. Unlike the ordinary
+// JSON RPC, the body can contain snippets. Never log or checkpoint it.
+routerAdd('POST','/api/majormap/aggregator/search-result',function(e){
+  var secret=$os.getenv('AGGREGATOR_SECRET');
+  if(!secret||secret.length<32||!$security.equal(e.request.header.get('X-Aggregator-Key'),secret))throw new UnauthorizedError();
+  var receipt=JSON.parse(e.request.header.get('X-Discovery-Receipt')||'{}');
+  if(typeof receipt.nonce!=='string'||receipt.nonce.length!==40)throw new BadRequestError('Missing continuation.');
+  var runner=require(__hooks+'/discovery-runner.js');
+  return e.json(200,runner.searchResult(e.app,receipt,e.request.body,require(__hooks+'/aggregator-service.js')));
+},$apis.bodyLimit(262146));
 cronAdd('majormap-opportunity-expiry', '7 * * * *', function () {
   require(__hooks + '/aggregator-service.js').maintenance($app);
 });

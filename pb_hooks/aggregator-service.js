@@ -20,12 +20,79 @@ function reserve(app, now) {
   return { record: record, value: budget };
 }
 function sourceData(record) { return Object.assign({}, json(record, 'config'), { id: record.id, url: record.getString('url'), status: record.getString('status') }); }
+function presentationData(record){
+ var data={id:record.id,aggregatorMeta:json(record,'aggregatorMeta')};
+ ['sourceId','title','organizer','description','eligibility','costDetails','country','city','category','officialUrl'].forEach(function(k){data[k]=record.getString(k);});
+ return require(__hooks+'/opportunity-presentation.js').restore(data);
+}
+function presentationDue(app,now,staged){
+ var display=require(__hooks+'/opportunity-presentation.js'),out=[],size=0,seen={};
+ var filter='source = "majormap-aggregator" && status = "published" && expiresAt > {:now} && (deadline = "" || deadline > {:now}) && (endsAt = "" || endsAt > {:now})';
+ var params={now:new Date(now).toISOString().replace('T',' ')},sort='aggregatorMeta.presentation.at,id';
+ // Admit city results ahead of long remote listings. Include the oldest
+ // remaining rows so an invalid translation rotates out of the next batch.
+ var pending=filter+' && (aggregatorMeta.presentationPending = true || aggregatorMeta.presentation.version != 2)';
+ var candidates=rows(app,'opportunities',pending+' && city != "" && mode != "online"',sort,2,params)
+  .concat(rows(app,'opportunities',pending,sort,40,params));
+ if(!candidates.length)candidates=rows(app,'opportunities',filter,sort,500,params);
+ for(var i=0;i<candidates.length;i++){
+  if(seen[candidates[i].id])continue;
+  seen[candidates[i].id]=true;
+  var data=presentationData(candidates[i]),p=data.aggregatorMeta.presentation,original=display.input(data),hash=$security.sha256(original);
+  if(p&&p.sourceId===data.sourceId&&p.hash===hash&&display.valid(p,original))continue;
+  // Only display source text leaves the database. Links and provenance stay on the record.
+  var item;
+  if(staged)item=display.pendingItem(data,hash);
+  else{
+   item={id:data.id,sourceId:data.sourceId};Object.assign(item,display.fields(data));
+   if(p&&p.hash===hash)item.cachedPresentation=p;
+  }
+  var bytes=encodeURIComponent(JSON.stringify(item)).replace(/%[A-F\d]{2}/gi,'x').length;if(size+bytes>18000)continue;
+  out.push(item);size+=bytes;if(out.length===12)break;
+ }
+ return out;
+}
 function claim(app, input) {
   var response = { job: null, reason: 'nothing-due' };
   app.runInTransaction(function (tx) {
     var now = Date.now(), budget = reserve(tx, now), lock = state(tx, 'lease'), lease = json(lock, 'value');
-    if (lease.until > now) { response.reason = 'busy'; return; }
+    if (lease.until > now) {
+      // One consumer at a time, even if several triggers arrive together.
+      // Rotate the nonce before resuming, invalidating a late original caller.
+      if(input.staged===true&&lease.runner&&lease.runner.touched+150000<now&&lease.runner.retries<2){
+        // A planned yield is progress. Only an interrupted turn spends a retry.
+        if(!lease.runner.paused)lease.runner.retries++;
+        else lease.until=Math.min(lease.runner.started+2400000,now+600000);
+        // A checkpoint can straddle midnight. Only unissued calls need a
+        // reservation today. Prior-day attempts must never be refunded today.
+        if(lease.runner.split&&lease.budgetDay!==budget.value.day){
+          var outstanding=lease.aiReserved-lease.runner.aiAttempts;
+          if(outstanding>16-budget.value.ai){
+            lease.aiReserved=lease.runner.aiAttempts;
+            lease.runner.job.allowPresentationAI=false;
+            if(lease.runner.pending&&lease.runner.pending.ai)delete lease.runner.pending;
+          }else{
+            budget.value.ai+=outstanding;
+            budget.record.set('value',budget.value);tx.save(budget.record);
+          }
+          lease.budgetDay=budget.value.day;
+        }
+        lease.runner.paused=false;
+        lease.runner.touched=now;
+        lease.runner.nonce=$security.randomString(40);
+        lock.set('value',lease);tx.save(lock);
+        response={job:{type:lease.type,nonce:lease.runner.nonce,resumed:true,split:!!lease.runner.split}};
+      }else response.reason = 'busy';
+      return;
+    }
+    if(input.presentationEnabled===true&&input.urgentOnly!==true)completeCachedFields(tx);
     if (budget.value.jobs >= 80) { response.reason = 'daily-budget'; return; }
+    // Retain four slots for saved locations that arrive late in the UTC day.
+    var discovery=budget.value.discovery||0, reserveActive=discovery>=20 || budget.value.jobs>=76;
+    var candidate=input.discoveryEnabled===true&&discovery<24?queue.due(tx,now,reserveActive||input.urgentOnly===true,discovery%4===3):null;
+    var pending=candidate&&candidate.record;
+    if(input.urgentOnly===true&&(!candidate||!candidate.urgent)){response.reason='no-urgent-location';return;}
+    if(budget.value.jobs>=76&&!pending&&!input.presentationOnly){response.reason='saved-location-reserve';return;}
     var locationState = state(tx, 'locations'), places = json(locationState, 'value');
     if (!places.refreshedAt || now - places.refreshedAt > 86400000) { places = { refreshedAt: now, items: locations(tx) }; locationState.set('value', places); tx.save(locationState); }
     var due = rows(tx, 'opportunity_sources', 'status = "approved" && (nextRunAt = "" || nextRunAt <= {:now}) && (leaseUntil = "" || leaseUntil <= {:now})', 'nextRunAt', 100, { now: new Date(now).toISOString().replace('T', ' ') });
@@ -39,13 +106,17 @@ function claim(app, input) {
       }
       return rank(b) - rank(a);
     });
-    var validation=input.braveEnabled===true?first(tx,'opportunity_pipeline_state','key ~ \"brave-validation:\" && value.status = \"queued\"'):null;
-    var pending = input.discoveryEnabled === true && (budget.value.discovery || 0) < 12 ? queue.due(tx, now) : null;
+    var validation=input.urgentOnly!==true&&input.braveEnabled===true?first(tx,'opportunity_pipeline_state','key ~ \"brave-validation:\" && value.status = \"queued\"'):null;
     // Discovery gets a turn even if the monitored-source set is always busy.
-    var record = pending && budget.value.jobs % 4 === 0 ? null : due[0], job;
+    var urgent=candidate&&(candidate.urgent||reserveActive);
+    var record = pending && (urgent || budget.value.jobs % 4 === 0) ? null : due[0], job;
+    var displayItems=(!urgent&&input.presentationEnabled===true||input.presentationOnly===true)&&budget.value.ai<12?presentationDue(tx,now,input.staged===true):[];
+    if(input.presentationOnly===true&&!displayItems.length){response.reason=budget.value.ai>=12?'ai-budget':'nothing-due';return;}
     if (validation) {
       var check=json(validation,'value');check.status='processing';validation.set('value',check);tx.save(validation);
       job={type:'discover',token:$security.randomString(40),location:{country:check.country,city:check.city},discoveryPass:check.discoveryPass||0,searchCursor:check.searchCursor||0,plan:check.plan,allowAI:false,allowBrave:true,validationKey:check.publish===true?'':validation.getString('key'),queueKey:validation.getString('key')};record=null;
+    } else if(displayItems.length && (input.presentationOnly===true || !urgent&&(budget.value.jobs%4===1 || !pending&&!record))){
+      job={type:'presentation',token:$security.randomString(40),items:displayItems,allowPresentationAI:true};record=null;
     } else if (record) {
       var source = sourceData(record), token = $security.randomString(40);
       var allowAI = source.kind === 'event' && budget.value.ai < 16;
@@ -55,22 +126,62 @@ function claim(app, input) {
     } else if (pending) {
       var target = queue.value(pending);
       target.attempts = (target.attempts || 0) + 1; target.status = 'processing'; target.lastAttemptAt = now;
+      target.savedAtCheck=candidate.active;
       pending.set('value', target); tx.save(pending);
-      var languageAI = !target.plan && budget.value.ai < 16;
-      var brave = input.braveEnabled === true;
+      // Use the picker ISO/CLDR fallback when only one AI call per new
+      // location remains. Spend that call on the actual opportunity text.
+      var languageAI = !target.plan && budget.value.ai < (candidate.active?12:16);
+      var brave = input.braveEnabled === true && !!target.city;
       if (languageAI) budget.value.ai++;
       budget.value.discovery = (budget.value.discovery || 0) + 1;
-      job = {type:'discover', token:$security.randomString(40), location:{country:target.country,city:target.city}, discoveryPass:target.discoveryPass||0,searchCursor:target.searchCursor||0, plan:target.plan || null, allowAI:languageAI, allowBrave:brave, queueKey:pending.getString('key')};
+      job = {type:'discover', token:$security.randomString(40), location:{country:target.country,city:target.city}, coverage:queue.coverage(tx,target,now),discoveryPass:target.discoveryPass||0,searchCursor:target.searchCursor||0, plan:target.plan || null, allowAI:languageAI, allowBrave:brave, queueKey:pending.getString('key')};
     }
     if (!job) return;
     if(job.allowBrave)job.publisherSources=rows(tx,'opportunity_sources','status = "approved"','',24).map(sourceData).filter(function(s){return s.trustedOfficial && s.allowChildren;}).map(function(s){return {id:s.id,status:s.status,permittedPrefix:s.permittedPrefix,permissionNotes:s.permissionNotes,allowChildren:true,trustedOfficial:true};});
-    job.allowPresentationAI=job.type==='discover'&&budget.value.ai<16;
+    // Leave four of the existing sixteen reservations for discovery/extraction, not display-only work.
+    job.allowPresentationAI=(job.type==='discover'||job.type==='presentation'||!!(job.source&&job.source.adapter))&&budget.value.ai<(job.type==='discover'&&candidate&&candidate.active?16:12);
     if(job.allowPresentationAI)budget.value.ai++;
-    if(job.type==='discover')job.knownEvents=rows(tx,'opportunities','source = "majormap-aggregator" && status = "published" && country = {:country}'+(job.location.city?' && city = {:city}':''),'-verifiedAt',8,{country:job.location.country,city:job.location.city}).filter(function(r){return json(r,'aggregatorMeta').presentationPending || now-Date.parse(r.getString('verifiedAt'))>86400000;}).map(function(r){return r.getString('officialUrl');});
-    job.presentations=rows(tx,'opportunities','source = "majormap-aggregator" && status = "published"'+(job.location?' && country = {:country}':''),'-verifiedAt',20,{country:job.location?job.location.country:''}).map(function(r){return json(r,'aggregatorMeta').presentation;}).filter(Boolean);
+    if(job.type==='discover'&&job.location.city){
+      var activeEvents='source = "majormap-aggregator" && status = "published" && country = {:country} && city = {:city} && expiresAt > {:now} && (endsAt = "" || endsAt > {:now}) && (deadline = "" || deadline > {:now})';
+      job.knownEvents=rows(tx,'opportunities',activeEvents,'verifiedAt',8,{country:job.location.country,city:job.location.city,now:new Date(now).toISOString().replace('T',' ')}).map(function(r){
+        var m=json(r,'aggregatorMeta');
+        return m.catalogProvider==='foundercal'?m.sourceUrl:r.getString('officialUrl');
+      }).filter(Boolean);
+    }
+    // Send the current location's checked translations before unrelated
+    // recent fields. Otherwise a busy catalog needlessly retranslates the
+    // same city on every refresh and consumes the daily AI allowance.
+    var cacheSize=0,cacheIds={},pool=[],base='source = "majormap-aggregator" && status = "published"';
+    if(job.location&&job.location.city){
+      pool=rows(tx,'opportunities',base+' && country = {:country} && city = {:city} && expiresAt > {:now}','-verifiedAt',8,{country:job.location.country,city:job.location.city,now:new Date(now).toISOString().replace('T',' ')});
+    }
+    // A compact list of complete source hashes covers far more rows than
+    // the 7 KB field cache. Completion still revalidates the live record.
+    if(input.staged===true&&job.type!=='presentation')job.cached=[];
+    job.presentations=pool.concat(rows(tx,'opportunities',base,'-aggregatorMeta.presentation.at',100)).map(function(r){
+      if(cacheIds[r.id])return null;
+      cacheIds[r.id]=true;
+      var meta=json(r,'aggregatorMeta'),p=meta.presentation;
+      if(job.cached&&meta.presentationPending===false&&p&&p.version===2&&p.hash&&p.sourceId===r.getString('sourceId')){
+        job.cached.push($security.sha256(JSON.stringify([p.sourceId,p.hash])));
+      }
+      return p;
+    }).filter(function(p){
+      if(!p||p.version!==2)return false;
+      var n=encodeURIComponent(JSON.stringify(p)).replace(/%[A-F\d]{2}/gi,'x').length;
+      if(cacheSize+n>7000)return false;
+      cacheSize+=n;
+      return true;
+    });
     budget.value.jobs++; budget.record.set('value', budget.value); tx.save(budget.record);
-    lock.set('value', { token: job.token, until: now + 600000, sourceId: record ? record.id : '', type: job.type, allowAI: !!job.allowAI, allowBrave:!!job.allowBrave, validationKey:job.validationKey || '', queueKey:job.queueKey || '', location:job.location || null }); tx.save(lock);
-    response = { job: job };
+    lock.set('value', { token: job.token, until: now + 600000, sourceId: record ? record.id : '', type: job.type, presentationIds:(job.items||[]).map(function(r){return r.id;}), allowAI: !!job.allowAI, aiReserved:Number(!!job.allowAI)+Number(!!job.allowPresentationAI),budgetDay:budget.value.day, allowBrave:!!job.allowBrave, validationKey:job.validationKey || '', queueKey:job.queueKey || '', location:job.location || null }); tx.save(lock);
+    if(input.staged===true){
+      var staged=json(lock,'value');
+      staged.runner={job:job,stage:'start',nonce:$security.randomString(40),touched:now,retries:0,aiAttempts:0,
+        split:input.split===true&&input.batch===true,started:now};
+      lock.set('value',staged);tx.save(lock);
+      response={job:{type:job.type,nonce:staged.runner.nonce,split:staged.runner.split}};
+    }else response = { job: job };
   });
   return response;
 }
@@ -105,14 +216,33 @@ function propose(app, url, parent, context) {
   var record = new Record(app.findCollectionByNameOrId('opportunity_sources'));
   record.set('url', url); record.set('urlKey', key); record.set('config', config); record.set('status', inherited && active < 24 ? 'approved' : 'pending'); app.save(record);
 }
-function complete(app, input) {
+function complete(app, input,owner) {
   var result = { status: 'recorded' };
   app.runInTransaction(function (tx) {
     var lock = state(tx, 'lease'), lease = json(lock, 'value'), now = Date.now();
     if (!input.token || !$security.equal(input.token, lease.token || '') || lease.until < now) throw new BadRequestError('Expired or invalid job lease.');
+    if(lease.runner&&(!owner||lease.runner.nonce!==owner))throw new BadRequestError('Lost continuation.');
+    // Release only this lease's unused reservations; failed AI attempts stay charged.
+    // Missing usage (older workers or crashed jobs) remains conservatively reserved.
+    if(Number.isInteger(input.aiAttempts)&&Number.isInteger(lease.aiReserved)){
+      if(input.aiAttempts<0||input.aiAttempts>lease.aiReserved)throw new BadRequestError('Invalid AI usage');
+      var aiBudget=reserve(tx,now);if(aiBudget.value.day===lease.budgetDay){aiBudget.value.ai=Math.max(0,aiBudget.value.ai-(lease.aiReserved-input.aiAttempts));aiBudget.record.set('value',aiBudget.value);tx.save(aiBudget.record);}
+    }
     if(lease.validationKey){
       var validationRecord=first(tx,'opportunity_pipeline_state','key = {:key}',{key:lease.validationKey}),validationValue=json(validationRecord,'value');
       validationValue.status='complete';validationValue.result=input.braveResult || {status:'failed',hits:0};validationValue.checkedAt=new Date(now).toISOString();validationRecord.set('value',validationValue);tx.save(validationRecord);lock.set('value',{});tx.save(lock);result={status:'validation-complete',brave:validationValue.result};return;
+    }
+    if(lease.type==='presentation'){
+      var display=require(__hooks+'/opportunity-presentation.js'),updated=0,pendingCount=0;
+      (lease.presentationIds||[]).forEach(function(id){
+        var record=tx.findRecordById('opportunities',id);if(record.getString('status')!=='published')return;
+        var data=presentationData(record),incoming=(input.displayUpdates||[]).filter(function(p){return p.sourceId===data.sourceId&&p.hash===$security.sha256(display.input(data))&&display.partial(p,display.input(data));});
+        if(!incoming.length)return;
+        display.apply(data,incoming,record);
+        ['title','organizer','description','eligibility','costDetails','aggregatorMeta'].forEach(function(k){record.set(k,data[k]);});tx.save(record);
+        if(data.aggregatorMeta.presentationPending)pendingCount++;else updated++;
+      });
+      lock.set('value',{});tx.save(lock);result={status:'presentation-updated',updated:updated,pending:pendingCount};return;
     }
     if (lease.type === 'discover') {
       if (!lease.queueKey || !lease.location) throw new BadRequestError('Missing discovery lease context.');
@@ -123,34 +253,54 @@ function complete(app, input) {
       imported.published += studentJobs.published; imported.rejected += studentJobs.rejected; imported.preserved += studentJobs.preserved;
       var syndicated=require(__hooks+'/syndicated-events.js').ingest(tx,input.syndicated,lease.location,now,Math.max(0,8-imported.published));
       imported.published+=syndicated.published;imported.rejected+=syndicated.rejected;imported.preserved+=syndicated.preserved;
+      var publicEvents=require(__hooks+'/public-event-feed.js').ingest(tx,input.publicListings,lease.location,now,Math.max(0,8-imported.published));
+      imported.published+=publicEvents.published;imported.rejected+=publicEvents.rejected;imported.preserved+=publicEvents.preserved;
+      var youth=require(__hooks+'/youth-programs.js').ingest(tx,input.youthListings,lease.location,now,Math.max(0,8-imported.published));
+      imported.published+=youth.published;imported.rejected+=youth.rejected;imported.preserved+=youth.preserved;
+      var availability=require(__hooks+'/source-availability.js');
+      var retired=[input.localListings,input.publicListings,input.youthListings].reduce(function(n,bundle){return n+availability.retire(tx,bundle,lease.location,now);},0);
       result = {status:'recorded',published:imported.published,rejected:imported.rejected,preserved:imported.preserved};
       (input.publisherCandidates || []).slice(0,1).forEach(function(candidate){var approved=tx.findRecordById('opportunity_sources',candidate.sourceId),parent=sourceData(approved);if(parent.status==='approved' && parent.trustedOfficial && parent.allowChildren && policy.allowed(candidate.url,parent))propose(tx,candidate.url,parent,lease.location);});
       (input.links || []).slice(0, 12).forEach(function (url) { propose(tx, url, null, lease.location); });
       var queued = first(tx, 'opportunity_pipeline_state', 'key = {:key}', {key:lease.queueKey});
       var progress = queue.value(queued);
-      // Remote job restrictions do not establish local opportunity coverage.
-      var coverageFilter = 'status = "published" && country = {:country} && mode != "online"' + (progress.city ? ' && (city = {:city} || city = "")' : '') + ' && (expiresAt = "" || expiresAt > {:now})';
-      var coverage = rows(tx, 'opportunities', coverageFilter, '', 20, {country:progress.country,city:progress.city,now:new Date(now).toISOString().replace('T',' ')}).length;
+      var inventory=queue.inventory(tx,progress,now),coverage=inventory.count;
       if (input.plan && JSON.stringify(input.plan).length < 2500) progress.plan = input.plan;
       progress.status = input.error ? 'retry' : imported.published ? 'published' : input.licensed ? 'no-matching-events' : 'review-needed';
       progress.published = imported.published;
       progress.braveStatus=input.braveResult ? input.braveResult.status : '';progress.braveHits=input.braveResult ? Math.min(20,Number(input.braveResult.hits)||0) : 0;
       progress.localPublished=localEvents.published;progress.localProviderStatus=input.localListings ? input.localListings.status : '';
       progress.syndicatedPublished=syndicated.published;progress.syndicatedRejected=syndicated.rejected;
+      progress.publicFeedStatus=input.publicListings?input.publicListings.status:'';
+      progress.publicFeedScanned=input.publicListings?input.publicListings.scanned||0:0;
+      progress.localScanned=input.localListings?input.localListings.scanned||0:0;
+      progress.rejectedCandidates=(input.localListings?input.localListings.rejections||[]:[]).slice(0,5)
+        .concat((input.publicListings?input.publicListings.rejections||[]:[]).slice(0,5));
+      progress.publicFeedPublished=publicEvents.published;
+      progress.youthFeedStatus=input.youthListings?input.youthListings.status:'';
+      progress.youthPublished=youth.published;
+      progress.retired=retired;
+      progress.rejectedCandidates=progress.rejectedCandidates.concat(input.youthListings?input.youthListings.rejections||[]:[]).slice(0,14);
       if(input.localListings && !imported.published)progress.status=input.localListings.status==='checked'?'no-matching-local-opportunities':input.localListings.status;
+      if(input.publicListings&&input.publicListings.status==='checked'&&!imported.published)progress.status='no-eligible-open-events';
       progress.lastCheckedAt = now;
       progress.searchCursor=(Number(progress.searchCursor)||0)+(input.braveResult && input.braveResult.status==='ok'?1:0);
       progress.discoveryPass=(Number(progress.discoveryPass)||0)+1;
-      progress.coverage=coverage;progress.target=20;
-      progress.nextRunAt = Math.max(now + (coverage < 20 ? 21600000 : 86400000), typeof input.retryAt === 'number' && isFinite(input.retryAt) ? input.retryAt : 0);
+      progress.discoveryRevision=queue.revision;
+      progress.coverage=coverage;progress.target=queue.target;
+      progress.coverageIds=inventory.ids;progress.coverageLossAt=inventory.lossAt;
+      progress.retryAt=typeof input.retryAt==='number'&&isFinite(input.retryAt)?input.retryAt:0;
+      var refresh=now+(coverage<2?43200000:64800000);
+      if(inventory.lossAt)refresh=Math.min(refresh,inventory.lossAt);
+      progress.nextRunAt=Math.max(refresh,progress.retryAt);
       progress.diagnostics = Array.from(new Set(input.diagnostics || [])).slice(0, 24);
       progress.candidates = (input.links || []).length;
       queued.set('value', progress); tx.save(queued);
       // A country job is created only after its city has been searched, and is shared across cities.
-      if (progress.city && coverage < 10 && progress.discoveryPass>=2) {
+      if (progress.city && coverage < 2 && progress.discoveryPass>=2) {
         var national=queue.enqueue(tx,{country:progress.country,city:''},progress.plan),nationalValue=queue.value(national);
         nationalValue.plan=progress.plan;
-        nationalValue.nextRunAt=Math.min(nationalValue.nextRunAt || 0,now);
+        // Preserve the shared country's existing refresh/backoff schedule.
         national.set('value',nationalValue);tx.save(national);
       }
       var discoveryResult = state(tx, 'discovery-last');
@@ -207,8 +357,21 @@ function complete(app, input) {
   });
   return result;
 }
+function completeCachedFields(app) {
+  // Backfill missing static English fields only when the complete cache can
+  // be verified. Never extend verification or rewrite publisher text here.
+  var display=require(__hooks+'/opportunity-presentation.js');
+  rows(app,'opportunities','source = "majormap-aggregator" && status = "published" && expiresAt > {:now} && aggregatorMeta.presentationPending = true && aggregatorMeta.presentation.version = 2 && aggregatorMeta.presentation.fields.description != ""','-verifiedAt',12,{now:new Date().toISOString().replace('T',' ')}).forEach(function(record){
+    var data=presentationData(record),meta=json(record,'aggregatorMeta');
+    display.apply(data,[],record);
+    if(data.aggregatorMeta.presentationPending)return;
+    meta.presentation=data.aggregatorMeta.presentation;meta.presentationPending=false;
+    record.set('aggregatorMeta',meta);app.save(record);
+  });
+}
 function maintenance(app) {
   queue.backfill(app);
+  completeCachedFields(app);
   rows(app, 'opportunities', 'source = "majormap-aggregator" && status = "published" && aggregatorMeta.provider = "openagenda-public"', '', 100).forEach(function(record) {
     var original=json(record,'aggregatorMeta').originalText || {};
     if(!require(__hooks + '/student-relevance.js').classify(original.title || record.getString('title'), (original.description || record.getString('description'))+' '+record.getString('costDetails'))){record.set('status','archived');app.save(record);}

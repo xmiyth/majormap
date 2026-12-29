@@ -5,16 +5,7 @@ import { discover } from './discovery.mjs';
 import { collectCatalog } from './student-catalogs.mjs';
 export { discover } from './discovery.mjs';
 
-async function rpc(env, action, data) {
-  const root = publicUrl(env.PB_URL);
-  if (!root || !env.AGGREGATOR_SECRET || env.AGGREGATOR_SECRET.length < 32) throw new Error('configuration');
-  const response = await fetch(new URL('/api/majormap/aggregator/' + action, root), {
-    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
-    headers: { 'Content-Type': 'application/json', 'X-Aggregator-Key': env.AGGREGATOR_SECRET }, body: JSON.stringify(data),
-  });
-  if (!response.ok) throw new Error('backend-' + response.status);
-  return JSON.parse(await boundedText(response, 30000));
-}
+import {rpc} from './scheduler.mjs';
 async function get(url, source, robotsText = '') {
   if (!permitted(url, source)) throw new Error('source-not-permitted');
   // Never follow redirects to an unapproved host, login wall or local address.
@@ -31,7 +22,7 @@ async function get(url, source, robotsText = '') {
   }
   throw new Error('redirect-limit');
 }
-export async function collect(job, env) {
+export async function readSource(job) {
   const source = job.source;
   if(source.adapter)return collectCatalog(job);
   if (!permitted(source.url, source)) throw new Error('source-not-permitted');
@@ -47,16 +38,21 @@ export async function collect(job, env) {
   if (!page.text) throw new Error('empty-document');
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(page.text));
   const hash = [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, '0')).join('');
+  return {token:job.token,page,hash,etag:response.headers.get('etag')||''};
+}
+export function extractionRequest(page) {
+  const content=JSON.stringify({text:page.text,links:[page.url,...page.links]});
+  if(new TextEncoder().encode(content).length>16000)throw Error('prompt-too-large');
+  return {messages:[{role:'system',content:EXTRACTION_PROMPT},{role:'user',content}],
+    max_completion_tokens:1400,temperature:0,response_format:{type:'json_object'}};
+}
+export async function collect(job,env,document) {
+  const data=document||await readSource(job);
+  if(job.source.adapter)return data;
+  const {page,hash}=data,source=job.source;
   let item;
   if (source.kind === 'event' && job.allowAI && job.previous?.hash !== hash) {
-    const content = JSON.stringify({text: page.text, links: [page.url, ...page.links]});
-    if (new TextEncoder().encode(content).length > 16000) throw new Error('prompt-too-large');
-    // Fixed model and token cap. No alternate model, gateway or paid fallback.
-    const response = await env.AI.run(MODEL, { messages: [
-      {role: 'system', content: EXTRACTION_PROMPT},
-      {role: 'user', content},
-    ], max_completion_tokens: 1400, temperature: 0, response_format: {type: 'json_object'} });
-    item = parseAI(response);
+    item = parseAI(await env.AI.run(MODEL,extractionRequest(page)));
     const application = publicUrl(item.officialUrl);
     if (application === page.url) page.applicationCheckedUrl = application;
     else if (application && page.links.includes(application) && (source.officialHosts || []).includes(new URL(application).hostname)) {
@@ -74,27 +70,22 @@ export async function collect(job, env) {
       }
     }
   }
-  return {token: job.token, page, hash, item, etag: response.headers.get('etag') || ''};
+  return {...data,item};
 }
-export async function run(env) {
+export async function run(env, urgentOnly=false) {
   if (env.ENABLED !== 'true' || env.FREE_PLAN_CONFIRMED !== 'true') return 'disabled';
-  const {job, reason} = await rpc(env, 'claim', {discoveryEnabled:true,braveEnabled:env.ALLOW_BRAVE_DISCOVERY === 'true' && env.BRAVE_FREE_PLAN_CONFIRMED === 'true' && !!env.BRAVE_SEARCH_API_KEY});
+  const {job, reason} = await rpc(env, 'claim', {urgentOnly,presentationEnabled:true,discoveryEnabled:true,braveEnabled:env.ALLOW_BRAVE_DISCOVERY === 'true' && env.BRAVE_FREE_PLAN_CONFIRMED === 'true' && !!env.BRAVE_SEARCH_API_KEY});
   if (!job) return reason;
-  let payload;
-  try { payload = job.type === 'discover' ? await discover(job, env, (action,data)=>rpc(env,action,data)) : await collect(job, env); }
+  let payload,aiAttempts=0;
+  const metered={...env,AI:env.AI?{run:async(...args)=>{if(aiAttempts>=Number(!!job.allowAI)+Number(!!job.allowPresentationAI))throw Error('ai-reservation-exhausted');aiAttempts++;return env.AI.run(...args);}}:undefined};
+  try { payload = job.type === 'presentation' ? {token:job.token} : job.type === 'discover' ? await discover(job, metered, (action,data)=>rpc(env,action,data)) : await collect(job, metered); }
   catch (error) {
     // Do not log provider responses, page content, tokens or account information.
     const safe = String(error.message || 'collection-failed');
     payload = {token:job.token, error:/^[a-z0-9-]{1,80}$/.test(safe) ? safe : 'collection-failed'};
   }
-  await present(payload,job,env);
+  await present(payload,job,metered);payload.aiAttempts=aiAttempts;
   const result = await rpc(env, 'complete', payload);
   return result.status;
 }
-export default {
-  async scheduled(_event, env) {
-    try { console.log(JSON.stringify({pipeline:'opportunities',result:await run(env)})); }
-    catch(error) { console.error(JSON.stringify({pipeline:'opportunities',error:/^[a-z0-9-]{1,80}$/.test(error.message || '')?error.message:'runtime-failure'})); throw error; }
-  },
-  async fetch() { return new Response('Not found', {status:404}); },
-};
+export {default} from './scheduler.mjs';

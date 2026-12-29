@@ -22,3 +22,8 @@ test('Japanese city search targets upcoming calendar months across the year boun
  assert(q.startsWith('東京 '));assert(q.includes('"2026/12"'));assert(q.includes('プログラミング'));assert(q.includes('site:connpass.com'));assert(!q.includes(' OR '));assert(!q.includes('奨学金'));
  assert(queryFor({city:'Tokyo'},{city:'東京',countryCode:'JP',language:'ja'},[],new Date('2026-12-15')).includes('"2027/01"'));
 });
+
+test('twenty-result search envelopes above 64 KB remain bounded and usable',async()=>{
+ const old=globalThis.fetch;globalThis.fetch=async()=>Response.json({web:{results:[{url:'https://publisher.example/event',description:'x'.repeat(70000)}]}});
+ try{const result=await braveSearch({allowBrave:true},{city:'Example'},{country:'Example',terms:['workshop']},{ALLOW_BRAVE_DISCOVERY:'true',BRAVE_FREE_PLAN_CONFIRMED:'true',BRAVE_SEARCH_API_KEY:'fixture'},async action=>action==='brave-permit'?{allowed:true,month:'2026-12',permit:'fixture'}:{recorded:true});assert.equal(result.status,'ok');assert.deepEqual(result.urls,['https://publisher.example/event']);}finally{globalThis.fetch=old;}
+});

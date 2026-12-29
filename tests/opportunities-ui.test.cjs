@@ -41,7 +41,9 @@ const pressText = async (r, label) => act(async () => { const b = buttons(r).fin
 const pressLabel = async (r, label) => act(async () => { await buttons(r).find(b => b.props.accessibilityLabel === label).props.onPress(); });
 
 const profile = { country: 'Kazakhstan', city: 'Almaty', level: 'Grade 10', interests: [] };
-test('account signup details open the feed without setup, override stale device details and follow account changes', async () => {
+test('account signup details open the feed without setup, override stale device details and follow account changes', async t => {
+  // Pin the dated catalog fixture. One of these four listings ends on Dec 17.
+  t.mock.method(Date, 'now', () => Date.parse('2026-12-09T12:00:00Z'));
   let r;
   memory.set('majormap.opportunities.v1:a', JSON.stringify({ preferences: { ...profile, country: 'Canada' }, saved: [] }));
   const render = (owner, accountPreferences) => React.createElement(OpportunitiesScreen, { key: owner, owner, signedIn: true, accountPreferences, onAuthenticate() {} });

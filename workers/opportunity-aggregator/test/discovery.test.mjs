@@ -46,7 +46,25 @@ test('Brave is only a reserved, explicitly configured fallback; provider failure
 });
 test('missing language budget stays explicit and is not cached as a native plan',async()=>{
  const original=globalThis.fetch;globalThis.fetch=async()=>Response.json({});
- try{const result=await discover({token:'test',location:{country:'Iceland',city:'Akureyri'},allowAI:false},{});assert.equal(result.plan,null);assert(result.diagnostics.includes('english-fallback-native-plan-unavailable'));}finally{globalThis.fetch=original;}
+ try{
+  const result=await discover({token:'test',location:{country:'Iceland',city:'Akureyri'},allowAI:false},{});
+  assert.equal(result.plan.countryCode,'IS');assert.equal(result.plan.method,'english-vocabulary');
+  assert(result.diagnostics.includes('english-fallback-native-plan-unavailable'));
+  const unknown=await discover({token:'test',location:{country:'Unresolved example',city:'Example'},allowAI:false},{});
+  assert.equal(unknown.plan,null);
+ }finally{globalThis.fetch=original;}
  assert.equal(validPlan({language:'../evil',countryCode:'JP'}),null);
  assert(!new URL(agendaUrl({city:''},fixtures[0].plan)).searchParams.get('where').includes('location_city='));
+});
+test('every picker country has an independent ISO code even during a Wikidata outage',async()=>{
+ const countries=JSON.parse(await readFile(new URL('../../../src/data/locations.json',import.meta.url)));
+ const codes=JSON.parse(await readFile(new URL('../src/country-codes.json',import.meta.url)));
+ assert.deepEqual(codes,Object.fromEntries(countries.map(c=>[c.name,c.code])));
+});
+
+test('known publisher calendars refresh without a Brave permit and stay exact-city',async()=>{
+ const original=globalThis.fetch,calls=[];
+ globalThis.fetch=async raw=>{const u=new URL(raw);calls.push(u);if(u.hostname==='connpass.com')return new Response(u.pathname==='/robots.txt'?'User-agent: *\nAllow: /event/\nCrawl-delay: 0':'BEGIN:VCALENDAR\nEND:VCALENDAR');if(u.hostname==='www.hackathonmaxxing.com')return new Response('',{status:404});return Response.json({});};
+ try{await discover({location:{country:'Japan',city:'Tokyo'},plan:{...fixtures[0].plan,countryCodeVerified:true},discoveryPass:1,knownEvents:['https://hfs.connpass.com/event/123/'],allowBrave:false},{});assert(calls.some(u=>u.href==='https://connpass.com/event/123.ics'));assert(!calls.some(u=>u.hostname==='api.search.brave.com'));}finally{globalThis.fetch=original;}
+ const url=new URL(agendaUrl({city:'Paris'},{countryCode:'FR',city:'Paris',terms:['atelier']}));assert(!url.searchParams.get('where').includes('location_address'));
 });

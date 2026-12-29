@@ -1,0 +1,84 @@
+// Local Windows workerd benchmark. All outbound requests go to a fixture Worker.
+// Times include that Worker and the runtime itself, not just the scheduled code.
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import assert from 'node:assert/strict';
+
+function processes(){
+  const cmd='Get-Process -Name workerd -ErrorAction SilentlyContinue | ForEach-Object { Write-Output ($_.Id.ToString()+" "+$_.TotalProcessorTime.TotalMilliseconds.ToString([System.Globalization.CultureInfo]::InvariantCulture)) }; exit 0';
+  const data=execFileSync('powershell.exe',['-NoProfile','-Command',cmd],{windowsHide:true,encoding:'utf8'});
+  return new Map(data.trim().split(/\r?\n/).filter(Boolean).map(line=>line.split(' ').map(Number)));
+}
+
+const before=processes();
+const repeats=8;
+const fixture=JSON.stringify({web:{results:Array.from({length:20},(_,i)=>({
+  url:'https://www.example.org/public/event/'+i+'?utm_campaign=test&id='+i,description:'x'.repeat(10000)
+}))}});
+const entry="import {dispatch} from './scheduler.mjs'; export default {async fetch(r,env){"+
+  "const phase=new URL(r.url).pathname.slice(1); await fetch('https://fixture.example.org/phase/'+phase);"+
+  "let result; for(let i=0;i<"+repeats+";i++)result=await dispatch(env); return Response.json(result);}}";
+const mock="let phase;const fixture="+JSON.stringify(fixture)+";"+`
+  const search={place:{city:'Example'},plan:{country:'Example',terms:['hackathon'],countryCode:'ZZ',language:'en'},allowBrave:true,token:'t'.repeat(40)};
+  const nonce='a'.repeat(40),permit='b'.repeat(32);
+  export default {async fetch(req){
+    const path=new URL(req.url).pathname;
+    const action=path.split('/').pop();
+    if(path.startsWith('/phase/')){phase=action;return new Response(null);}
+    if(action==='search')return new Response(fixture);
+    if(action==='search-result'){
+      if(req.headers.has('X-Subscription-Token')||JSON.parse(req.headers.get('X-Discovery-Receipt')).permit!==permit||
+         (await req.arrayBuffer()).byteLength!==fixture.length)throw Error('invalid-relay');
+      return Response.json({done:true,stages:1,status:'recorded'});
+    }
+    const data=await req.json();
+    if(action==='claim'){
+      if(phase==='idle')return Response.json({job:null,reason:'nothing-due'});
+      const split=phase!=='previous';
+      const next=phase==='collect'?{paused:true,stages:4}:split?{nonce,stages:1,search}:{nonce,stages:2};
+      return Response.json({job:{type:'discover',split,nonce,resumed:split},next});
+    }
+    if(action==='step'){
+      if(!data.answer)return Response.json({nonce,stages:2,search});
+      if(data.answer.urls.length!==20)throw Error('invalid-result');
+      return Response.json({done:true,stages:1,status:'recorded'});
+    }
+    if(action==='brave-permit')return Response.json({allowed:true,month:'2026-12',permit});
+    if(action==='brave-report')return Response.json({recorded:true});
+    throw Error(action);
+  }};
+`;
+const compatibility={compatibilityDate:'2026-12-01',compatibilityFlags:['fetch_redirect_error']};
+const modules=[{type:'ESModule',path:'entry.mjs',contents:entry}];
+for(const path of ['scheduler.mjs','brave.mjs','policy.mjs']){
+  modules.push({type:'ESModule',path,contents:readFileSync(new URL('./src/'+path,import.meta.url),'utf8')});
+}
+const mf=new Miniflare(convertV4MiniflareOptions({cf:false,workers:[
+  {name:'scheduler',...compatibility,modules,outboundService:'mock',bindings:{
+    ENABLED:'true',FREE_PLAN_CONFIRMED:'true',PB_URL:'https://example.org',AGGREGATOR_SECRET:'x'.repeat(32),
+    ALLOW_BRAVE_DISCOVERY:'true',BRAVE_FREE_PLAN_CONFIRMED:'true',BRAVE_SEARCH_API_KEY:'fixture'}},
+  {name:'mock',...compatibility,modules:true,script:mock}
+]}));
+try{
+  await mf.ready;
+  const pids=[...processes().keys()].filter(id=>!before.has(id));
+  assert.equal(pids.length,1,'Expected one new workerd process');
+  const [pid]=pids;
+  const batches=100;
+  const iterations=repeats*batches;
+  const result={responseBytes:fixture.length,iterations,workerd:{}};
+  for(const [phase,expected] of Object.entries({idle:'nothing-due',previous:'recorded',collect:'checkpointed',relay:'recorded'})){
+    const once=async()=>{
+      const r=await mf.dispatchFetch('https://fixture.example.org/'+phase);
+      if(!r.ok)throw Error((await r.text()).slice(0,800));
+      assert.equal((await r.json()).result,expected);
+    };
+    for(let i=0;i<5;i++)await once();
+    const start=processes().get(pid);
+    for(let i=0;i<batches;i++)await once();
+    const processMs=processes().get(pid)-start;
+    result.workerd[phase]={processMs,meanMs:processMs/iterations};
+  }
+  console.log(JSON.stringify(result));
+}finally{await mf.dispose();}

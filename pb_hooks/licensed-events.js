@@ -34,7 +34,7 @@ function convert(row, context, now) {
     eligibility:(age ? age + ' ' : '') + 'Student eligibility and registration availability are not confirmed; check the event page.',
     cost:'unknown', costDetails:text(row.conditions_fr, 2000) || 'Cost not supplied by the publisher.',
     category:relevance.category, country:context.country, city:city, scope:'local', mode:'in-person',
-    startsAt:starts, endsAt:ends, deadline:'', expiresAt:ends, officialUrl:url,
+    startsAt:starts, endsAt:ends, deadline:'', expiresAt:new Date(Math.min(Date.parse(ends),now+48*3600000)).toISOString(), officialUrl:url,
     source:'majormap-aggregator', sourceId:'openagenda:' + row.uid, status:'published', isDemo:false, majors:[], levels:[],
     aggregatorMeta:{coordinates:row.location_coordinates || null,nearbyCities:require('./opportunity-geo.js').nearby(context.origin,row.location_coordinates,context.countryCode),provider:'openagenda-public',providerId:String(row.uid),sourceUrl:url,language:'fr',address:address,
       attribution:attribution,licenseUrl:LICENSE,datasetUrl:DATASET,publisher:publisher,sourceUpdatedAt:updated,

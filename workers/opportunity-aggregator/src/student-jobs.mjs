@@ -27,10 +27,10 @@ export async function jobPrefix(response, limit=3, field='jobs') {
   if(!inJobs)throw Error('invalid-provider-response');
   return jobs;
 }
-export async function studentJobs(place, code, limit) {
+export async function studentJobs(place, code, limit, role='Intern,Volunteer') {
   if(!limit)return null;
   const url=new URL('https://himalayas.app/jobs/api/search');
-  url.search=new URLSearchParams({country:code,employment_type:'Intern,Volunteer',exclude_worldwide:'true',ai_training:'hide',sort:'recent'});
+  url.search=new URLSearchParams({country:code,employment_type:role==='Volunteer'||role==='Intern'?role:'Intern,Volunteer',exclude_worldwide:'true',ai_training:'hide',sort:'recent'});
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MajorMapBot/1.0 (https://majormap.duckdns.org)',Accept:'application/json'}});
   const jobs=await jobPrefix(response,limit);
   // No AI, no employer-page scraping. Preserve apply URL exactly as required by the API.

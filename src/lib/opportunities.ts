@@ -20,6 +20,8 @@ export type Opportunity = {
   locality?: 'city' | 'country' | 'remote' | 'global';
   cityAliases?: string[];
   nearbyCities?: { city: string; distanceKm: number }[];
+  seriesKey?: string;
+  sessions?: { startsAt: string | null; officialUrl: string | null }[];
   deadlineTimezone?: 'local';
 };
 const titles = ['Build a better city', 'Inside a design studio', 'Restore an urban garden', 'The student ideas challenge', 'Explore a research question', 'A pathway to further study', 'A summer of discovery', 'Prototype your first app'];

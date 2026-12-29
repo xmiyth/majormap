@@ -7,9 +7,14 @@ export async function collectCatalog(job){
   if(!root || !permitted(source.url,source) || source.url.split('?')[0]!==root)throw Error('catalog-not-permitted');
   const offset=Number.isInteger(job.previous?.cursor)&&job.previous.cursor>=0&&job.previous.cursor<=100000?job.previous.cursor:0;
   if(source.adapter==='scistarter'){
-    const url=new URL(source.url);url.searchParams.set('page',String(offset+1));
-    const records=await scienceProjects(url);
-    return {token:job.token,catalog:{provider:source.adapter,records},cursor:records.length?offset+1:0};
+    // Resume even in the middle of a dense ten-project page. Older cursors
+    // represented pages, so they simply revisit earlier projects once.
+    const url=new URL(source.url);url.searchParams.set('page',String(1+Math.floor(offset/10)));
+    const rows=await scienceProjects(url),records=[];
+    let i=offset%10;
+    for(;i<rows.length&&records.length<3;i++)if(catalog.convert('scistarter',rows[i],Date.now()))records.push(rows[i]);
+    const cursor=i<rows.length||rows.length===10?offset-offset%10+i:0;
+    return {token:job.token,catalog:{provider:source.adapter,records},cursor};
   }
   const url=new URL(source.url);url.searchParams.set('limit','6');url.searchParams.set('offset',String(offset));
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{'User-Agent':'MajorMapBot/1.0 (https://majormap.duckdns.org)',Accept:'application/json'}});

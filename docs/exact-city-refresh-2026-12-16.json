@@ -1,0 +1,131 @@
+{
+  "checkedAt": "2026-12-16T07:32:10.718237+00:00",
+  "cities": [
+    {
+      "country": "Japan",
+      "city": "Tokyo",
+      "coverage": 2,
+      "target": 2,
+      "published": 2,
+      "status": "published",
+      "braveStatus": "disabled",
+      "diagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-unsupported-city",
+        "connpass-calendar-accepted",
+        "stavleak-public-checked",
+        "presentation-ready-2"
+      ],
+      "attempts": 7,
+      "lastCheckedAt": "2026-12-16T07:20:33.755000+00:00",
+      "nextRunAt": "2026-12-17T01:20:33.755000+00:00",
+      "refreshHours": 18.0
+    },
+    {
+      "country": "Germany",
+      "city": "Berlin",
+      "coverage": 2,
+      "target": 2,
+      "published": 2,
+      "status": "published",
+      "braveStatus": "disabled",
+      "diagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "presentation-ready-1",
+        "presentation-pending"
+      ],
+      "attempts": 4,
+      "lastCheckedAt": "2026-12-16T07:19:46.357000+00:00",
+      "nextRunAt": "2026-12-17T01:19:46.357000+00:00",
+      "refreshHours": 18.0
+    },
+    {
+      "country": "Kazakhstan",
+      "city": "Almaty",
+      "coverage": 2,
+      "target": 2,
+      "published": 2,
+      "status": "published",
+      "braveStatus": "sufficient-coverage",
+      "diagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-unsupported-city",
+        "stavleak-no-open-application",
+        "stavleak-public-checked",
+        "presentation-ready-1",
+        "presentation-pending"
+      ],
+      "attempts": 7,
+      "lastCheckedAt": "2026-12-16T07:29:24.009000+00:00",
+      "nextRunAt": "2026-12-17T01:29:24.009000+00:00",
+      "refreshHours": 18.0
+    },
+    {
+      "country": "United Kingdom",
+      "city": "London",
+      "coverage": 2,
+      "target": 2,
+      "published": 2,
+      "status": "published",
+      "braveStatus": "sufficient-coverage",
+      "diagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "presentation-ready-0",
+        "presentation-pending"
+      ],
+      "attempts": 3,
+      "lastCheckedAt": "2026-12-16T07:29:13.279000+00:00",
+      "nextRunAt": "2026-12-17T01:29:13.279000+00:00",
+      "refreshHours": 18.0
+    },
+    {
+      "country": "France",
+      "city": "Paris",
+      "coverage": 2,
+      "target": 2,
+      "published": 2,
+      "status": "published",
+      "braveStatus": "disabled",
+      "diagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "presentation-ready-2"
+      ],
+      "attempts": 2,
+      "lastCheckedAt": "2026-12-16T07:23:46.020000+00:00",
+      "nextRunAt": "2026-12-17T01:23:46.020000+00:00",
+      "refreshHours": 18.0
+    }
+  ],
+  "dailyBudget": {
+    "ai": 16,
+    "brave": 13,
+    "day": "2026-12-16",
+    "discovery": 19,
+    "jobs": 49
+  },
+  "leaseActive": false,
+  "brave": {
+    "month": "2026-12",
+    "attempts": 58,
+    "remaining": 842,
+    "pending": false,
+    "blocked": false,
+    "lastStatus": "ok"
+  }
+}

@@ -1,0 +1,806 @@
+{
+  "checkedAt": "2026-12-29T07:45:39.431114+00:00",
+  "publicCatalogAt": "2026-12-29T07:47:26.456Z",
+  "logsSince": "2026-12-28T19:02:00Z",
+  "workerVersion": "aae9b710-8ae9-4859-8b9a-1ae7eddb9775",
+  "trafficPercent": 100,
+  "backendFilesCompared": 44,
+  "differences": [
+    "workers/opportunity-aggregator/src/scheduler.mjs"
+  ],
+  "workerAnalytics": {
+    "first": "2026-12-28T19:05:00Z",
+    "last": "2026-12-29T07:40:00Z",
+    "groups": 150,
+    "errors": 0,
+    "nonSuccess": 0,
+    "p95OfMinuteP99Ms": 4.761,
+    "maxMs": 10.232,
+    "above10ms": [
+      {
+        "dimensions": {
+          "datetimeMinute": "2026-12-29T02:40:00Z",
+          "status": "success"
+        },
+        "quantiles": {
+          "cpuTimeP50": 10232,
+          "cpuTimeP99": 10232
+        },
+        "sum": {
+          "errors": 0,
+          "requests": 1
+        }
+      }
+    ]
+  },
+  "backendHttp": [
+    {
+      "route": "/api/majormap/aggregator/brave-permit",
+      "status": 200,
+      "count": 7,
+      "last": "2026-12-29 07:10:27.393Z"
+    },
+    {
+      "route": "/api/majormap/aggregator/claim",
+      "status": 200,
+      "count": 153,
+      "last": "2026-12-29 07:45:28.922Z"
+    },
+    {
+      "route": "/api/majormap/aggregator/search-result",
+      "status": 200,
+      "count": 7,
+      "last": "2026-12-29 07:10:29.304Z"
+    },
+    {
+      "route": "/api/majormap/aggregator/step",
+      "status": 200,
+      "count": 12,
+      "last": "2026-12-29 04:15:32.139Z"
+    }
+  ],
+  "diagnosticLogMatches": 0,
+  "daily": {
+    "ai": 12,
+    "brave": 7,
+    "day": "2026-12-29",
+    "discovery": 19,
+    "jobs": 32
+  },
+  "braveDecember": {
+    "attempts": 137,
+    "pending": false,
+    "last": "ok",
+    "blocked": false
+  },
+  "lease": {
+    "type": null,
+    "until": null
+  },
+  "direct": {
+    "day": "2026-12-29",
+    "batches": 3,
+    "failures": 0,
+    "upserts": 3,
+    "last": {
+      "at": 1798527903988,
+      "elapsedMs": 3987,
+      "status": "indexed"
+    },
+    "blocks": {}
+  },
+  "club": {
+    "checked": "2026-12-29T07:05:03.988000+00:00",
+    "scanned": 14,
+    "indexed": 9
+  },
+  "categories": [
+    {
+      "name": "arts_design",
+      "approval": "approved",
+      "last": "2026-12-29 07:15:26.938Z",
+      "result": "catalog-checked",
+      "writes": 1,
+      "hasError": false
+    },
+    {
+      "name": "coding",
+      "approval": "approved",
+      "last": "2026-12-29 05:45:27.330Z",
+      "result": "catalog-checked",
+      "writes": 2,
+      "hasError": false
+    },
+    {
+      "name": "mathematics",
+      "approval": "approved",
+      "last": "2026-12-29 05:15:26.922Z",
+      "result": "catalog-checked",
+      "writes": 2,
+      "hasError": false
+    },
+    {
+      "name": "scholarship",
+      "approval": "approved",
+      "last": "2026-12-28 21:45:27.340Z",
+      "result": "catalog-checked",
+      "writes": 2,
+      "hasError": false
+    },
+    {
+      "name": "research",
+      "approval": "approved",
+      "last": "2026-12-29 06:30:26.898Z",
+      "result": "catalog-checked",
+      "writes": 0,
+      "hasError": false
+    },
+    {
+      "name": "stem",
+      "approval": "approved",
+      "last": "2026-12-28 21:15:27.292Z",
+      "result": "catalog-checked",
+      "writes": 1,
+      "hasError": false
+    },
+    {
+      "name": "business",
+      "approval": "approved",
+      "last": "2026-12-29 06:45:27.411Z",
+      "result": "catalog-checked",
+      "writes": 1,
+      "hasError": false
+    },
+    {
+      "name": "essay_writing",
+      "approval": "approved",
+      "last": "2026-12-29 07:30:26.951Z",
+      "result": "catalog-checked",
+      "writes": 0,
+      "hasError": false
+    },
+    {
+      "name": "creative_writing",
+      "approval": "approved",
+      "last": "2026-12-29 07:45:27.401Z",
+      "result": "catalog-checked",
+      "writes": 1,
+      "hasError": false
+    },
+    {
+      "name": "film_video",
+      "approval": "approved",
+      "last": "2026-12-28 19:45:26.982Z",
+      "result": "catalog-checked",
+      "writes": 3,
+      "hasError": false
+    },
+    {
+      "name": "finance",
+      "approval": "approved",
+      "last": "2026-12-28 20:00:26.925Z",
+      "result": "catalog-checked",
+      "writes": 3,
+      "hasError": false
+    },
+    {
+      "name": "humanities",
+      "approval": "approved",
+      "last": "2026-12-28 20:15:28.172Z",
+      "result": "catalog-checked",
+      "writes": 1,
+      "hasError": false
+    },
+    {
+      "name": "history",
+      "approval": "approved",
+      "last": "2026-12-28 20:30:27.313Z",
+      "result": "catalog-checked",
+      "writes": 2,
+      "hasError": false
+    },
+    {
+      "name": "debate_mun",
+      "approval": "approved",
+      "last": "2026-12-28 20:45:27.882Z",
+      "result": "catalog-checked",
+      "writes": 0,
+      "hasError": false
+    },
+    {
+      "name": "interdisciplinary",
+      "approval": "approved",
+      "last": "2026-12-28 21:00:27.477Z",
+      "result": "catalog-checked",
+      "writes": 3,
+      "hasError": false
+    }
+  ],
+  "titleCorrection": {
+    "record": "edio1jq9cgaiivp",
+    "fields": [
+      "/aggregatorMeta/presentation/at",
+      "/aggregatorMeta/presentation/fields/title",
+      "/title"
+    ]
+  },
+  "cities": [
+    {
+      "city": "Seoul",
+      "distinct": 7,
+      "lastDeep": "2026-12-28T14:15:41.368000+00:00",
+      "dueDeep": "2026-12-29T08:15:41.368000+00:00",
+      "lastDirect": "2026-12-29T03:05:07.796000+00:00",
+      "dueDirect": "2026-12-29T11:05:07.796000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 0,
+          "status": "unsupported-city",
+          "upserts": 0
+        },
+        "public": {
+          "scanned": 2,
+          "status": "checked",
+          "upserts": 0
+        },
+        "youth": {
+          "scanned": 24,
+          "status": "checked",
+          "upserts": 3
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-unsupported-city",
+        "stavleak-public-checked",
+        "youth-programs-checked",
+        "presentation-ready-4",
+        "presentation-cached-4"
+      ],
+      "sampledRejections": []
+    },
+    {
+      "city": "Almaty",
+      "distinct": 1,
+      "lastDeep": "2026-12-28T04:40:28.729000+00:00",
+      "dueDeep": "2026-12-28T16:40:28.729000+00:00",
+      "lastDirect": "2026-12-28T19:16:00.856000+00:00",
+      "dueDirect": "2026-12-29T19:16:00.856000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 0,
+          "status": "unsupported-city",
+          "upserts": 0
+        },
+        "public": {
+          "scanned": 0,
+          "status": "unsupported-city",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-unsupported-city",
+        "stavleak-no-open-application",
+        "stavleak-public-checked",
+        "public-feed-unsupported-city",
+        "brave-ok",
+        "presentation-ready-1",
+        "presentation-cached-1"
+      ],
+      "sampledRejections": []
+    },
+    {
+      "city": "Tokyo",
+      "distinct": 1,
+      "lastDeep": "2026-12-29T02:40:50.383000+00:00",
+      "dueDeep": "2026-12-29T14:40:50.383000+00:00",
+      "lastDirect": "2026-12-28T19:19:04.092000+00:00",
+      "dueDirect": "2026-12-29T19:19:04.092000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 0,
+          "status": "unsupported-city",
+          "upserts": 0
+        },
+        "public": {
+          "scanned": 5,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-unsupported-city",
+        "connpass-calendar-accepted",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "connpass-calendar-no-match",
+        "brave-ok",
+        "presentation-ready-1",
+        "presentation-cached-1"
+      ],
+      "sampledRejections": [
+        "physical-locality-unconfirmed"
+      ]
+    },
+    {
+      "city": "Berlin",
+      "distinct": 2,
+      "lastDeep": "2026-12-29T02:50:32.170000+00:00",
+      "dueDeep": "2026-12-29T20:50:32.170000+00:00",
+      "lastDirect": "2026-12-28T19:07:04.710000+00:00",
+      "dueDirect": "2026-12-29T19:07:04.710000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 67,
+          "status": "checked",
+          "upserts": 1
+        },
+        "public": {
+          "scanned": 12,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "presentation-ready-2",
+        "presentation-cached-2"
+      ],
+      "sampledRejections": [
+        "wrong-city-or-country",
+        "student-participation-unconfirmed",
+        "physical-locality-unconfirmed"
+      ]
+    },
+    {
+      "city": "London",
+      "distinct": 4,
+      "lastDeep": "2026-12-28T04:05:30.298000+00:00",
+      "dueDeep": "2026-12-28T22:05:30.298000+00:00",
+      "lastDirect": "2026-12-28T19:10:04.468000+00:00",
+      "dueDirect": "2026-12-29T19:10:04.468000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 86,
+          "status": "checked",
+          "upserts": 3
+        },
+        "public": {
+          "scanned": 19,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "presentation-ready-3",
+        "presentation-cached-3"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed"
+      ]
+    },
+    {
+      "city": "Paris",
+      "distinct": 2,
+      "lastDeep": "2026-12-29T03:10:29.041000+00:00",
+      "dueDeep": "2026-12-29T21:10:29.041000+00:00",
+      "lastDirect": "2026-12-28T19:14:04.185000+00:00",
+      "dueDirect": "2026-12-29T19:14:04.185000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 70,
+          "status": "checked",
+          "upserts": 1
+        },
+        "public": {
+          "scanned": 14,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-1",
+        "presentation-cached-1"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed",
+        "wrong-city-or-country"
+      ]
+    },
+    {
+      "city": "Dublin",
+      "distinct": 1,
+      "lastDeep": "2026-12-29T07:10:29.282000+00:00",
+      "dueDeep": "2026-12-29T19:10:29.282000+00:00",
+      "lastDirect": "2026-12-28T19:06:03.830000+00:00",
+      "dueDirect": "2026-12-29T19:06:03.830000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 34,
+          "status": "checked",
+          "upserts": 1
+        },
+        "public": {
+          "scanned": 5,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-1",
+        "presentation-cached-1"
+      ],
+      "sampledRejections": [
+        "wrong-venue-city",
+        "student-participation-unconfirmed",
+        "physical-locality-unconfirmed",
+        "wrong-city-or-country"
+      ]
+    },
+    {
+      "city": "Miami",
+      "distinct": 2,
+      "lastDeep": "2026-12-29T01:40:31.155000+00:00",
+      "dueDeep": "2026-12-29T19:40:31.155000+00:00",
+      "lastDirect": "2026-12-28T19:12:04.387000+00:00",
+      "dueDirect": "2026-12-29T19:12:04.387000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 53,
+          "status": "checked",
+          "upserts": 1
+        },
+        "public": {
+          "scanned": 7,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-1",
+        "presentation-cached-1"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed",
+        "wrong-venue-city",
+        "wrong-city-or-country",
+        "physical-locality-unconfirmed"
+      ]
+    },
+    {
+      "city": "Singapore",
+      "distinct": 1,
+      "lastDeep": "2026-12-28T09:10:30.425000+00:00",
+      "dueDeep": "2026-12-28T21:10:30.425000+00:00",
+      "lastDirect": "2026-12-28T19:11:05.090000+00:00",
+      "dueDirect": "2026-12-29T19:11:05.090000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 62,
+          "status": "checked",
+          "upserts": 1
+        },
+        "public": {
+          "scanned": 14,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-label-provider-api-error",
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-1",
+        "presentation-cached-1"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed",
+        "physical-locality-unconfirmed",
+        "wrong-city-or-country"
+      ]
+    },
+    {
+      "city": "Bengaluru",
+      "distinct": 3,
+      "lastDeep": "2026-12-28T03:45:33.046000+00:00",
+      "dueDeep": "2026-12-28T21:45:33.046000+00:00",
+      "lastDirect": "2026-12-28T19:18:04.802000+00:00",
+      "dueDirect": "2026-12-29T19:18:04.802000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 73,
+          "status": "checked",
+          "upserts": 2
+        },
+        "public": {
+          "scanned": 17,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "presentation-ready-2",
+        "presentation-cached-2"
+      ],
+      "sampledRejections": [
+        "wrong-venue-city",
+        "student-participation-unconfirmed",
+        "inactive-event"
+      ]
+    },
+    {
+      "city": "Nairobi",
+      "distinct": 0,
+      "lastDeep": "2026-12-29T04:50:28.811000+00:00",
+      "dueDeep": "2026-12-29T16:50:28.811000+00:00",
+      "lastDirect": "2026-12-28T19:05:02.414000+00:00",
+      "dueDirect": "2026-12-29T19:05:02.414000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 0,
+          "status": "coverage-pending",
+          "upserts": 0
+        },
+        "public": {
+          "scanned": 3,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "no-eligible-open-events",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-coverage-pending",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-0"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed",
+        "wrong-city-or-country"
+      ]
+    },
+    {
+      "city": "San Francisco",
+      "distinct": 4,
+      "lastDeep": "2026-12-29T03:55:29.763000+00:00",
+      "dueDeep": "2026-12-29T21:55:29.763000+00:00",
+      "lastDirect": "2026-12-28T19:09:04.412000+00:00",
+      "dueDirect": "2026-12-29T19:09:04.412000+00:00",
+      "feeds": {
+        "club": {
+          "scanned": 2,
+          "status": "checked",
+          "upserts": 1
+        },
+        "local": {
+          "scanned": 124,
+          "status": "checked",
+          "upserts": 3
+        },
+        "public": {
+          "scanned": 18,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "no-eligible-open-events",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-0"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed",
+        "wrong-venue-city",
+        "inactive-event",
+        "physical-locality-unconfirmed"
+      ]
+    },
+    {
+      "city": "São Paulo",
+      "distinct": 0,
+      "lastDeep": "2026-12-29T02:10:28.350000+00:00",
+      "dueDeep": "2026-12-29T14:10:28.350000+00:00",
+      "lastDirect": "2026-12-28T19:15:01.158000+00:00",
+      "dueDirect": "2026-12-29T19:15:01.158000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 0,
+          "status": "coverage-pending",
+          "upserts": 0
+        },
+        "public": {
+          "scanned": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "no-eligible-open-events",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-coverage-pending",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-0"
+      ],
+      "sampledRejections": []
+    },
+    {
+      "city": "New York",
+      "distinct": 4,
+      "lastDeep": "2026-12-28T05:35:27.397000+00:00",
+      "dueDeep": "2026-12-28T23:35:27.397000+00:00",
+      "lastDirect": "2026-12-28T19:08:06.813000+00:00",
+      "dueDirect": "2026-12-29T19:08:06.813000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 106,
+          "status": "checked",
+          "upserts": 4
+        },
+        "public": {
+          "scanned": 8,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "presentation-ready-2",
+        "presentation-cached-2"
+      ],
+      "sampledRejections": [
+        "wrong-venue-city",
+        "student-participation-unconfirmed"
+      ]
+    },
+    {
+      "city": "Toronto",
+      "distinct": 2,
+      "lastDeep": "2026-12-29T05:35:30.656000+00:00",
+      "dueDeep": "2026-12-29T23:35:30.656000+00:00",
+      "lastDirect": "2026-12-28T19:17:03.670000+00:00",
+      "dueDirect": "2026-12-29T19:17:03.670000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 38,
+          "status": "checked",
+          "upserts": 2
+        },
+        "public": {
+          "scanned": 6,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "presentation-ready-2",
+        "presentation-cached-2"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed",
+        "physical-locality-unconfirmed"
+      ]
+    },
+    {
+      "city": "Stockholm",
+      "distinct": 2,
+      "lastDeep": "2026-12-29T06:05:29.474000+00:00",
+      "dueDeep": "2026-12-30T00:05:29.474000+00:00",
+      "lastDirect": "2026-12-28T19:13:04.361000+00:00",
+      "dueDirect": "2026-12-29T19:13:04.361000+00:00",
+      "feeds": {
+        "local": {
+          "scanned": 54,
+          "status": "checked",
+          "upserts": 1
+        },
+        "public": {
+          "scanned": 10,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deepStatus": "published",
+      "latestDeepDiagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-checked",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "presentation-ready-2",
+        "presentation-cached-2"
+      ],
+      "sampledRejections": [
+        "student-participation-unconfirmed",
+        "wrong-venue-city",
+        "physical-locality-unconfirmed"
+      ]
+    }
+  ]
+}

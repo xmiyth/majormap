@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {atomEntries,applicationForm,calendarEntry,syndicatedDiscovery} from '../src/syndicated-discovery.mjs';
+import {atomEntries,applicationForm,calendarEntry,syndicatedDiscovery,registrationLink} from '../src/syndicated-discovery.mjs';
 import {robotsAllowed,robotsCrawlDelay} from '../src/policy.mjs';
 import backend from '../../../pb_hooks/syndicated-events.js';
 const place={country:'Japan',city:'Tokyo'},plan={countryCode:'JP',city:'東京'};
@@ -47,4 +47,15 @@ test('country calendar discovery needs a publisher address and retains the actua
  assert.equal(data.city,'東京都品川区');assert.equal(data.aggregatorMeta.locality,'city');
  assert.equal(calendarEntry(calendar.replace('東京都品川区','Unknown venue'),country,plan,'123',now),null);
  assert.equal(backend.convert({...row,venue:'Unknown venue'},{...country,countryCode:'JP'},country,now),null);
+});
+
+test('linked team registration needs a printed edition year, future deadline and same origin',()=>{
+ const html='<h1>Case Championship 2099</h1><p>Registration closes 5 January.</p><a href="/register">Register</a>';
+ const expected={url:'https://organizer.example/register',deadline:'2099-01-05T00:00:00.000Z'};
+ assert.deepEqual(registrationLink(html,'https://organizer.example/events','2099-01-05',Date.parse('2098-12-01')),expected);
+ assert.equal(registrationLink(html,'https://organizer.example/events','2099-01-05',Date.parse('2099-01-06')),null);
+ assert.equal(registrationLink(html.replace('2099',''),'https://organizer.example/events','2099-01-05',Date.parse('2098-12-01')),null);
+ assert.equal(registrationLink(html.replace('/register','https://unreviewed.example/register'),'https://organizer.example/events','2099-01-05',Date.parse('2098-12-01')),null);
+ assert.equal(applicationForm('<h1>Register your team</h1><form><input name="team"><button>Next</button></form>'),true);
+ assert.equal(applicationForm('<h1>Register your team</h1><form><button disabled>Closed</button></form>'),false);
 });

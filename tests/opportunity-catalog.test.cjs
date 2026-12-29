@@ -20,3 +20,10 @@ test('syndicated city listings preserve aliases and organizer verification in Lo
  assert.equal(filterOpportunities([item],{country:'Japan',city:'東京',interests:[],level:'Grade 10'},'Local','','All',false,[]).length,1);
  assert.equal(filterOpportunities([item],{country:'Japan',city:'Osaka',interests:[],level:'Grade 10'},'Local','','All',false,[]).length,1);
 });
+test('recurring cards retain all session dates and links using existing detail fields',()=>{
+ const first=catalogRecord({...good,startsAt:'2099-01-01T10:00:00Z',aggregatorMeta:{seriesKey:'recurring:fixture',nextStep:'Register with the organizer.',requirements:'Bring a laptop.',applicationSteps:['Read the requirements.']}});
+ const second={...first,id:'second',title:'Workshop next session',sourceId:'second',startsAt:'2099-02-01T10:00:00Z',officialUrl:'https://example.org/second'};
+ const merged=mergeCatalog([],[second,first]);assert.equal(merged.length,1);assert.equal(merged[0].id,first.id);
+ assert.equal(merged[0].sessions.length,2);assert(merged[0].sources.includes(second.officialUrl));assert(merged[0].sources.includes(first.officialUrl));
+ assert(merged[0].applicationSteps.some(s=>s.includes('Jan 2099')&&s.includes('Feb 2099')));assert(first.eligibility.includes('Bring a laptop.'));
+});

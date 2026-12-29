@@ -1,0 +1,1154 @@
+{
+  "measuredIn": "UTC. Cloudflare workersInvocationsAdaptive grouped by datetimeMinute and status. Unweighted nearest-rank percentiles of cpuTimeP99 divided by 1000. Unavailable observations are null.",
+  "beforeStaging": {
+    "minuteGroups": 66,
+    "p50Ms": 9.652,
+    "p95Ms": 58.922,
+    "p99Ms": 83.352,
+    "maxMs": 83.352,
+    "over10Ms": 30,
+    "outcomes": {
+      "success": 34,
+      "scriptThrewException": 32
+    }
+  },
+  "previous": {
+    "version": "8a3b5274-27f7-4619-97e1-6072f0fd3ebf",
+    "firstSample": "2026-12-22T13:30:00Z",
+    "lastSample": "2026-12-27T20:15:00Z",
+    "firstBackendSlot": "2026-12-22T18:00:00Z",
+    "lastBackendSlot": "2026-12-27T20:25:00Z",
+    "requests": {
+      "claim": 1470,
+      "step": 138,
+      "brave-permit": 30,
+      "brave-report": 30
+    },
+    "all": {
+      "minuteGroups": 1508,
+      "p50Ms": 1.351,
+      "p95Ms": 3.432,
+      "p99Ms": 6.608,
+      "maxMs": 14.53,
+      "over10Ms": 4,
+      "outcomes": {
+        "success": 1508
+      }
+    },
+    "matchedSearch": {
+      "minuteGroups": 29,
+      "p50Ms": 6.069,
+      "p95Ms": 13.3,
+      "p99Ms": 14.53,
+      "maxMs": 14.53,
+      "over10Ms": 4,
+      "outcomes": {
+        "success": 29
+      }
+    },
+    "matchedWithoutSearch": {
+      "minuteGroups": 1425,
+      "p50Ms": 1.338,
+      "p95Ms": 2.954,
+      "p99Ms": 4.59,
+      "maxMs": 8.147,
+      "over10Ms": 0,
+      "outcomes": {
+        "success": 1425
+      }
+    },
+    "searchTicks": [
+      {
+        "minute": "2026-12-23T02:00:00Z",
+        "ms": null,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-23T03:00:00Z",
+        "ms": 9.153,
+        "claim": 1,
+        "brave-permit": 1,
+        "brave-report": 1,
+        "step": 1
+      },
+      {
+        "minute": "2026-12-23T04:00:00Z",
+        "ms": 14.53,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-23T05:45:00Z",
+        "ms": 6.226,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-23T06:00:00Z",
+        "ms": 4.715,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-23T07:00:00Z",
+        "ms": 6.069,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-23T08:00:00Z",
+        "ms": 9.968,
+        "claim": 1,
+        "brave-permit": 1,
+        "brave-report": 1,
+        "step": 1
+      },
+      {
+        "minute": "2026-12-24T01:45:00Z",
+        "ms": 5.641,
+        "claim": 1,
+        "brave-permit": 1,
+        "brave-report": 1,
+        "step": 1
+      },
+      {
+        "minute": "2026-12-24T05:00:00Z",
+        "ms": 4.788,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-24T06:00:00Z",
+        "ms": 4.074,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-24T06:30:00Z",
+        "ms": 13.3,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-24T07:00:00Z",
+        "ms": 4.81,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-24T07:30:00Z",
+        "ms": 10.589,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-24T08:30:00Z",
+        "ms": 6.09,
+        "claim": 1,
+        "brave-permit": 1,
+        "brave-report": 1,
+        "step": 1
+      },
+      {
+        "minute": "2026-12-25T02:45:00Z",
+        "ms": 7.634,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-25T05:00:00Z",
+        "ms": 5.224,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-25T06:30:00Z",
+        "ms": 3.694,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-25T07:00:00Z",
+        "ms": 6.608,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-25T07:30:00Z",
+        "ms": 4.565,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-25T08:00:00Z",
+        "ms": 9.899,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-26T00:30:00Z",
+        "ms": 5.243,
+        "claim": 1,
+        "brave-permit": 1,
+        "brave-report": 1,
+        "step": 1
+      },
+      {
+        "minute": "2026-12-26T03:45:00Z",
+        "ms": 10.413,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-26T06:00:00Z",
+        "ms": 3.087,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-26T07:45:00Z",
+        "ms": 9.226,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-26T08:00:00Z",
+        "ms": 8.594,
+        "claim": 1,
+        "step": 3,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-27T00:00:00Z",
+        "ms": 6.689,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-27T00:45:00Z",
+        "ms": 4.929,
+        "claim": 1,
+        "brave-permit": 1,
+        "brave-report": 1,
+        "step": 1
+      },
+      {
+        "minute": "2026-12-27T02:00:00Z",
+        "ms": 4.717,
+        "claim": 1,
+        "brave-permit": 1,
+        "brave-report": 1,
+        "step": 1
+      },
+      {
+        "minute": "2026-12-27T06:00:00Z",
+        "ms": 4.505,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      },
+      {
+        "minute": "2026-12-27T08:15:00Z",
+        "ms": 4.227,
+        "claim": 1,
+        "step": 2,
+        "brave-permit": 1,
+        "brave-report": 1
+      }
+    ]
+  },
+  "release": {
+    "version": "aae9b710-8ae9-4859-8b9a-1ae7eddb9775",
+    "deployedAt": "2026-12-27T20:34:31.052592Z",
+    "firstSample": "2026-12-27T20:35:00Z",
+    "lastSample": "2026-12-28T16:20:00Z",
+    "firstBackendSlot": "2026-12-27T20:35:00Z",
+    "lastBackendSlot": "2026-12-28T16:20:00Z",
+    "requests": {
+      "claim": 238,
+      "step": 14,
+      "brave-permit": 9,
+      "search-result": 9
+    },
+    "all": {
+      "minuteGroups": 237,
+      "p50Ms": 1.52,
+      "p95Ms": 3.703,
+      "p99Ms": 6.899,
+      "maxMs": 8.44,
+      "over10Ms": 0,
+      "outcomes": {
+        "success": 237
+      }
+    },
+    "matchedSearch": {
+      "minuteGroups": 9,
+      "p50Ms": 3.814,
+      "p95Ms": 8.44,
+      "p99Ms": 8.44,
+      "maxMs": 8.44,
+      "over10Ms": 0,
+      "outcomes": {
+        "success": 9
+      }
+    },
+    "matchedWithoutSearch": {
+      "minuteGroups": 228,
+      "p50Ms": 1.483,
+      "p95Ms": 3.289,
+      "p99Ms": 4.435,
+      "maxMs": 6.899,
+      "over10Ms": 0,
+      "outcomes": {
+        "success": 228
+      }
+    },
+    "searchTicks": [
+      {
+        "minute": "2026-12-27T20:50:00Z",
+        "ms": 8.363,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T00:25:00Z",
+        "ms": 3.814,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T00:40:00Z",
+        "ms": 4.718,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T01:10:00Z",
+        "ms": 3.463,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T01:35:00Z",
+        "ms": 8.44,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T02:35:00Z",
+        "ms": 2.618,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T03:40:00Z",
+        "ms": 4.098,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T04:40:00Z",
+        "ms": 3.185,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "minute": "2026-12-28T09:10:00Z",
+        "ms": 3.525,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      }
+    ],
+    "stageErrors": 0,
+    "newCityTicks": [
+      {
+        "utc": "2026-12-27T20:35:00Z",
+        "ms": 5.405,
+        "claim": 1,
+        "step": 1
+      },
+      {
+        "utc": "2026-12-27T20:40:00Z",
+        "ms": 2.08,
+        "claim": 1
+      },
+      {
+        "utc": "2026-12-27T20:45:00Z",
+        "ms": 1.437,
+        "claim": 1
+      },
+      {
+        "utc": "2026-12-27T20:50:00Z",
+        "ms": 8.363,
+        "claim": 1,
+        "brave-permit": 1,
+        "search-result": 1
+      },
+      {
+        "utc": "2026-12-27T20:55:00Z",
+        "ms": 3.703,
+        "claim": 1,
+        "step": 1
+      }
+    ],
+    "tail": [
+      {
+        "utc": "2026-12-27T20:35Z",
+        "cpuMs": 5,
+        "wallMs": 13808,
+        "status": "recorded",
+        "outcome": "ok"
+      },
+      {
+        "utc": "2026-12-27T20:40Z",
+        "cpuMs": 2,
+        "wallMs": 10324,
+        "status": "checkpointed",
+        "outcome": "ok"
+      }
+    ]
+  },
+  "preferences": {
+    "created": "2026-12-27T20:34:25.024Z",
+    "first": "2026-12-27T20:34:26.747Z",
+    "second": "2026-12-27T20:36:05.064Z",
+    "removed": "2026-12-28T16:24:03.064Z",
+    "remaining": 0
+  },
+  "counterSnapshot": {
+    "ai": 12,
+    "brave": 8,
+    "day": "2026-12-28",
+    "discovery": 22,
+    "jobs": 35,
+    "monthlyBrave": 130,
+    "unresolved": false
+  },
+  "catalog": {
+    "before": {
+      "checkedAt": "2026-12-27T20:33:17.540Z",
+      "active": 132,
+      "complete": 82,
+      "cities": [
+        {
+          "city": "Seoul",
+          "country": "South Korea",
+          "distinct": 4,
+          "englishComplete": 2,
+          "ids": [
+            "fsn36ixgwtkdv12",
+            "rqy0zy68djrdcie",
+            "wmu5ojc9z85rame",
+            "6fh6o4a6e2opftu"
+          ]
+        },
+        {
+          "city": "Toronto",
+          "country": "Canada",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "7ydwxz0wcgt1geh",
+            "7s9q7abt9tpqrs5"
+          ]
+        },
+        {
+          "city": "Stockholm",
+          "country": "Sweden",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "mghndalc83cob7z",
+            "d7uhzm1cqqs4vg0"
+          ]
+        },
+        {
+          "city": "Bengaluru",
+          "country": "India",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "mmsig402cc83h2u",
+            "klti4mkvhnsoi0i"
+          ]
+        },
+        {
+          "city": "London",
+          "country": "United Kingdom",
+          "distinct": 3,
+          "englishComplete": 3,
+          "ids": [
+            "874jl2cxvqy4m1e",
+            "bof55tirtsc0n7d",
+            "c54k11hisr7tlcb"
+          ]
+        },
+        {
+          "city": "New York",
+          "country": "United States",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "z3nno7bqco1ffsa",
+            "pl3oja3sgsk1jat"
+          ]
+        },
+        {
+          "city": "Nairobi",
+          "country": "Kenya",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "San Francisco",
+          "country": "United States",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "Almaty",
+          "country": "Kazakhstan",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "xmig72unoxs8g9a"
+          ]
+        },
+        {
+          "city": "Berlin",
+          "country": "Germany",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "nf3gb4x98fg5ulq",
+            "niwg5d972nml879"
+          ]
+        },
+        {
+          "city": "São Paulo",
+          "country": "Brazil",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "Paris",
+          "country": "France",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "4v59uuxy3klnvqa"
+          ]
+        },
+        {
+          "city": "Dublin",
+          "country": "Ireland",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "73f0rd11qo1ex67"
+          ]
+        },
+        {
+          "city": "Tokyo",
+          "country": "Japan",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "o0derluzw95135x"
+          ]
+        },
+        {
+          "city": "Miami",
+          "country": "United States",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        }
+      ]
+    },
+    "beforeRepair": {
+      "checkedAt": "2026-12-27T20:35:56.124Z",
+      "active": 134,
+      "complete": 84,
+      "cities": [
+        {
+          "city": "Miami",
+          "country": "United States",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "sing4n11xebs03v",
+            "33vv9wqyd6pky9r"
+          ]
+        },
+        {
+          "city": "Singapore",
+          "country": "Singapore",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "Lisbon",
+          "country": "Portugal",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        }
+      ]
+    },
+    "afterRepair": {
+      "checkedAt": "2026-12-27T20:40:29.263Z",
+      "active": 134,
+      "complete": 134,
+      "cities": [
+        {
+          "city": "Seoul",
+          "country": "South Korea",
+          "distinct": 4,
+          "englishComplete": 4,
+          "ids": [
+            "fsn36ixgwtkdv12",
+            "rqy0zy68djrdcie",
+            "wmu5ojc9z85rame",
+            "6fh6o4a6e2opftu"
+          ]
+        },
+        {
+          "city": "Toronto",
+          "country": "Canada",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "7ydwxz0wcgt1geh",
+            "7s9q7abt9tpqrs5"
+          ]
+        },
+        {
+          "city": "Stockholm",
+          "country": "Sweden",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "mghndalc83cob7z",
+            "d7uhzm1cqqs4vg0"
+          ]
+        },
+        {
+          "city": "Bengaluru",
+          "country": "India",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "mmsig402cc83h2u",
+            "klti4mkvhnsoi0i"
+          ]
+        },
+        {
+          "city": "London",
+          "country": "United Kingdom",
+          "distinct": 3,
+          "englishComplete": 3,
+          "ids": [
+            "874jl2cxvqy4m1e",
+            "bof55tirtsc0n7d",
+            "c54k11hisr7tlcb"
+          ]
+        },
+        {
+          "city": "New York",
+          "country": "United States",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "z3nno7bqco1ffsa",
+            "pl3oja3sgsk1jat"
+          ]
+        },
+        {
+          "city": "Nairobi",
+          "country": "Kenya",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "San Francisco",
+          "country": "United States",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "Almaty",
+          "country": "Kazakhstan",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "xmig72unoxs8g9a"
+          ]
+        },
+        {
+          "city": "Berlin",
+          "country": "Germany",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "nf3gb4x98fg5ulq",
+            "niwg5d972nml879"
+          ]
+        },
+        {
+          "city": "São Paulo",
+          "country": "Brazil",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "Paris",
+          "country": "France",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "4v59uuxy3klnvqa"
+          ]
+        },
+        {
+          "city": "Dublin",
+          "country": "Ireland",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "73f0rd11qo1ex67"
+          ]
+        },
+        {
+          "city": "Tokyo",
+          "country": "Japan",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "o0derluzw95135x"
+          ]
+        },
+        {
+          "city": "Miami",
+          "country": "United States",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "sing4n11xebs03v",
+            "33vv9wqyd6pky9r"
+          ]
+        },
+        {
+          "city": "Singapore",
+          "country": "Singapore",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        }
+      ]
+    },
+    "final": {
+      "checkedAt": "2026-12-28T16:24:31.920Z",
+      "active": 142,
+      "complete": 142,
+      "cities": [
+        {
+          "city": "Seoul",
+          "country": "South Korea",
+          "distinct": 4,
+          "englishComplete": 4,
+          "ids": [
+            "fsn36ixgwtkdv12",
+            "rqy0zy68djrdcie",
+            "wmu5ojc9z85rame",
+            "6fh6o4a6e2opftu"
+          ]
+        },
+        {
+          "city": "Toronto",
+          "country": "Canada",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "7ydwxz0wcgt1geh",
+            "7s9q7abt9tpqrs5"
+          ]
+        },
+        {
+          "city": "Stockholm",
+          "country": "Sweden",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "mghndalc83cob7z",
+            "d7uhzm1cqqs4vg0"
+          ]
+        },
+        {
+          "city": "Bengaluru",
+          "country": "India",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "mmsig402cc83h2u",
+            "klti4mkvhnsoi0i"
+          ]
+        },
+        {
+          "city": "London",
+          "country": "United Kingdom",
+          "distinct": 3,
+          "englishComplete": 3,
+          "ids": [
+            "874jl2cxvqy4m1e",
+            "bof55tirtsc0n7d",
+            "c54k11hisr7tlcb"
+          ]
+        },
+        {
+          "city": "New York",
+          "country": "United States",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "z3nno7bqco1ffsa",
+            "pl3oja3sgsk1jat"
+          ]
+        },
+        {
+          "city": "Nairobi",
+          "country": "Kenya",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "San Francisco",
+          "country": "United States",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "Almaty",
+          "country": "Kazakhstan",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "xmig72unoxs8g9a"
+          ]
+        },
+        {
+          "city": "Berlin",
+          "country": "Germany",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "nf3gb4x98fg5ulq",
+            "niwg5d972nml879"
+          ]
+        },
+        {
+          "city": "São Paulo",
+          "country": "Brazil",
+          "distinct": 0,
+          "englishComplete": 0,
+          "ids": []
+        },
+        {
+          "city": "Paris",
+          "country": "France",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "4v59uuxy3klnvqa"
+          ]
+        },
+        {
+          "city": "Dublin",
+          "country": "Ireland",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "73f0rd11qo1ex67"
+          ]
+        },
+        {
+          "city": "Tokyo",
+          "country": "Japan",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "o0derluzw95135x"
+          ]
+        },
+        {
+          "city": "Miami",
+          "country": "United States",
+          "distinct": 2,
+          "englishComplete": 2,
+          "ids": [
+            "sing4n11xebs03v",
+            "33vv9wqyd6pky9r"
+          ]
+        },
+        {
+          "city": "Singapore",
+          "country": "Singapore",
+          "distinct": 1,
+          "englishComplete": 1,
+          "ids": [
+            "nyydpzg822wx1qa"
+          ]
+        }
+      ]
+    },
+    "reviewedCacheRepair": {
+      "rows": 50,
+      "changedFreshnessOrUrlOrOriginal": 0
+    },
+    "cityExamples": [
+      {
+        "city": "Bengaluru",
+        "records": [
+          {
+            "id": "mmsig402cc83h2u",
+            "title": "AI Agents Workshop: Run 10 AI agents as a team",
+            "officialUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan9-ai-agents",
+            "provider": "hackathonmaxxing",
+            "sourceUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan9-ai-agents",
+            "verifiedAt": "2026-12-28 03:45:33.046Z",
+            "expiresAt": "2026-12-30 03:45:33.046Z",
+            "deadline": "",
+            "startsAt": "2027-01-09 05:00:00.000Z",
+            "endsAt": "2027-01-09 08:00:00.000Z",
+            "englishCacheValid": true
+          },
+          {
+            "id": "klti4mkvhnsoi0i",
+            "title": "Build With Voqalize 1.0",
+            "officialUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan2-build-voqalize",
+            "provider": "hackathonmaxxing",
+            "sourceUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan2-build-voqalize",
+            "verifiedAt": "2026-12-28 03:45:33.046Z",
+            "expiresAt": "2026-12-30 03:45:33.046Z",
+            "deadline": "",
+            "startsAt": "2027-01-02 04:30:00.000Z",
+            "endsAt": "2027-01-02 10:30:00.000Z",
+            "englishCacheValid": true
+          }
+        ]
+      },
+      {
+        "city": "Miami",
+        "records": [
+          {
+            "id": "sing4n11xebs03v",
+            "title": "Form & Function AI Hackathon",
+            "officialUrl": "https://www.hackathonmaxxing.com/event/miami-jan16-form-function",
+            "provider": "hackathonmaxxing",
+            "sourceUrl": "https://www.hackathonmaxxing.com/event/miami-jan16-form-function",
+            "verifiedAt": "2026-12-27 20:35:40.482Z",
+            "expiresAt": "2026-12-29 20:35:40.482Z",
+            "deadline": "",
+            "startsAt": "2027-01-16 15:00:00.000Z",
+            "endsAt": "2027-01-16 23:00:00.000Z",
+            "englishCacheValid": true
+          },
+          {
+            "id": "33vv9wqyd6pky9r",
+            "title": "NoMi Tech AI Workshop",
+            "officialUrl": "https://www.hackathonmaxxing.com/event/miami-jan7-nomi-tech",
+            "provider": "hackathonmaxxing",
+            "sourceUrl": "https://www.hackathonmaxxing.com/event/miami-jan7-nomi-tech",
+            "verifiedAt": "2026-12-27 20:35:40.482Z",
+            "expiresAt": "2026-12-29 20:35:40.482Z",
+            "deadline": "",
+            "startsAt": "2027-01-07 23:30:00.000Z",
+            "endsAt": "2027-01-08 01:30:00.000Z",
+            "englishCacheValid": true
+          }
+        ]
+      },
+      {
+        "city": "Singapore",
+        "records": [
+          {
+            "id": "nyydpzg822wx1qa",
+            "title": "AI for Good Hackathon 2026/27 – Finals",
+            "officialUrl": "https://www.hackathonmaxxing.com/event/singapore-jan9-ai-good",
+            "provider": "hackathonmaxxing",
+            "sourceUrl": "https://www.hackathonmaxxing.com/event/singapore-jan9-ai-good",
+            "verifiedAt": "2026-12-28 09:10:30.425Z",
+            "expiresAt": "2026-12-30 09:10:30.425Z",
+            "deadline": "",
+            "startsAt": "2027-01-09 02:00:00.000Z",
+            "endsAt": "2027-01-09 06:00:00.000Z",
+            "englishCacheValid": true
+          }
+        ]
+      }
+    ]
+  },
+  "localWindows": {
+    "unit": "ms",
+    "workerd": {
+      "responseBytes": 201821,
+      "repetitions": 800,
+      "processCPUmeans": {
+        "idle": 1.484375,
+        "previous": 11.7578125,
+        "collectionControl": 1.62109375,
+        "search": 5.83984375
+      }
+    },
+    "pocketBase": [
+      {
+        "accounts": 100,
+        "sharedMs": {
+          "p50": 342,
+          "p95": 424,
+          "max": 426
+        },
+        "repeatMs": {
+          "p50": 208,
+          "p95": 355,
+          "max": 357
+        },
+        "readMs": {
+          "p50": 324,
+          "p95": 404,
+          "max": 408
+        },
+        "distinctMs": {
+          "p50": 173,
+          "p95": 329,
+          "max": 332
+        },
+        "sharedRows": 1,
+        "claims": 40,
+        "winners": 1,
+        "distinct": 100,
+        "admitted": 23,
+        "discovery": 24
+      },
+      {
+        "accounts": 500,
+        "sharedMs": {
+          "p50": 2099,
+          "p95": 2506,
+          "max": 2529
+        },
+        "repeatMs": {
+          "p50": 2764,
+          "p95": 3313,
+          "max": 3337
+        },
+        "readMs": {
+          "p50": 818,
+          "p95": 1223,
+          "max": 1289
+        },
+        "distinctMs": {
+          "p50": 3269,
+          "p95": 3668,
+          "max": 3689
+        },
+        "sharedRows": 1,
+        "claims": 40,
+        "winners": 1,
+        "distinct": 500,
+        "admitted": 23,
+        "discovery": 24
+      },
+      {
+        "accounts": 1000,
+        "sharedMs": {
+          "p50": 1736,
+          "p95": 2290,
+          "max": 2312
+        },
+        "repeatMs": {
+          "p50": 1353,
+          "p95": 1686,
+          "max": 1709
+        },
+        "readMs": {
+          "p50": 972,
+          "p95": 1483,
+          "max": 1535
+        },
+        "distinctMs": {
+          "p50": 3201,
+          "p95": 3781,
+          "max": 3833
+        },
+        "sharedRows": 1,
+        "claims": 40,
+        "winners": 1,
+        "distinct": 1000,
+        "admitted": 23,
+        "discovery": 24
+      }
+    ]
+  }
+}

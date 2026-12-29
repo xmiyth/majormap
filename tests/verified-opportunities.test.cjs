@@ -33,10 +33,12 @@ test('stale or expired listings never claim to be open', () => {
 });
 test('country aliases and global scope filter independently of online delivery', () => {
   const prefs = { country: 'KZ', city: '', interests: [], level: '' };
-  assert.equal(filterOpportunities(items, prefs, 'Local', '', 'All', false, [], 'All topics', Date.parse('2026-12-09')).length, 7);
-  const us = filterOpportunities(items, { ...prefs, country: 'USA' }, 'Local', '', 'All', false, []);
+  const now = Date.parse('2026-12-09T12:00:00Z');
+  const local = filterOpportunities(items, prefs, 'Local', '', 'All', false, [], 'All topics', now);
+  assert.deepEqual(local.map(r=>r.id).sort(),['kz-economics-2027','kz-gamepreneurs-dec-2026','kz-infomatrix-2027','kz-nu-olympiad-2027']);
+  const us = filterOpportunities(items, { ...prefs, country: 'USA' }, 'Local', '', 'All', false, [], 'All topics', now);
   assert.equal(us[0].id, 'nasa-ostem-summer-2027');
-  assert.ok(filterOpportunities(items, prefs, 'Global', '', 'All', false, []).every(item => item.scope === 'global' || (item.mode === 'online' && item.country === 'Kazakhstan')));
+  assert.ok(filterOpportunities(items, prefs, 'Global', '', 'All', false, [], 'All topics', now).every(item => item.scope === 'global'));
 });
 
 
@@ -71,7 +73,9 @@ test('foreign country-restricted opportunities are excluded from every tab and s
   for (const tab of ['For You', 'Local', 'Global']) {
     for (const saved of [false, true]) {
       const results = filterOpportunities([foreign, local], prefs, tab, '', 'All', saved, [foreign.id, local.id]);
-      assert.deepEqual(results.map(item => item.id), ['local-online']);
+      // Country-restricted remote jobs can be recommended, but cannot count
+      // as either in-person local opportunities or worldwide opportunities.
+      assert.deepEqual(results.map(item => item.id), tab==='For You'?['local-online']:[]);
     }
   }
 });

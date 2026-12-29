@@ -39,6 +39,11 @@ export function catalogRecord(record: Record<string, any>, now = Date.now()): Op
     item.sources=strings(record.aggregatorMeta.sources);
     item.nextStep=record.aggregatorMeta.nextStep;
   }
+  const detail=record.aggregatorMeta || {};
+  item.seriesKey=typeof detail.seriesKey==='string'?detail.seriesKey:undefined;
+  for(const key of ['overview','deliverable','commitment','nextStep'] as const)if(typeof detail[key]==='string'&&detail[key])item[key]=detail[key];
+  if(Array.isArray(detail.applicationSteps)&&detail.applicationSteps.length)item.applicationSteps=strings(detail.applicationSteps);
+  if(typeof detail.requirements==='string'&&detail.requirements)item.eligibility=[item.eligibility,detail.requirements].join(' ');
   return opportunityExpiry(item) > now ? item : null;
 }
 function urlKey(url: string | null) {
@@ -47,10 +52,22 @@ function urlKey(url: string | null) {
 }
 export function mergeCatalog(curated: Opportunity[], collected: Opportunity[]) {
   const seen = new Set<string>();
-  return [...curated, ...collected].filter(item => {
+  const unique=[...curated, ...collected].filter(item => {
     const url = urlKey(item.officialUrl);
     const title = [item.title, item.organizer, item.country, item.startsAt || item.deadline || ''].join('|').normalize('NFKC').toLowerCase();
     if (seen.has(title) || url && seen.has(url)) return false;
     seen.add(title); if (url) seen.add(url); return true;
   });
+  const groups=new Map<string,Opportunity>();
+  for(const item of unique){
+    const key=item.seriesKey?.startsWith('recurring:')||item.seriesKey?.startsWith('series:')?item.seriesKey:'record:'+item.id;
+    const previous=groups.get(key);
+    if(!previous){groups.set(key,{...item,sessions:[{startsAt:item.startsAt,officialUrl:item.officialUrl}]});continue;}
+    const sessions=[...(previous.sessions||[]),{startsAt:item.startsAt,officialUrl:item.officialUrl}].sort((a,b)=>Date.parse(a.startsAt||'9999')-Date.parse(b.startsAt||'9999'));
+    const first=Date.parse(item.startsAt||'9999')<Date.parse(previous.startsAt||'9999')?item:previous;
+    const dates=sessions.filter(s=>s.startsAt&&Number.isFinite(Date.parse(s.startsAt))).map(s=>new Date(s.startsAt!).toLocaleString('en-GB',{timeZone:'UTC',dateStyle:'medium',timeStyle:'short'})+' UTC');
+    const steps=(first.applicationSteps||[first.nextStep||'Check the organizer page.']).filter(step=>!step.startsWith('Scheduled sessions:'));
+    groups.set(key,{...first,sessions,applicationSteps:[...steps,'Scheduled sessions: '+dates.join('; ')+'. Source links below include each session.'],sources:[...new Set([...(previous.sources||[]),...(item.sources||[]),previous.officialUrl,item.officialUrl].filter((url):url is string=>!!url))]});
+  }
+  return [...groups.values()];
 }

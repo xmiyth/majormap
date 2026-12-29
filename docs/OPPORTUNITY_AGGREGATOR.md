@@ -1,5 +1,7 @@
 # MajorMap opportunity aggregator
 
+See the [December 28 production review](DISCOVERY_PRODUCTION_2026-12-28.md) for current scheduling, CPU, capacity, translation checks and rollback. The [December 22 staged rollout](DISCOVERY_CAPACITY_2026-12-22.md) describes the host dependencies. Earlier reports cover [automatic discovery on December 22](AUTOMATIC_DISCOVERY_2026-12-22.md), [saved cities on December 18](NEW_CITY_DISCOVERY_2026-12-18.md), [English details on December 17](OPPORTUNITY_DETAILS_2026-12-17.md) and [exact-city checks on December 16](EXACT_CITY_DISCOVERY_2026-12-16.md). The dated notes below describe earlier deployments and budgets.
+
 Updated on **2026-12-13**. The user confirmed **Workers Free**; `ENABLED=true` and `FREE_PLAN_CONFIRMED=true` remain deployed with the existing 15-minute cron. Brave remains disabled. PocketBase still hosts the shared queue. No paid service, subscription or dependency was added.
 
 ## Student-quality update

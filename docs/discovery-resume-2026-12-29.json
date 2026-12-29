@@ -1,0 +1,633 @@
+{
+  "checkedAt": "2026-12-29T07:47:26.456Z",
+  "activeCatalog": 170,
+  "englishComplete": 170,
+  "cities": [
+    {
+      "city": "Seoul",
+      "country": "South Korea",
+      "distinct": 7,
+      "visibleExact": 7,
+      "otherLocal": 0,
+      "englishComplete": 7,
+      "records": [
+        {
+          "id": "fsn36ixgwtkdv12",
+          "title": "[Gwangjin Municipal Youth Center] 2027 Winter Break Special Course – Imagination ON! Creator Class Enrollment",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018749",
+          "provider": "youthnavi",
+          "sourceUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018749",
+          "verifiedAt": "2026-12-29 03:05:07.796Z",
+          "expiresAt": "2026-12-31 03:05:07.796Z",
+          "deadline": "2027-01-05 15:00:00.000Z",
+          "startsAt": "2027-01-07 15:00:00.000Z",
+          "endsAt": "2027-01-27 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "u9qu75wb2kgq1od",
+          "title": "[Mukdong City Youth Center] 2027 Winter Break Native English Camp 'ENGLISH CLUB'",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018732",
+          "provider": "youthnavi",
+          "sourceUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018732",
+          "verifiedAt": "2026-12-28 19:04:10.068Z",
+          "expiresAt": "2026-12-30 19:04:10.068Z",
+          "deadline": "2027-01-03 15:00:00.000Z",
+          "startsAt": "2027-01-06 15:00:00.000Z",
+          "endsAt": "2027-02-01 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "rqy0zy68djrdcie",
+          "title": "2027 \"AI Drone Creator (Middle/High School)\"",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018691",
+          "provider": "youthnavi",
+          "sourceUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018691",
+          "verifiedAt": "2026-12-29 03:05:07.796Z",
+          "expiresAt": "2026-12-31 03:05:07.796Z",
+          "deadline": "2027-12-09 15:00:00.000Z",
+          "startsAt": "2027-01-14 15:00:00.000Z",
+          "endsAt": "2027-12-30 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "wmu5ojc9z85rame",
+          "title": "2027 \"Drone Class (Middle/High School)\"",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018679",
+          "provider": "youthnavi",
+          "sourceUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018679",
+          "verifiedAt": "2026-12-29 03:05:07.796Z",
+          "expiresAt": "2026-12-31 03:05:07.796Z",
+          "deadline": "2027-01-07 15:00:00.000Z",
+          "startsAt": "2027-01-13 15:00:00.000Z",
+          "endsAt": "2027-01-27 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "6fh6o4a6e2opftu",
+          "title": "2027 Seubi Drone Soccer Team Recruitment",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018556",
+          "provider": "youthnavi",
+          "sourceUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018556",
+          "verifiedAt": "2026-12-28 19:04:10.068Z",
+          "expiresAt": "2026-12-30 15:00:00.000Z",
+          "deadline": "2026-12-30 15:00:00.000Z",
+          "startsAt": "2027-01-01 15:00:00.000Z",
+          "endsAt": "2027-12-30 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "0batngewz71xvko",
+          "title": "dream up I'm a barista too!",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018731",
+          "provider": "youthnavi",
+          "sourceUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018731",
+          "verifiedAt": "2026-12-28 19:04:10.068Z",
+          "expiresAt": "2026-12-30 19:04:10.068Z",
+          "deadline": "2027-01-06 15:00:00.000Z",
+          "startsAt": "2027-01-11 15:00:00.000Z",
+          "endsAt": "2027-01-27 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "zpikc04t8v15by1",
+          "title": "Youth Operation Committee 'Nulleup' 11th Term Member Recruitment",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018743",
+          "provider": "youthnavi",
+          "sourceUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018743",
+          "verifiedAt": "2026-12-28 19:04:10.068Z",
+          "expiresAt": "2026-12-30 19:04:10.068Z",
+          "deadline": "2027-01-15 15:00:00.000Z",
+          "startsAt": "2027-01-29 15:00:00.000Z",
+          "endsAt": "2027-12-30 15:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Almaty",
+      "country": "Kazakhstan",
+      "distinct": 1,
+      "visibleExact": 1,
+      "otherLocal": 0,
+      "englishComplete": 1,
+      "records": [
+        {
+          "id": "xmig72unoxs8g9a",
+          "title": "ada4her Case Championship 2027 — case championship for girls in Almaty",
+          "officialUrl": "https://ada4her.vercel.app/register",
+          "provider": "stavleak-public",
+          "sourceUrl": "https://ada4her.vercel.app/register",
+          "verifiedAt": "2026-12-28 04:40:28.729Z",
+          "expiresAt": "2026-12-30 04:40:28.729Z",
+          "deadline": "2027-01-05 00:00:00.000Z",
+          "startsAt": "2027-01-05 00:00:00.000Z",
+          "endsAt": "2027-01-20 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Tokyo",
+      "country": "Japan",
+      "distinct": 1,
+      "visibleExact": 1,
+      "otherLocal": 0,
+      "englishComplete": 1,
+      "records": [
+        {
+          "id": "o0derluzw95135x",
+          "title": "Every Tuesday! Programming & IT Study Room (Week 1 of January)",
+          "officialUrl": "https://hfs.connpass.com/event/414139/",
+          "provider": "connpass-calendar",
+          "sourceUrl": "https://hfs.connpass.com/event/414139/",
+          "verifiedAt": "2026-12-29 02:40:50.383Z",
+          "expiresAt": "2026-12-31 02:40:50.383Z",
+          "deadline": "",
+          "startsAt": "2027-01-05 10:00:00.000Z",
+          "endsAt": "2027-01-05 13:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "distinct": 2,
+      "visibleExact": 2,
+      "otherLocal": 1,
+      "englishComplete": 2,
+      "records": [
+        {
+          "id": "nf3gb4x98fg5ulq",
+          "title": "AI for Non-Techies · Let's go Vibe Coding! Build your own app with Claude & ChatGPT",
+          "officialUrl": "https://www.meetup.com/ai-for-non-techies/events/317671553/",
+          "provider": "foundercal",
+          "sourceUrl": "https://foundercal.com/events/ai-for-non-techies-lets-go-vibe-coding-deine-eigene-app-mit-claude-and-chatgpt-317671553",
+          "verifiedAt": "2026-12-29 02:50:32.170Z",
+          "expiresAt": "2026-12-31 02:50:32.170Z",
+          "deadline": "",
+          "startsAt": "2027-01-20 17:00:00.000Z",
+          "endsAt": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "niwg5d972nml879",
+          "title": "Build with Codex: 3D Design",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-jan8-build-codex",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/berlin-jan8-build-codex",
+          "verifiedAt": "2026-12-29 02:50:32.170Z",
+          "expiresAt": "2026-12-31 02:50:32.170Z",
+          "deadline": "",
+          "startsAt": "2027-01-08 15:00:00.000Z",
+          "endsAt": "2027-01-08 16:45:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "distinct": 4,
+      "visibleExact": 4,
+      "otherLocal": 4,
+      "englishComplete": 4,
+      "records": [
+        {
+          "id": "874jl2cxvqy4m1e",
+          "title": "AI London 2027: Hackathon + Conference",
+          "officialUrl": "https://luma.com/ai-london-2027",
+          "provider": "foundercal",
+          "sourceUrl": "https://foundercal.com/events/ai-london-2027-hackathon-conference-Gx2VEM8FCzfaCzS",
+          "verifiedAt": "2026-12-28 19:10:04.468Z",
+          "expiresAt": "2026-12-30 19:10:04.468Z",
+          "deadline": "",
+          "startsAt": "2027-03-12 11:00:00.000Z",
+          "endsAt": "2027-03-14 16:30:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "bof55tirtsc0n7d",
+          "title": "Builders & Brews: Hack Edition London",
+          "officialUrl": "https://luma.com/builders-nx5e",
+          "provider": "foundercal",
+          "sourceUrl": "https://foundercal.com/events/builders-and-brews-hack-edition-london-1vaVIl3CSo3IeKE",
+          "verifiedAt": "2026-12-28 04:05:30.298Z",
+          "expiresAt": "2026-12-30 04:05:30.298Z",
+          "deadline": "",
+          "startsAt": "2027-01-22 18:30:00.000Z",
+          "endsAt": "2027-01-22 21:30:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "c54k11hisr7tlcb",
+          "title": "Lovable Hackathon with LSE Generate And YFL",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/london-jan14-lovable-hackathon",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/london-jan14-lovable-hackathon",
+          "verifiedAt": "2026-12-28 19:10:04.468Z",
+          "expiresAt": "2026-12-30 19:10:04.468Z",
+          "deadline": "",
+          "startsAt": "2027-01-14 18:00:00.000Z",
+          "endsAt": "2027-01-14 22:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "1ud5hef86y9yp4o",
+          "title": "The Engineering Grand Prix 2027: King's MedTech x YFL x ESBF",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/london-jan23-engineering-grand",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/london-jan23-engineering-grand",
+          "verifiedAt": "2026-12-28 19:10:04.468Z",
+          "expiresAt": "2026-12-30 19:10:04.468Z",
+          "deadline": "",
+          "startsAt": "2027-01-23 09:00:00.000Z",
+          "endsAt": "2027-01-24 17:30:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "distinct": 2,
+      "visibleExact": 2,
+      "otherLocal": 0,
+      "englishComplete": 2,
+      "records": [
+        {
+          "id": "4v59uuxy3klnvqa",
+          "title": "AI x Finance Sciences Po Paris Hackathon",
+          "officialUrl": "https://luma.com/er4gz5q5",
+          "provider": "foundercal",
+          "sourceUrl": "https://foundercal.com/events/ai-x-finance-sciences-po-paris-hackathon-sfUx1OnvzhzYtqw",
+          "verifiedAt": "2026-12-29 03:10:29.041Z",
+          "expiresAt": "2026-12-31 03:10:29.041Z",
+          "deadline": "",
+          "startsAt": "2027-01-12 08:00:00.000Z",
+          "endsAt": "2027-01-13 19:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "edio1jq9cgaiivp",
+          "title": "Exclusive immersive workshop: Build your own web page with AI, then meet women in tech",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/paris-jan26-atelier-exclusif",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/paris-jan26-atelier-exclusif",
+          "verifiedAt": "2026-12-28 19:14:04.185Z",
+          "expiresAt": "2026-12-30 19:14:04.185Z",
+          "deadline": "",
+          "startsAt": "2027-01-26 17:30:00.000Z",
+          "endsAt": "2027-01-26 19:15:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Dublin",
+      "country": "Ireland",
+      "distinct": 1,
+      "visibleExact": 1,
+      "otherLocal": 1,
+      "englishComplete": 1,
+      "records": [
+        {
+          "id": "73f0rd11qo1ex67",
+          "title": "Merch Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/dublin-feb3-merch-hackathon",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/dublin-feb3-merch-hackathon",
+          "verifiedAt": "2026-12-29 07:10:29.282Z",
+          "expiresAt": "2026-12-31 07:10:29.282Z",
+          "deadline": "",
+          "startsAt": "2027-02-03 17:00:00.000Z",
+          "endsAt": "2027-02-03 21:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Miami",
+      "country": "United States",
+      "distinct": 2,
+      "visibleExact": 2,
+      "otherLocal": 22,
+      "englishComplete": 2,
+      "records": [
+        {
+          "id": "sing4n11xebs03v",
+          "title": "Form & Function AI Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/miami-jan16-form-function",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/miami-jan16-form-function",
+          "verifiedAt": "2026-12-29 01:40:31.155Z",
+          "expiresAt": "2026-12-31 01:40:31.155Z",
+          "deadline": "",
+          "startsAt": "2027-01-16 15:00:00.000Z",
+          "endsAt": "2027-01-16 23:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "33vv9wqyd6pky9r",
+          "title": "NoMi Tech AI Workshop",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/miami-jan7-nomi-tech",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/miami-jan7-nomi-tech",
+          "verifiedAt": "2026-12-27 20:35:40.482Z",
+          "expiresAt": "2026-12-29 20:35:40.482Z",
+          "deadline": "",
+          "startsAt": "2027-01-07 23:30:00.000Z",
+          "endsAt": "2027-01-08 01:30:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Singapore",
+      "country": "Singapore",
+      "distinct": 1,
+      "visibleExact": 1,
+      "otherLocal": 0,
+      "englishComplete": 1,
+      "records": [
+        {
+          "id": "nyydpzg822wx1qa",
+          "title": "AI for Good Hackathon 2026/27 – Finals",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/singapore-jan9-ai-good",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/singapore-jan9-ai-good",
+          "verifiedAt": "2026-12-28 19:11:05.090Z",
+          "expiresAt": "2026-12-30 19:11:05.090Z",
+          "deadline": "",
+          "startsAt": "2027-01-09 02:00:00.000Z",
+          "endsAt": "2027-01-09 06:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Bengaluru",
+      "country": "India",
+      "distinct": 3,
+      "visibleExact": 3,
+      "otherLocal": 0,
+      "englishComplete": 3,
+      "records": [
+        {
+          "id": "mmsig402cc83h2u",
+          "title": "AI Agents Workshop: Run 10 AI agents as a team",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan9-ai-agents",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan9-ai-agents",
+          "verifiedAt": "2026-12-28 19:18:04.802Z",
+          "expiresAt": "2026-12-30 19:18:04.802Z",
+          "deadline": "",
+          "startsAt": "2027-01-09 05:00:00.000Z",
+          "endsAt": "2027-01-09 08:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "klti4mkvhnsoi0i",
+          "title": "Build With Voqalize 1.0",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan2-build-voqalize",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/bengaluru-jan2-build-voqalize",
+          "verifiedAt": "2026-12-28 19:18:04.802Z",
+          "expiresAt": "2026-12-30 19:18:04.802Z",
+          "deadline": "",
+          "startsAt": "2027-01-02 04:30:00.000Z",
+          "endsAt": "2027-01-02 10:30:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "b44doiqwvikl47i",
+          "title": "Builders & Brews: Hack Edition Bangalore",
+          "officialUrl": "https://luma.com/builders-5jr3",
+          "provider": "foundercal",
+          "sourceUrl": "https://foundercal.com/events/builders-and-brews-hack-edition-bangalore-bsnc4roxAFWENSR",
+          "verifiedAt": "2026-12-28 19:18:04.802Z",
+          "expiresAt": "2026-12-30 19:18:04.802Z",
+          "deadline": "",
+          "startsAt": "2027-01-30 04:30:00.000Z",
+          "endsAt": "2027-01-30 09:30:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Nairobi",
+      "country": "Kenya",
+      "distinct": 0,
+      "visibleExact": 0,
+      "otherLocal": 0,
+      "englishComplete": 0,
+      "records": []
+    },
+    {
+      "city": "San Francisco",
+      "country": "United States",
+      "distinct": 4,
+      "visibleExact": 4,
+      "otherLocal": 20,
+      "englishComplete": 4,
+      "records": [
+        {
+          "id": "5airx38iistrk1t",
+          "title": "Builders & Brews: Hack Edition San Francisco",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/san-francisco-jan21-builders-brews",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/san-francisco-jan21-builders-brews",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "startsAt": "2027-01-22 02:00:00.000Z",
+          "endsAt": "2027-01-22 05:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "fflocuz1nqbt26h",
+          "title": "Earth Hacks 2027",
+          "officialUrl": "https://earthhacks.dev/",
+          "provider": "hackclub",
+          "sourceUrl": "https://hackathons.hackclub.com",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "startsAt": "2027-01-23 17:00:00.000Z",
+          "endsAt": "2027-01-24 05:30:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "437o4bc4672wkbx",
+          "title": "GrandHacks Overnight Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/san-francisco-jun12-grandhacks-overnight",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/san-francisco-jun12-grandhacks-overnight",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "startsAt": "2027-06-12 15:30:00.000Z",
+          "endsAt": "2027-06-13 20:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "92vyrdqcua7152b",
+          "title": "Hack Night",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/san-francisco-jan11-hack-night",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/san-francisco-jan11-hack-night",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "startsAt": "2027-01-12 03:00:00.000Z",
+          "endsAt": "2027-01-12 06:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "São Paulo",
+      "country": "Brazil",
+      "distinct": 0,
+      "visibleExact": 0,
+      "otherLocal": 0,
+      "englishComplete": 0,
+      "records": []
+    },
+    {
+      "city": "New York",
+      "country": "United States",
+      "distinct": 4,
+      "visibleExact": 4,
+      "otherLocal": 20,
+      "englishComplete": 4,
+      "records": [
+        {
+          "id": "z3nno7bqco1ffsa",
+          "title": "Back to School: The High School Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/new-york-jan30-back-school",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/new-york-jan30-back-school",
+          "verifiedAt": "2026-12-28 19:08:06.813Z",
+          "expiresAt": "2026-12-30 19:08:06.813Z",
+          "deadline": "",
+          "startsAt": "2027-01-30 14:00:00.000Z",
+          "endsAt": "2027-01-30 23:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "3kws99cdklt374p",
+          "title": "Buildathon: Women in the Built World",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/new-york-jan28-buildathon-women",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/new-york-jan28-buildathon-women",
+          "verifiedAt": "2026-12-28 19:08:06.813Z",
+          "expiresAt": "2026-12-30 19:08:06.813Z",
+          "deadline": "",
+          "startsAt": "2027-01-28 23:00:00.000Z",
+          "endsAt": "2027-01-29 02:30:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "lgv6kxof1jnsk0d",
+          "title": "Builders & Brews: Hack Edition New York City",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/new-york-feb24-builders-brews",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/new-york-feb24-builders-brews",
+          "verifiedAt": "2026-12-28 19:08:06.813Z",
+          "expiresAt": "2026-12-30 19:08:06.813Z",
+          "deadline": "",
+          "startsAt": "2027-02-24 22:30:00.000Z",
+          "endsAt": "2027-02-25 02:30:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "pl3oja3sgsk1jat",
+          "title": "PLAiGround Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/new-york-jan23-plaiground-hackathon-2",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/new-york-jan23-plaiground-hackathon-2",
+          "verifiedAt": "2026-12-28 19:08:06.813Z",
+          "expiresAt": "2026-12-30 19:08:06.813Z",
+          "deadline": "",
+          "startsAt": "2027-01-23 13:00:00.000Z",
+          "endsAt": "2027-01-24 21:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Toronto",
+      "country": "Canada",
+      "distinct": 2,
+      "visibleExact": 2,
+      "otherLocal": 2,
+      "englishComplete": 2,
+      "records": [
+        {
+          "id": "7ydwxz0wcgt1geh",
+          "title": "Boundless : An AI Powered Case Competition",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/toronto-jan16-boundless-ai",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/toronto-jan16-boundless-ai",
+          "verifiedAt": "2026-12-29 05:35:30.656Z",
+          "expiresAt": "2026-12-31 05:35:30.656Z",
+          "deadline": "",
+          "startsAt": "2027-01-16 14:30:00.000Z",
+          "endsAt": "2027-01-16 21:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "7s9q7abt9tpqrs5",
+          "title": "Toronto Physical AI Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/toronto-jan30-toronto-physical",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/toronto-jan30-toronto-physical",
+          "verifiedAt": "2026-12-29 05:35:30.656Z",
+          "expiresAt": "2026-12-31 05:35:30.656Z",
+          "deadline": "",
+          "startsAt": "2027-01-30 17:00:00.000Z",
+          "endsAt": "2027-01-31 01:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Stockholm",
+      "country": "Sweden",
+      "distinct": 2,
+      "visibleExact": 2,
+      "otherLocal": 0,
+      "englishComplete": 2,
+      "records": [
+        {
+          "id": "mghndalc83cob7z",
+          "title": "Builders & Brews: Hack Edition Stockholm",
+          "officialUrl": "https://luma.com/builders-wtxf",
+          "provider": "foundercal",
+          "sourceUrl": "https://foundercal.com/events/builders-and-brews-hack-edition-stockholm-fSDChOqfjdGKtY1",
+          "verifiedAt": "2026-12-29 06:05:29.474Z",
+          "expiresAt": "2026-12-31 06:05:29.474Z",
+          "deadline": "",
+          "startsAt": "2027-02-16 13:00:00.000Z",
+          "endsAt": "2027-02-16 16:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "d7uhzm1cqqs4vg0",
+          "title": "Cancer Pulse Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/stockholm-jan21-cancer-pulse",
+          "provider": "hackathonmaxxing",
+          "sourceUrl": "https://www.hackathonmaxxing.com/event/stockholm-jan21-cancer-pulse",
+          "verifiedAt": "2026-12-29 06:05:29.474Z",
+          "expiresAt": "2026-12-31 06:05:29.474Z",
+          "deadline": "",
+          "startsAt": "2027-01-21 07:00:00.000Z",
+          "endsAt": "2027-01-22 04:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    }
+  ]
+}

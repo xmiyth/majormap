@@ -19,19 +19,23 @@ export function responseStatus(response,body){
  if(limits[1]>0 && remaining[1]===0)return 'credits-exhausted';
  return response.ok?'ok':'request-failed';
 }
-export async function braveSearch(job,place,plan,env,rpc){
+export async function braveSearch(job,place,plan,env,rpc,relay){
  if(!job.allowBrave || env.ALLOW_BRAVE_DISCOVERY!=='true' || env.BRAVE_FREE_PLAN_CONFIRMED!=='true' || !env.BRAVE_SEARCH_API_KEY)return {status:'disabled',urls:[]};
  if(!rpc)return {status:'budget-unavailable',urls:[]};
- const p=await rpc('brave-permit',{token:job.token});if(!p.allowed)return {status:p.reason,urls:[]};
+ const p=await rpc('brave-permit',{token:job.token,nonce:job.nonce});if(!p.allowed)return {status:p.reason,urls:[]};
  let status='request-failed',retryAt=0,urls=[];
  try{
   // Search collection-capable publishers rather than repeatedly finding uncollectable directories.
-  const hosts=[...new Set(['connpass.com','stavleak.com','hackathonmaxxing.com','hackalendar.com',...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])].slice(0,8);
+  const hosts=[...new Set(['foundercal.com',...(plan.countryCode==='JP'?['connpass.com']:[]),'stavleak.com','hackathonmaxxing.com','hackalendar.com',...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])].slice(0,8);
   const url=new URL('https://api.search.brave.com/res/v1/web/search');url.search=new URLSearchParams({q:queryFor(place,plan,hosts,new Date(),Number(job.searchCursor)||0),count:'20',offset:String(Math.floor((Number(job.searchCursor)||0)/8)%3),safesearch:'strict',country:'ALL',text_decorations:'false'});
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{'X-Subscription-Token':env.BRAVE_SEARCH_API_KEY,Accept:'application/json'}});
   // Inspect the status first so a malformed/oversized payment error still stops future calls.
   status=responseStatus(response,null);const retry=response.headers.get('retry-after');if(retry)retryAt=/^\d+$/.test(retry)?Date.now()+Number(retry)*1000:Date.parse(retry);
-  const data=JSON.parse(await boundedText(response));status=responseStatus(response,data);
+  // Stream the response straight to the authenticated, size-limited reader.
+  // Do not catch a lost relay acknowledgement and issue a second report.
+  if(relay&&response.body&&!(Number(response.headers.get('content-length'))>262144))
+   return relay(response.body,p,status,retryAt);
+  const data=JSON.parse(await boundedText(response,262144));status=responseStatus(response,data);
   if(response.ok)urls=(data.web?.results || []).map(r=>publicUrl(r.url)).filter(Boolean).slice(0,20);
  }catch{ /* Failed attempts stay counted; no automatic retry. */ }
  // Failure to record leaves a persistent unresolved permit: future calls fail closed.

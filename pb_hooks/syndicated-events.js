@@ -16,12 +16,13 @@ function convert(row,bundle,location,now){
  var aliases=[location.city].concat(bundle.cityAliases||[]).filter(Boolean);
  if(location.city&&!aliases.some(function(a){return String(row.venue||'').toLowerCase().indexOf(a.toLowerCase())>=0;}))return null;
  if(!row.title||!row.organizer||text.length<40||!/student|школьник|студент|обучающ|学生|初心者|初学者/i.test(eligible))return null;
- var start=Date.parse(row.start),end=Date.parse(row.end);
+ var start=Date.parse(row.start),end=Date.parse(row.end),deadline=row.deadline?Date.parse(row.deadline):null;
+ if(row.deadline && (!isFinite(deadline)||deadline<=now||deadline>end))return null;
  if(!isFinite(start)||!isFinite(end)||end<=now||end<start||/^connpass-/.test(row.provider)&&start<=now)return null;
  if(['Hackathons','Workshops','Competitions'].indexOf(row.category)<0||['in-person','mixed'].indexOf(row.mode)<0)return null;
  return {title:String(row.title).slice(0,250),organizer:String(row.organizer).slice(0,250),description:text.slice(0,600),eligibility:eligible.slice(0,500),
  category:row.category,country:location.country,city:location.city||String(row.city||row.venue).slice(0,100),scope:'local',mode:row.mode,cost:'unknown',costDetails:row.costDetails,
- startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString(),deadline:'',expiresAt:new Date(Math.min(start>now?start:end,now+48*3600000)).toISOString(),
+ startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString(),deadline:deadline?new Date(deadline).toISOString():'',expiresAt:new Date(Math.min(start>now?start:end,deadline||end,now+48*3600000)).toISOString(),
  officialUrl:url,source:'majormap-aggregator',sourceId:row.provider+':'+url,status:'published',isDemo:false,majors:[],levels:[],
  aggregatorMeta:{provider:row.provider,locality:'city',sources:[source,row.provider==='connpass-atom'?source+'ja.atom':row.provider==='connpass-calendar'?'https://connpass.com/robots.txt':'https://www.stavleak.com/ai.txt',url],cityAliases:aliases,datePrecision:/^\d{4}-\d\d-\d\d$/.test(row.start)?'date':'time',activities:[],reasons:[],verification:/^connpass-/.test(row.provider)?'Organizer-published calendar/feed via connpass. Check remaining places, ticket conditions and required tools before registering.':'Public event summary via Stavleak; organizer application page checked. Confirm remaining places and registration conditions.',nextStep:'Open the organizer page to check availability and apply.'}};
 }

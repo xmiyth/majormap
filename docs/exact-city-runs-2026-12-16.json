@@ -1,0 +1,300 @@
+[
+  {
+    "method": "Production claim/complete API; local collector with credentials retained on server",
+    "at": "2026-12-16T07:18:24.654Z",
+    "type": "discover",
+    "location": {
+      "city": "Paris",
+      "country": "France"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 1,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-checked",
+      "brave-request-failed",
+      "stavleak-public-checked",
+      "presentation-ready-0",
+      "presentation-pending"
+    ],
+    "brave": {
+      "status": "request-failed",
+      "hits": 0,
+      "verifiedSources": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Production claim/complete API; local collector with credentials retained on server",
+    "at": "2026-12-16T07:19:09.773Z",
+    "type": "discover",
+    "location": {
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 0,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-checked",
+      "brave-request-failed",
+      "stavleak-public-checked",
+      "presentation-ready-0"
+    ],
+    "brave": {
+      "status": "request-failed",
+      "hits": 0,
+      "verifiedSources": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Production claim/complete API; local collector with credentials retained on server",
+    "at": "2026-12-16T07:19:45.468Z",
+    "type": "discover",
+    "location": {
+      "city": "Berlin",
+      "country": "Germany"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 2,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-checked",
+      "stavleak-public-checked",
+      "presentation-ready-1",
+      "presentation-pending"
+    ],
+    "brave": {
+      "status": "disabled",
+      "hits": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Production claim/complete API; local collector with credentials retained on server",
+    "at": "2026-12-16T07:20:11.052Z",
+    "type": "discover",
+    "location": {
+      "city": "Almaty",
+      "country": "Kazakhstan"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 1,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-unsupported-city",
+      "brave-request-failed",
+      "stavleak-public-checked",
+      "presentation-ready-1"
+    ],
+    "brave": {
+      "status": "request-failed",
+      "hits": 0,
+      "verifiedSources": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Production claim/complete API; local collector with credentials retained on server",
+    "at": "2026-12-16T07:20:32.858Z",
+    "type": "discover",
+    "location": {
+      "city": "Tokyo",
+      "country": "Japan"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 2,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-unsupported-city",
+      "connpass-calendar-accepted",
+      "connpass-calendar-accepted",
+      "stavleak-public-checked",
+      "presentation-ready-2"
+    ],
+    "brave": {
+      "status": "disabled",
+      "hits": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Cloudflare remote verification using existing bindings and production claim/complete API",
+    "at": "2026-12-16T07:23:46.165Z",
+    "type": "discover",
+    "location": {
+      "city": "Paris",
+      "country": "France"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 2,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-checked",
+      "stavleak-public-checked",
+      "presentation-ready-2"
+    ],
+    "brave": {
+      "status": "disabled",
+      "hits": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Cloudflare remote verification using existing bindings and production claim/complete API",
+    "at": "2026-12-16T07:23:51.012Z",
+    "type": "discover",
+    "location": {
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 1,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-checked",
+      "brave-ok",
+      "stavleak-public-checked",
+      "presentation-ready-0",
+      "presentation-pending"
+    ],
+    "brave": {
+      "status": "ok",
+      "hits": 13,
+      "verifiedSources": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Cloudflare remote verification using existing bindings and production claim/complete API",
+    "at": "2026-12-16T07:24:03.737Z",
+    "type": "discover",
+    "location": {
+      "city": "Almaty",
+      "country": "Kazakhstan"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 1,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-unsupported-city",
+      "brave-ok",
+      "stavleak-public-checked",
+      "presentation-ready-1"
+    ],
+    "brave": {
+      "status": "ok",
+      "hits": 0,
+      "verifiedSources": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Cloudflare remote verification using existing bindings and production claim/complete API",
+    "at": "2026-12-16T07:29:13.346Z",
+    "type": "discover",
+    "location": {
+      "city": "London",
+      "country": "United Kingdom"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 2,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-checked",
+      "stavleak-public-checked",
+      "presentation-ready-0",
+      "presentation-pending"
+    ],
+    "brave": {
+      "status": "sufficient-coverage",
+      "hits": 0
+    },
+    "error": ""
+  },
+  {
+    "method": "Cloudflare remote verification using existing bindings and production claim/complete API",
+    "at": "2026-12-16T07:29:24.046Z",
+    "type": "discover",
+    "location": {
+      "city": "Almaty",
+      "country": "Kazakhstan"
+    },
+    "result": {
+      "preserved": 0,
+      "published": 2,
+      "rejected": 0,
+      "status": "recorded"
+    },
+    "diagnostics": [
+      "city-search",
+      "wikidata-checked",
+      "openagenda-checked",
+      "local-events-unsupported-city",
+      "stavleak-no-open-application",
+      "stavleak-public-checked",
+      "presentation-ready-1",
+      "presentation-pending"
+    ],
+    "brave": {
+      "status": "sufficient-coverage",
+      "hits": 0
+    },
+    "error": ""
+  }
+]

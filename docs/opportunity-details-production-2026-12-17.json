@@ -1,0 +1,188 @@
+{
+  "checkedAt": "2026-12-17T05:11:17.833Z",
+  "method": "Unauthenticated production catalog, versioned source-hash validation, application mapper/filter and recurring-session grouping",
+  "publishedRecords": 41,
+  "englishComplete": 41,
+  "invalid": [],
+  "cities": [
+    {
+      "city": "Almaty",
+      "country": "Kazakhstan",
+      "publishedSessionRecords": 2,
+      "exactCityOpportunities": 2,
+      "otherLocalOpportunities": 0,
+      "opportunities": [
+        {
+          "id": "xmig72unoxs8g9a",
+          "title": "ada4her Case Championship 2027 — case competition for girls in Almaty",
+          "officialUrl": "https://ada4her.vercel.app/register",
+          "sessions": [
+            {
+              "startsAt": "2027-01-05 00:00:00.000Z",
+              "officialUrl": "https://ada4her.vercel.app/register"
+            }
+          ],
+          "sourceLinks": [
+            "https://ada4her-case-championship-2027.stavleak.com/ru",
+            "https://www.stavleak.com/ai.txt",
+            "https://ada4her.vercel.app/register"
+          ]
+        },
+        {
+          "id": "4ub2ccs1kv1bp16",
+          "title": "Idea Monetization 2026–2027",
+          "officialUrl": "https://mi.1c-sapa.kz/",
+          "sessions": [
+            {
+              "startsAt": "2026-10-24 00:00:00.000Z",
+              "officialUrl": "https://mi.1c-sapa.kz/"
+            }
+          ],
+          "sourceLinks": [
+            "https://monetizatsiya-idey-2026-2027.stavleak.com/ru",
+            "https://www.stavleak.com/ai.txt",
+            "https://mi.1c-sapa.kz/"
+          ]
+        }
+      ]
+    },
+    {
+      "city": "Tokyo",
+      "country": "Japan",
+      "publishedSessionRecords": 2,
+      "exactCityOpportunities": 1,
+      "otherLocalOpportunities": 3,
+      "opportunities": [
+        {
+          "id": "bn1tehhey7svm66",
+          "title": "Tuesday Programming & IT Study Room (4th week of December)",
+          "officialUrl": "https://hfs.connpass.com/event/411238/",
+          "sessions": [
+            {
+              "startsAt": "2026-12-22 10:00:00.000Z",
+              "officialUrl": "https://hfs.connpass.com/event/411238/"
+            },
+            {
+              "startsAt": "2027-01-05 10:00:00.000Z",
+              "officialUrl": "https://hfs.connpass.com/event/414139/"
+            }
+          ],
+          "sourceLinks": [
+            "https://connpass.com/event/411238.ics",
+            "https://connpass.com/robots.txt",
+            "https://hfs.connpass.com/event/411238/",
+            "https://connpass.com/event/414139.ics",
+            "https://hfs.connpass.com/event/414139/"
+          ]
+        }
+      ]
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "publishedSessionRecords": 1,
+      "exactCityOpportunities": 1,
+      "otherLocalOpportunities": 0,
+      "opportunities": [
+        {
+          "id": "mv0h34t1tpe1j4i",
+          "title": "Build with Codex: Deadline Manager",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec18-build-codex",
+          "sessions": [
+            {
+              "startsAt": "2026-12-18 15:15:00.000Z",
+              "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec18-build-codex"
+            }
+          ],
+          "sourceLinks": [
+            "https://www.hackathonmaxxing.com/event/berlin-dec18-build-codex",
+            "https://www.hackathonmaxxing.com",
+            "https://www.hackathonmaxxing.com/dev"
+          ]
+        }
+      ]
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "publishedSessionRecords": 2,
+      "exactCityOpportunities": 2,
+      "otherLocalOpportunities": 0,
+      "opportunities": [
+        {
+          "id": "icheqng499cww37",
+          "title": "kickoff(): hack, demo, play FC27 at Fulham's Craven Cottage",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/london-dec17-kickoff-hack",
+          "sessions": [
+            {
+              "startsAt": "2026-12-17 13:00:00.000Z",
+              "officialUrl": "https://www.hackathonmaxxing.com/event/london-dec17-kickoff-hack"
+            }
+          ],
+          "sourceLinks": [
+            "https://www.hackathonmaxxing.com/event/london-dec17-kickoff-hack",
+            "https://www.hackathonmaxxing.com",
+            "https://www.hackathonmaxxing.com/dev"
+          ]
+        },
+        {
+          "id": "7gwl8rpwcy3fyl3",
+          "title": "Startup Agony Clinic",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/london-jan12-startup-agony",
+          "sessions": [
+            {
+              "startsAt": "2027-01-12 12:30:00.000Z",
+              "officialUrl": "https://www.hackathonmaxxing.com/event/london-jan12-startup-agony"
+            }
+          ],
+          "sourceLinks": [
+            "https://www.hackathonmaxxing.com/event/london-jan12-startup-agony",
+            "https://www.hackathonmaxxing.com",
+            "https://www.hackathonmaxxing.com/dev"
+          ]
+        }
+      ]
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "publishedSessionRecords": 2,
+      "exactCityOpportunities": 2,
+      "otherLocalOpportunities": 0,
+      "opportunities": [
+        {
+          "id": "z8y2svxq5zc23cw",
+          "title": "AI x Finance Sciences Po Paris Hackathon",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/paris-jan12-ai-finance",
+          "sessions": [
+            {
+              "startsAt": "2027-01-12 08:00:00.000Z",
+              "officialUrl": "https://www.hackathonmaxxing.com/event/paris-jan12-ai-finance"
+            }
+          ],
+          "sourceLinks": [
+            "https://www.hackathonmaxxing.com/event/paris-jan12-ai-finance",
+            "https://www.hackathonmaxxing.com",
+            "https://www.hackathonmaxxing.com/dev"
+          ]
+        },
+        {
+          "id": "r6wtd7rq2tgl78d",
+          "title": "The Whimsical Thaumatrope",
+          "officialUrl": "https://openagenda.com/echosciences/events/le-thaumatrope-farfelu",
+          "sessions": [
+            {
+              "startsAt": "2026-12-08 13:00:00.000Z",
+              "officialUrl": "https://openagenda.com/echosciences/events/le-thaumatrope-farfelu"
+            }
+          ],
+          "sourceLinks": [
+            "https://openagenda.com/echosciences/events/le-thaumatrope-farfelu",
+            "https://public.opendatasoft.com/explore/dataset/evenements-publics-openagenda/",
+            "https://www.etalab.gouv.fr/wp-content/uploads/2014/05/Open_Licence.pdf"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -22,10 +22,10 @@ test('presentation preserves original facts and links, rejects invented numbers,
  global.$security={sha256:s=>createHash('sha256').update(s).digest('hex')};
  const source={sourceId:'fixture',title:'**Student lab** #science',description:'Join [our lab](https://example.org) to build a circuit with other students. #science',eligibility:'Students aged 16 and up.',officialUrl:'https://example.org',startsAt:'2027-02-01',aggregatorMeta:{}};
  const hash=$security.sha256(display.input(source));
- const value={sourceId:'fixture',hash,language:'en',title:'Student electronics lab',description:'Build a circuit with other students. The activity is for students aged 16 and up.'};
+ const value={version:2,sourceId:'fixture',hash,language:'en',fields:{...display.fields(source),title:'Student electronics lab',description:'Build a circuit with other students.'}};
  const result=display.apply(structuredClone(source),[value]);
- assert.equal(result.title,value.title);assert.equal(result.officialUrl,source.officialUrl);assert.equal(result.startsAt,source.startsAt);assert.equal(result.eligibility,source.eligibility);assert.equal(result.aggregatorMeta.originalText.description,source.description);
- assert.equal(display.valid({...value,description:'Receive a guaranteed prize of 500 dollars for joining the lab.'},display.input(source)),false);
+ assert.equal(result.title,value.fields.title);assert.equal(result.officialUrl,source.officialUrl);assert.equal(result.startsAt,source.startsAt);assert.equal(result.eligibility,source.eligibility);assert.equal(result.aggregatorMeta.originalText.description,source.description);
+ assert.equal(display.valid({...value,fields:{...value.fields,description:'Receive a guaranteed prize of 500 dollars for joining the lab.'}},display.input(source)),false);
  const stale=display.apply({...structuredClone(source),title:'Different event'},[value]);assert.equal(stale.aggregatorMeta.presentationPending,true);
  const cleaned=display.apply(structuredClone(source),[]);assert(!/[#*\[\]`]/.test(cleaned.title+cleaned.description));
 });

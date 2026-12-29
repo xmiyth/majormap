@@ -95,8 +95,10 @@ test('major details open real career and specialization views, then return witho
     assert.deepEqual(renderer.root.findAllByType('ScrollView')[0].props.stickyHeaderIndices, [1]);
     await act(async () => button(renderer, 'View career: Software Engineer').props.onPress());
     assert.equal(renderer.root.findAllByType('Modal').at(-1).props.transparent, false, 'Careers open as a full page');
-    assert.ok(shows(renderer, '$135,980')); assert.ok(shows(renderer, 'Qualifications'));
-    await act(async () => button(renderer, 'Read the BLS occupation profile').props.onPress());
+    assert.ok(shows(renderer, '$135,980'));
+    assert.ok(shows(renderer, 'Entry requirements'));
+    assert.ok(shows(renderer, require('../src/data/careerDetails.ts').careerDetail('Software Engineer', major).qualifications));
+    await act(async () => button(renderer, 'View salary & outlook source').props.onPress());
     assert.ok(opened.includes('bls.gov/ooh/'));
     await act(async () => button(renderer, 'Close details').props.onPress());
     assert.equal(closed, 0);

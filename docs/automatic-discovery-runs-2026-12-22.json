@@ -1,0 +1,725 @@
+{
+  "method": "Normal preference saves on one disposable account, Cloudflare scheduled execution tail, read-only PocketBase state and HTTP logs. Times are UTC.",
+  "before": {
+    "checkedAt": "2026-12-22T11:54:40.486208+00:00",
+    "cities": [
+      {
+        "country": "United Kingdom",
+        "city": "London",
+        "status": "no-eligible-open-events",
+        "attempts": 13,
+        "discoveryRevision": 3,
+        "coverage": 0,
+        "published": 0,
+        "localProviderStatus": "checked",
+        "localPublished": 0,
+        "publicFeedStatus": "checked",
+        "publicFeedScanned": 40,
+        "publicFeedPublished": 0,
+        "youthPublished": 0,
+        "retired": 0,
+        "diagnostics": [
+          "city-search",
+          "wikidata-provider-api-error",
+          "openagenda-checked",
+          "local-events-checked",
+          "stavleak-public-checked",
+          "public-feed-checked",
+          "brave-ok",
+          "presentation-ready-0"
+        ],
+        "rejectedCandidates": [
+          {
+            "reason": "physical-locality-unconfirmed",
+            "url": "https://foundercal.com/events/christmas-hackathon-build-a-game-with-codex-317412198"
+          },
+          {
+            "reason": "physical-locality-unconfirmed",
+            "url": "https://foundercal.com/events/build-night-4-qYeDivF1S2ztxbB"
+          },
+          {
+            "reason": "physical-locality-unconfirmed",
+            "url": "https://foundercal.com/events/lovable-hackathon-with-lse-generate-and-yfl-i3oUBZpRA3wySbr"
+          },
+          {
+            "reason": "wrong-city-or-country",
+            "url": "https://foundercal.com/events/company-brain-hackathon-build-an-ai-agent-that-knows-your-organization-mZkvPeUErlCZWoG"
+          },
+          {
+            "reason": "wrong-city-or-country",
+            "url": "https://foundercal.com/events/devfest-hyderabad-2026-2026-10-24"
+          }
+        ],
+        "braveStatus": "ok",
+        "lastAttemptAt": "2026-12-22T08:00:37.392000+00:00",
+        "lastCheckedAt": "2026-12-22T08:00:55.483000+00:00",
+        "nextRunAt": "2026-12-22T20:00:55.483000+00:00",
+        "coverageLossAt": null,
+        "retryAt": null
+      },
+      {
+        "country": "South Korea",
+        "city": "Seoul",
+        "status": "published",
+        "attempts": 9,
+        "discoveryRevision": 3,
+        "coverage": 2,
+        "published": 2,
+        "localProviderStatus": "unsupported-city",
+        "localPublished": 0,
+        "publicFeedStatus": "",
+        "publicFeedScanned": 0,
+        "publicFeedPublished": 0,
+        "youthPublished": 2,
+        "retired": 0,
+        "diagnostics": [
+          "city-search",
+          "wikidata-checked",
+          "openagenda-checked",
+          "local-events-unsupported-city",
+          "stavleak-public-checked",
+          "youth-programs-checked",
+          "presentation-ready-0",
+          "presentation-pending"
+        ],
+        "rejectedCandidates": [],
+        "braveStatus": "sufficient-coverage",
+        "lastAttemptAt": "2026-12-22T09:00:37.338000+00:00",
+        "lastCheckedAt": "2026-12-22T09:00:55.340000+00:00",
+        "nextRunAt": "2026-12-23T03:00:55.340000+00:00",
+        "coverageLossAt": null,
+        "retryAt": null
+      },
+      {
+        "country": "Canada",
+        "city": "Toronto",
+        "status": "queued",
+        "attempts": 0,
+        "lastAttemptAt": null,
+        "lastCheckedAt": null,
+        "nextRunAt": null,
+        "coverageLossAt": null,
+        "retryAt": null
+      }
+    ],
+    "daily": {
+      "ai": 12,
+      "brave": 4,
+      "day": "2026-12-22",
+      "discovery": 12,
+      "jobs": 48
+    },
+    "monthly": {
+      "month": "2026-12",
+      "attempts": 89,
+      "blocked": false,
+      "pending": false
+    },
+    "savedTestSelections": 1,
+    "requests": [
+      [
+        "2026-12-22 11:45:37.289Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 11:45:39.516Z",
+        "/complete",
+        200
+      ]
+    ]
+  },
+  "saves": [
+    {
+      "savedAt": "2026-12-22T11:51:34.721Z",
+      "observedAt": "2026-12-22T11:54:40.486208+00:00",
+      "queue": {
+        "country": "Canada",
+        "city": "Toronto",
+        "status": "queued",
+        "attempts": 0,
+        "lastAttemptAt": null,
+        "lastCheckedAt": null,
+        "nextRunAt": null,
+        "coverageLossAt": null,
+        "retryAt": null
+      }
+    },
+    {
+      "savedAt": "2026-12-22T12:01:22.816Z",
+      "observedAt": "2026-12-22T12:01:33.225256+00:00",
+      "queue": {
+        "country": "Sweden",
+        "city": "Stockholm",
+        "status": "queued",
+        "attempts": 0,
+        "lastAttemptAt": null,
+        "lastCheckedAt": null,
+        "nextRunAt": null,
+        "coverageLossAt": null,
+        "retryAt": null
+      }
+    },
+    {
+      "savedAt": "2026-12-22T12:06:30.522Z",
+      "observedAt": "2026-12-22T12:06:42.222327+00:00",
+      "queue": {
+        "country": "India",
+        "city": "Bengaluru",
+        "status": "queued",
+        "attempts": 0,
+        "lastAttemptAt": null,
+        "lastCheckedAt": null,
+        "nextRunAt": null,
+        "coverageLossAt": null,
+        "retryAt": null
+      }
+    }
+  ],
+  "temporaryAccountDeletedAt": "2026-12-22T12:11:50.748Z",
+  "scheduled": [
+    {
+      "trigger": "*/15 * * * *",
+      "invokedAt": "2026-12-22T11:45:36.707Z",
+      "version": "90f8257b-63ce-4d44-a3b0-6744748e65c0",
+      "outcome": "ok",
+      "cpuMs": 9,
+      "elapsedMs": 2824,
+      "exceptions": 0,
+      "pipeline": "opportunities",
+      "result": "catalog-checked"
+    },
+    {
+      "trigger": "*/5 * * * *",
+      "invokedAt": "2026-12-22T12:00:26.700Z",
+      "version": "bf6d6321-2169-4829-af7c-3e405f0c2953",
+      "outcome": "ok",
+      "cpuMs": 27,
+      "elapsedMs": 34368,
+      "exceptions": 0,
+      "pipeline": "opportunities",
+      "urgentOnly": false,
+      "result": "recorded"
+    },
+    {
+      "trigger": "*/5 * * * *",
+      "invokedAt": "2026-12-22T12:05:26.750Z",
+      "version": "a930ac23-9462-4a4b-97d7-944657c8dbd2",
+      "outcome": "ok",
+      "cpuMs": 71,
+      "elapsedMs": 10839,
+      "exceptions": 0,
+      "pipeline": "opportunities",
+      "urgentOnly": true,
+      "result": "recorded"
+    },
+    {
+      "trigger": "*/5 * * * *",
+      "invokedAt": "2026-12-22T12:10:26.707Z",
+      "version": "a930ac23-9462-4a4b-97d7-944657c8dbd2",
+      "outcome": "ok",
+      "cpuMs": 62,
+      "elapsedMs": 27394,
+      "exceptions": 0,
+      "pipeline": "opportunities",
+      "urgentOnly": true,
+      "result": "recorded"
+    },
+    {
+      "trigger": "*/5 * * * *",
+      "invokedAt": "2026-12-22T12:15:26.751Z",
+      "version": "b7fe0191-88ea-45f4-a630-fe99698f82a3",
+      "outcome": "ok",
+      "cpuMs": 58,
+      "elapsedMs": 18188,
+      "exceptions": 0,
+      "pipeline": "opportunities",
+      "urgentOnly": false,
+      "result": "recorded"
+    },
+    {
+      "trigger": "*/5 * * * *",
+      "invokedAt": "2026-12-22T12:20:26.687Z",
+      "version": "b7fe0191-88ea-45f4-a630-fe99698f82a3",
+      "outcome": "ok",
+      "cpuMs": 1,
+      "elapsedMs": 109,
+      "exceptions": 0,
+      "pipeline": "opportunities",
+      "urgentOnly": true,
+      "result": "no-urgent-location"
+    }
+  ],
+  "archived": [
+    {
+      "id": "0jwn0w9y6u7c3x0",
+      "city": "Berlin",
+      "title": "Studio Hours: Build Together",
+      "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec15-studio-hours",
+      "status": "archived",
+      "verifiedAt": "2026-12-15 06:00:46.938Z",
+      "expiresAt": "2026-12-15 13:00:00.000Z"
+    },
+    {
+      "id": "lbq3jdkh5vhhz0n",
+      "city": "Berlin",
+      "title": "Hands-on Workshop: Build Your First AI App on AWS",
+      "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec16-hands-workshop",
+      "status": "archived",
+      "verifiedAt": "2026-12-16 07:19:46.357Z",
+      "expiresAt": "2026-12-16 17:00:00.000Z"
+    },
+    {
+      "id": "mv0h34t1tpe1j4i",
+      "city": "Berlin",
+      "title": "Build with Codex: Deadline Manager",
+      "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec18-build-codex",
+      "status": "archived",
+      "verifiedAt": "2026-12-18 06:45:48.857Z",
+      "expiresAt": "2026-12-18 15:15:00.000Z"
+    },
+    {
+      "id": "icheqng499cww37",
+      "city": "London",
+      "title": "kickoff(): hack, demo, play FC27 at Fulham's Craven Cottage",
+      "officialUrl": "https://www.hackathonmaxxing.com/event/london-dec17-kickoff-hack",
+      "status": "archived",
+      "verifiedAt": "2026-12-17 02:15:42.026Z",
+      "expiresAt": "2026-12-17 13:00:00.000Z"
+    },
+    {
+      "id": "7gwl8rpwcy3fyl3",
+      "city": "London",
+      "title": "Startup Agony Clinic",
+      "officialUrl": "https://www.hackathonmaxxing.com/event/london-jan12-startup-agony",
+      "status": "archived",
+      "verifiedAt": "2026-12-16 07:29:13.279Z",
+      "expiresAt": "2026-12-18 07:29:13.279Z"
+    },
+    {
+      "id": "bn1tehhey7svm66",
+      "city": "Tokyo",
+      "title": "Every Tuesday! Programming & IT Study Room (Week 4 of December)",
+      "officialUrl": "https://hfs.connpass.com/event/411238/",
+      "status": "archived",
+      "verifiedAt": "2026-12-22 02:01:41.389Z",
+      "expiresAt": "2026-12-22 10:00:00.000Z"
+    }
+  ],
+  "after": {
+    "checkedAt": "2026-12-22T13:01:46.655407+00:00",
+    "cities": [
+      {
+        "country": "United Kingdom",
+        "city": "London",
+        "status": "published",
+        "attempts": 14,
+        "discoveryRevision": 4,
+        "coverage": 2,
+        "coverageIds": [
+          "c54k11hisr7tlcb",
+          "bof55tirtsc0n7d"
+        ],
+        "published": 2,
+        "localProviderStatus": "checked",
+        "localScanned": 26,
+        "localPublished": 1,
+        "publicFeedStatus": "checked",
+        "publicFeedScanned": 13,
+        "publicFeedPublished": 1,
+        "youthPublished": 0,
+        "retired": 0,
+        "diagnostics": [
+          "city-search",
+          "wikidata-checked",
+          "openagenda-checked",
+          "local-events-checked",
+          "stavleak-public-checked",
+          "public-feed-checked",
+          "presentation-ready-0",
+          "presentation-pending"
+        ],
+        "rejectedCandidates": [
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/london-jan12-startup-agony"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/london-jan14-odsc-ai"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/london-jan19-book-launch"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/london-jan19-startup-innovation"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/london-jan23-london-aerospace"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://foundercal.com/events/builders-hackathon-ZBoOrHTJnLFgCxm"
+          }
+        ],
+        "braveStatus": "sufficient-coverage",
+        "savedAtCheck": false,
+        "lastAttemptAt": "2026-12-22T12:30:26.782000+00:00",
+        "lastCheckedAt": "2026-12-22T12:30:39.993000+00:00",
+        "nextRunAt": "2026-12-23T06:30:39.993000+00:00",
+        "coverageLossAt": "2026-12-24T12:30:39.993000+00:00",
+        "retryAt": null
+      },
+      {
+        "country": "South Korea",
+        "city": "Seoul",
+        "status": "published",
+        "attempts": 10,
+        "discoveryRevision": 4,
+        "coverage": 2,
+        "coverageIds": [
+          "rqy0zy68djrdcie",
+          "wmu5ojc9z85rame"
+        ],
+        "published": 2,
+        "localProviderStatus": "unsupported-city",
+        "localScanned": 0,
+        "localPublished": 0,
+        "publicFeedStatus": "",
+        "publicFeedScanned": 0,
+        "publicFeedPublished": 0,
+        "youthPublished": 2,
+        "retired": 0,
+        "diagnostics": [
+          "city-search",
+          "wikidata-provider-api-error",
+          "openagenda-checked",
+          "local-events-unsupported-city",
+          "stavleak-public-checked",
+          "youth-programs-checked",
+          "presentation-ready-2"
+        ],
+        "rejectedCandidates": [],
+        "braveStatus": "sufficient-coverage",
+        "savedAtCheck": true,
+        "lastAttemptAt": "2026-12-22T12:15:27.335000+00:00",
+        "lastCheckedAt": "2026-12-22T12:15:44.864000+00:00",
+        "nextRunAt": "2026-12-23T06:15:44.864000+00:00",
+        "coverageLossAt": "2026-12-24T12:15:44.864000+00:00",
+        "retryAt": null
+      },
+      {
+        "country": "Canada",
+        "city": "Toronto",
+        "status": "published",
+        "attempts": 1,
+        "discoveryRevision": 4,
+        "coverage": 2,
+        "coverageIds": [
+          "7ydwxz0wcgt1geh",
+          "ye3b4stbe0q228m"
+        ],
+        "published": 2,
+        "localProviderStatus": "checked",
+        "localScanned": 3,
+        "localPublished": 2,
+        "publicFeedStatus": "",
+        "publicFeedScanned": 0,
+        "publicFeedPublished": 0,
+        "youthPublished": 0,
+        "retired": 0,
+        "diagnostics": [
+          "english-fallback-native-plan-unavailable",
+          "country-code-catalog",
+          "query-plan-no-ai",
+          "city-search",
+          "wikidata-provider-api-error",
+          "openagenda-checked",
+          "local-events-checked",
+          "stavleak-public-checked",
+          "presentation-ready-0",
+          "presentation-pending"
+        ],
+        "rejectedCandidates": [
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/toronto-jan8-hack-canada-2"
+          }
+        ],
+        "braveStatus": "sufficient-coverage",
+        "savedAtCheck": true,
+        "lastAttemptAt": "2026-12-22T12:00:26.931000+00:00",
+        "lastCheckedAt": "2026-12-22T12:01:01.042000+00:00",
+        "nextRunAt": "2026-12-23T06:01:01.042000+00:00",
+        "coverageLossAt": "2026-12-24T12:01:01.042000+00:00",
+        "retryAt": null
+      },
+      {
+        "country": "Sweden",
+        "city": "Stockholm",
+        "status": "published",
+        "attempts": 1,
+        "discoveryRevision": 4,
+        "coverage": 2,
+        "coverageIds": [
+          "d7uhzm1cqqs4vg0",
+          "mghndalc83cob7z"
+        ],
+        "published": 2,
+        "localProviderStatus": "checked",
+        "localScanned": 22,
+        "localPublished": 1,
+        "publicFeedStatus": "checked",
+        "publicFeedScanned": 7,
+        "publicFeedPublished": 1,
+        "youthPublished": 0,
+        "retired": 0,
+        "diagnostics": [
+          "english-fallback-native-plan-unavailable",
+          "country-code-catalog",
+          "query-plan-no-ai",
+          "city-search",
+          "wikidata-checked",
+          "openagenda-checked",
+          "local-events-checked",
+          "stavleak-public-checked",
+          "public-feed-checked",
+          "presentation-ready-3"
+        ],
+        "rejectedCandidates": [
+          {
+            "reason": "wrong-venue-city",
+            "url": "https://www.hackathonmaxxing.com/event/stockholm-feb27-hack-nation"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/stockholm-dec26-founders-running"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/stockholm-jan13-gaming-ai"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/stockholm-jan13-foxglove-physical"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/stockholm-jan19-tech-talk-2"
+          },
+          {
+            "reason": "physical-locality-unconfirmed",
+            "url": "https://foundercal.com/events/quantum-hackathon-2027-run-your-code-on-a-real-quantum-computer-2027-01-22"
+          }
+        ],
+        "braveStatus": "sufficient-coverage",
+        "savedAtCheck": true,
+        "lastAttemptAt": "2026-12-22T12:05:27.341000+00:00",
+        "lastCheckedAt": "2026-12-22T12:05:37.455000+00:00",
+        "nextRunAt": "2026-12-23T06:05:37.455000+00:00",
+        "coverageLossAt": "2026-12-24T12:05:37.455000+00:00",
+        "retryAt": null
+      },
+      {
+        "country": "India",
+        "city": "Bengaluru",
+        "status": "published",
+        "attempts": 1,
+        "discoveryRevision": 4,
+        "coverage": 2,
+        "coverageIds": [
+          "3ycr6954nj33ry6",
+          "b44doiqwvikl47i"
+        ],
+        "published": 2,
+        "localProviderStatus": "checked",
+        "localScanned": 32,
+        "localPublished": 1,
+        "publicFeedStatus": "checked",
+        "publicFeedScanned": 12,
+        "publicFeedPublished": 1,
+        "youthPublished": 0,
+        "retired": 0,
+        "diagnostics": [
+          "english-fallback-native-plan-unavailable",
+          "country-code-catalog",
+          "query-plan-no-ai",
+          "city-search",
+          "wikidata-checked",
+          "openagenda-checked",
+          "local-events-checked",
+          "stavleak-public-checked",
+          "public-feed-checked",
+          "presentation-ready-0",
+          "presentation-pending"
+        ],
+        "rejectedCandidates": [
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/bengaluru-dec26-builders-day"
+          },
+          {
+            "reason": "wrong-venue-city",
+            "url": "https://www.hackathonmaxxing.com/event/bengaluru-jan4-build-deploy"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/bengaluru-jan9-world-models"
+          },
+          {
+            "reason": "physical-locality-unconfirmed",
+            "url": "https://www.hackathonmaxxing.com/event/bengaluru-jan9-buildathon-build"
+          },
+          {
+            "reason": "inactive-event",
+            "url": "https://www.hackathonmaxxing.com/event/bengaluru-jan11-postponed-bytebound"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://foundercal.com/events/aiboomi-one-27-startup-weekend-8QGVRg8B80f691Z"
+          },
+          {
+            "reason": "student-participation-unconfirmed",
+            "url": "https://foundercal.com/events/curiosity-build-a-lasercube-build-jam-EqysmZCr74LGR7h"
+          }
+        ],
+        "braveStatus": "sufficient-coverage",
+        "savedAtCheck": true,
+        "lastAttemptAt": "2026-12-22T12:10:26.845000+00:00",
+        "lastCheckedAt": "2026-12-22T12:10:54.033000+00:00",
+        "nextRunAt": "2026-12-23T06:10:54.033000+00:00",
+        "coverageLossAt": "2026-12-24T12:10:54.033000+00:00",
+        "retryAt": null
+      }
+    ],
+    "daily": {
+      "ai": 15,
+      "brave": 4,
+      "day": "2026-12-22",
+      "discovery": 17,
+      "jobs": 55
+    },
+    "monthly": {
+      "month": "2026-12",
+      "attempts": 89,
+      "blocked": false,
+      "pending": false
+    },
+    "savedTestSelections": 0,
+    "requests": [
+      [
+        "2026-12-22 11:45:37.289Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 11:45:39.516Z",
+        "/complete",
+        200
+      ],
+      [
+        "2026-12-22 12:00:26.984Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:01:01.081Z",
+        "/complete",
+        200
+      ],
+      [
+        "2026-12-22 12:05:27.393Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:05:37.560Z",
+        "/complete",
+        200
+      ],
+      [
+        "2026-12-22 12:10:26.903Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:10:54.110Z",
+        "/complete",
+        200
+      ],
+      [
+        "2026-12-22 12:15:27.456Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:15:44.910Z",
+        "/complete",
+        200
+      ],
+      [
+        "2026-12-22 12:20:26.806Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:25:26.799Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:30:26.849Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:30:40.050Z",
+        "/complete",
+        200
+      ],
+      [
+        "2026-12-22 12:35:27.356Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:40:27.297Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:45:26.988Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:45:28.298Z",
+        "/complete",
+        200
+      ],
+      [
+        "2026-12-22 12:50:27.350Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 12:55:26.874Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 13:00:27.344Z",
+        "/claim",
+        200
+      ],
+      [
+        "2026-12-22 13:00:28.762Z",
+        "/complete",
+        200
+      ]
+    ]
+  }
+}

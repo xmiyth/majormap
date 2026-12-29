@@ -1,0 +1,73 @@
+{
+  "method": "Observed production Wrangler tail correlated with persisted queue state and public API",
+  "runs": [
+    {
+      "scheduledAt": "2026-12-18T05:15:36.000Z",
+      "workerVersion": "5dcbf729-c3c5-4089-8a6e-51186fe0f756",
+      "city": "Seoul",
+      "outcome": "ok",
+      "wallTimeMs": 17728,
+      "cpuTimeMs": 36,
+      "published": 0,
+      "finding": "Official venue abbreviation rejected against full native legal municipality name; corrected by generic suffix normalization."
+    },
+    {
+      "scheduledAt": "2026-12-18T06:15:36.000Z",
+      "workerVersion": "f91f3a4f-d7fe-4ab9-9ead-20f9062d2484",
+      "city": "Seoul",
+      "outcome": "ok",
+      "wallTimeMs": 12632,
+      "cpuTimeMs": 43,
+      "exceptions": [],
+      "completedAt": "2026-12-18T06:15:49.365Z",
+      "published": 2,
+      "distinctExactCityCoverage": 2,
+      "braveStatus": "sufficient-coverage",
+      "nextRunAt": "2026-12-19T00:15:49.365Z"
+    },
+    {
+      "scheduledAt": "2026-12-18T06:30:36.000Z",
+      "workerVersion": "dcee710a-8f88-4bf6-b82f-d62910e9755d",
+      "city": "Dublin",
+      "outcome": "ok",
+      "wallTimeMs": 5641,
+      "cpuTimeMs": 36,
+      "exceptions": [],
+      "completedAt": "2026-12-18T06:30:42.241Z",
+      "published": 2,
+      "distinctExactCityCoverage": 2,
+      "braveStatus": "sufficient-coverage",
+      "aiAttempts": 0,
+      "nextRunAt": "2026-12-19T00:30:42.241Z"
+    },
+    {
+      "scheduledAt": "2026-12-18T06:45:36.000Z",
+      "workerVersion": "90f8257b-63ce-4d44-a3b0-6744748e65c0",
+      "city": "Berlin",
+      "outcome": "ok",
+      "wallTimeMs": 12185,
+      "cpuTimeMs": 41,
+      "exceptions": [],
+      "completedAt": "2026-12-18T06:45:48.857Z",
+      "published": 3,
+      "newRecords": 2,
+      "distinctExactCityCoverage": 3,
+      "braveStatus": "sufficient-coverage",
+      "aiAttempts": 0,
+      "nextRunAt": "2026-12-19T00:45:48.857Z"
+    }
+  ],
+  "newLocationPreferenceSavedAt": "2026-12-18T06:16:34.064Z",
+  "newLocation": {
+    "country": "Ireland",
+    "city": "Dublin"
+  },
+  "immediateQueueState": {
+    "attempts": 0,
+    "plan": null,
+    "status": "queued",
+    "nextRunAt": 0
+  },
+  "sparseLocationPreferenceSavedAt": "2026-12-18T06:31:42.008Z",
+  "testAccountDeletedAt": "2026-12-18T06:47:00.463Z"
+}

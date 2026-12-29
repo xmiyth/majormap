@@ -1,0 +1,218 @@
+{
+  "checkedAt": "2026-12-18T06:47:12.990Z",
+  "method": "Unauthenticated production API through current application mapper and Local filter",
+  "results": [
+    {
+      "city": "Seoul",
+      "country": "South Korea",
+      "distinctExactCityCount": 2,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "rqy0zy68djrdcie",
+          "title": "2027 AI Drone Creator (Middle and High School)",
+          "city": "Seoul",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018691",
+          "verifiedAt": "2026-12-18 06:15:49.365Z",
+          "expiresAt": "2026-12-20 06:15:49.365Z",
+          "deadline": "2027-12-09 15:00:00.000Z",
+          "eligibility": "Listed participant groups: Middle school, High school, University. Check the selected cohort, age and grade restrictions with the organizer before registering.",
+          "costDetails": "Listed program fee: KRW 50000. Confirm payment, materials and any additional charges with the organizer.",
+          "presentationPending": false,
+          "seriesKey": "series:youthnavi|성북청소년센터|2027 ai 드론 크리에이터|south korea|seoul"
+        },
+        {
+          "id": "wmu5ojc9z85rame",
+          "title": "2027 Drone Class (Middle and High School)",
+          "city": "Seoul",
+          "officialUrl": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018679",
+          "verifiedAt": "2026-12-18 06:15:49.365Z",
+          "expiresAt": "2026-12-20 06:15:49.365Z",
+          "deadline": "2027-01-07 15:00:00.000Z",
+          "eligibility": "Listed participant groups: Middle school, High school, University. Check the selected cohort, age and grade restrictions with the organizer before registering.",
+          "costDetails": "Listed program fee: KRW 40000. Confirm payment, materials and any additional charges with the organizer.",
+          "presentationPending": false,
+          "seriesKey": "series:youthnavi|성북청소년센터|2027 drone class|south korea|seoul"
+        }
+      ]
+    },
+    {
+      "city": "Almaty",
+      "country": "Kazakhstan",
+      "distinctExactCityCount": 2,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "xmig72unoxs8g9a",
+          "title": "ada4her Case Championship 2027 — case competition for girls in Almaty",
+          "city": "Almaty",
+          "officialUrl": "https://ada4her.vercel.app/register",
+          "verifiedAt": "2026-12-18 04:00:52.385Z",
+          "expiresAt": "2026-12-20 04:00:52.385Z",
+          "deadline": "2027-01-05 00:00:00.000Z",
+          "eligibility": "Schoolgirls and female students from any country may participate.",
+          "costDetails": "Confirm current costs with the organizer.",
+          "presentationPending": false,
+          "seriesKey": "item:stavleak-public:https://ada4her.vercel.app/register"
+        },
+        {
+          "id": "4ub2ccs1kv1bp16",
+          "title": "Idea Monetization 2026–2027",
+          "city": "Almaty",
+          "officialUrl": "https://mi.1c-sapa.kz/",
+          "verifiedAt": "2026-12-18 04:00:52.385Z",
+          "expiresAt": "2026-12-20 04:00:52.385Z",
+          "deadline": "",
+          "eligibility": "School and college students in Kazakhstan aged 16–18.",
+          "costDetails": "Confirm current costs with the organizer.",
+          "presentationPending": false,
+          "seriesKey": "item:stavleak-public:https://mi.1c-sapa.kz/"
+        }
+      ]
+    },
+    {
+      "city": "Tokyo",
+      "country": "Japan",
+      "distinctExactCityCount": 1,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "bn1tehhey7svm66",
+          "title": "Tuesday Programming & IT Study Room (4th week of December)",
+          "city": "Tokyo",
+          "officialUrl": "https://hfs.connpass.com/event/411238/",
+          "verifiedAt": "2026-12-18 06:01:23.506Z",
+          "expiresAt": "2026-12-20 06:01:23.506Z",
+          "deadline": "",
+          "eligibility": "IT engineers and people aspiring to become IT engineers, including students. Do not miss a booked session without notifying the organizer.",
+          "costDetails": "Check the organizer for ticket prices, required tools and remaining places.",
+          "presentationPending": false,
+          "seriesKey": "recurring:connpass-calendar|hfs (connpass group)|japan|tokyo|workshops|毎週火曜にやってる!プログラミング&itなんでも勉強部屋"
+        }
+      ]
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "distinctExactCityCount": 3,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "nf3gb4x98fg5ulq",
+          "title": "AI for Non-Techies: Vibe Coding - Your Own App with Claude and ChatGPT",
+          "city": "Berlin",
+          "officialUrl": "https://www.meetup.com/ai-for-non-techies/events/317671553/",
+          "verifiedAt": "2026-12-18 06:45:48.857Z",
+          "expiresAt": "2026-12-20 06:45:48.857Z",
+          "deadline": "",
+          "eligibility": "People who are not developers and want to implement their own ideas, including people in back-office roles, team leadership or management. Programming knowledge is not required. Bring your laptop, which you will use throughout the evening, and a Claude or ChatGPT account if you have one. You are also welcome to bring an idea for a small tool for everyday use. Confirm enrollment, age, language and registration requirements with the organizer.",
+          "costDetails": "Confirm costs with the organizer.",
+          "presentationPending": false,
+          "seriesKey": "item:foundercal:https://foundercal.com/events/ai-for-non-techies-lets-go-vibe-coding-deine-eigene-app-mit-claude-and-chatgpt-317671553"
+        },
+        {
+          "id": "6jeva8w9e6gwj9i",
+          "title": "berlinCreators eLAB Workshop Evening",
+          "city": "Berlin",
+          "officialUrl": "https://www.meetup.com/elab-makerspace/events/317674435/",
+          "verifiedAt": "2026-12-18 06:45:48.857Z",
+          "expiresAt": "2026-12-20 06:45:48.857Z",
+          "deadline": "",
+          "eligibility": "Beginners and professionals are always welcome. Confirm enrollment, age, language and registration requirements with the organizer.",
+          "costDetails": "Confirm costs with the organizer.",
+          "presentationPending": false,
+          "seriesKey": "recurring:foundercal|berlincreators - your friendly makerspace (ehem. elab)|germany|berlin|workshops|berlincreators elab-werkstattabend"
+        },
+        {
+          "id": "mv0h34t1tpe1j4i",
+          "title": "Build with Codex: Deadline Manager",
+          "city": "Berlin",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec18-build-codex",
+          "verifiedAt": "2026-12-18 06:45:48.857Z",
+          "expiresAt": "2026-12-18 15:15:00.000Z",
+          "deadline": "",
+          "eligibility": "A hands-on workshop where TU Berlin students use ChatGPT to extract deadlines from course notices, verify them, and build a personal deadline manager in pairs. No coding experience needed. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "costDetails": "Confirm fees and remaining places on the registration page.",
+          "presentationPending": false,
+          "seriesKey": "item:hackathonmaxxing:luma:evt-E42FD19WaYXU4N5"
+        }
+      ]
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "distinctExactCityCount": 1,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "7gwl8rpwcy3fyl3",
+          "title": "Startup Agony Clinic",
+          "city": "London",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/london-jan12-startup-agony",
+          "verifiedAt": "2026-12-16 07:29:13.279Z",
+          "expiresAt": "2026-12-18 07:29:13.279Z",
+          "deadline": "",
+          "eligibility": "A monthly drop-in clinic where LSE Generate startups bring business challenges and get advice from entrepreneur Bonnie Chung, founder of Miso Tasty. Open to founders in the F&B space and other areas, with limited spaces for LSE students, alumni, and staff. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "costDetails": "Confirm fees and remaining places on the registration page.",
+          "presentationPending": false,
+          "seriesKey": "item:hackathonmaxxing:luma:evt-KD2p6BFutRBBRgo"
+        }
+      ]
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "distinctExactCityCount": 1,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "z8y2svxq5zc23cw",
+          "title": "AI x Finance Sciences Po Paris Hackathon",
+          "city": "Paris",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/paris-jan12-ai-finance",
+          "verifiedAt": "2026-12-16 07:23:46.020Z",
+          "expiresAt": "2026-12-18 07:23:46.020Z",
+          "deadline": "",
+          "eligibility": "A 2-day strategy sprint where students from top French business schools use AI as a co-pilot to rebrand a company, covering strategy, marketing and finance, and defend their recommendations before a jury. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "costDetails": "Confirm fees and remaining places on the registration page.",
+          "presentationPending": false,
+          "seriesKey": "item:hackathonmaxxing:luma:evt-sfUx1OnvzhzYtqw"
+        }
+      ]
+    },
+    {
+      "city": "Dublin",
+      "country": "Ireland",
+      "distinctExactCityCount": 2,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "73f0rd11qo1ex67",
+          "title": "Merch Hackathon",
+          "city": "Dublin",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/dublin-feb3-merch-hackathon",
+          "verifiedAt": "2026-12-18 06:30:42.241Z",
+          "expiresAt": "2026-12-20 06:30:42.241Z",
+          "deadline": "",
+          "eligibility": "Students design merch for a real client in one evening, pitch their concept, and the winner gets €200 and their design made. It is a hands-on design and pitching experience for anyone who draws or designs. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "costDetails": "Confirm fees and remaining places on the registration page.",
+          "presentationPending": false,
+          "seriesKey": "item:hackathonmaxxing:luma:evt-E7GL1T57v8RBB3H"
+        },
+        {
+          "id": "4sho5j3d2rmwfrk",
+          "title": "Multimodal Data Build Day Give(a)Go",
+          "city": "Dublin",
+          "officialUrl": "https://luma.com/multimodal-data",
+          "verifiedAt": "2026-12-18 06:30:42.241Z",
+          "expiresAt": "2026-12-20 06:30:42.241Z",
+          "deadline": "",
+          "eligibility": "Developers, data and ML engineers, technical founders, designers, students and anyone obsessed with building at the frontier and pushing models to their limits. Or bring your own idea. Bring a laptop and charger. Places are limited and registration needs approval. Please only apply if you can stay the full day. Confirm enrollment, age, language and registration requirements with the organizer.",
+          "costDetails": "The publisher lists free participation. Confirm availability and conditions.",
+          "presentationPending": false,
+          "seriesKey": "item:foundercal:https://foundercal.com/events/multimodal-data-build-day-give-a-go-tabN1u11KWk2BNK"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,196 @@
+{
+  "checkedAt": "2026-12-16T07:31:05.475Z",
+  "method": "Unauthenticated production API through the application catalog mapper and Local filter",
+  "results": [
+    {
+      "city": "Almaty",
+      "country": "Kazakhstan",
+      "exactCityCount": 2,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "xmig72unoxs8g9a",
+          "title": "ada4her Case Championship 2027 — кейс-чемпионат для девушек в Алматы",
+          "category": "Competitions",
+          "mode": "mixed",
+          "city": "Almaty",
+          "officialUrl": "https://ada4her.vercel.app/register",
+          "verifiedAt": "2026-12-16 07:29:24.009Z",
+          "expiresAt": "2026-12-18 07:29:24.009Z",
+          "startsAt": "2027-01-05 00:00:00.000Z",
+          "endsAt": "2027-01-20 00:00:00.000Z",
+          "deadline": "2027-01-05 00:00:00.000Z",
+          "eligibility": " Участвовать могут школьницы и студентки из любой страны",
+          "provider": "stavleak-public"
+        },
+        {
+          "id": "4ub2ccs1kv1bp16",
+          "title": "Idea Monetization 2026–2027",
+          "category": "Competitions",
+          "mode": "mixed",
+          "city": "Almaty",
+          "officialUrl": "https://mi.1c-sapa.kz/",
+          "verifiedAt": "2026-12-16 07:29:24.009Z",
+          "expiresAt": "2026-12-18 07:29:24.009Z",
+          "startsAt": "2026-10-24 00:00:00.000Z",
+          "endsAt": "2027-03-13 00:00:00.000Z",
+          "deadline": "",
+          "eligibility": "отайте мобильное приложение на базе 1С на конкурсе «Монетизация идей» 2026–2027 для школьников и студентов колледжей Казахстана 16–18 лет",
+          "provider": "stavleak-public"
+        }
+      ]
+    },
+    {
+      "city": "Tokyo",
+      "country": "Japan",
+      "exactCityCount": 2,
+      "otherLocalCount": 4,
+      "records": [
+        {
+          "id": "o0derluzw95135x",
+          "title": "Weekly Programming & IT Study Room (1st Week of January)",
+          "category": "Workshops",
+          "mode": "in-person",
+          "city": "Tokyo",
+          "officialUrl": "https://hfs.connpass.com/event/414139/",
+          "verifiedAt": "2026-12-16 07:20:33.755Z",
+          "expiresAt": "2026-12-18 07:20:33.755Z",
+          "startsAt": "2027-01-05 10:00:00.000Z",
+          "endsAt": "2027-01-05 13:00:00.000Z",
+          "deadline": "",
+          "eligibility": "~22:00 | 自習タイム | 途中退場OK！ ## ■参加資格 * 無断欠席しない人 * ITエンジニアまたはITエンジニアを目指す人（学生さんも歓迎） * ##### eLVオフィシャルサイト、またイベント告知サイトなどへの掲載目的として勉強会、交流会風景の撮影を行わせて頂いております",
+          "provider": "connpass-calendar"
+        },
+        {
+          "id": "bn1tehhey7svm66",
+          "title": "Weekly Programming & IT Study Room (4th Week of December)",
+          "category": "Workshops",
+          "mode": "in-person",
+          "city": "Tokyo",
+          "officialUrl": "https://hfs.connpass.com/event/411238/",
+          "verifiedAt": "2026-12-16 07:20:33.755Z",
+          "expiresAt": "2026-12-18 07:20:33.755Z",
+          "startsAt": "2026-12-22 10:00:00.000Z",
+          "endsAt": "2026-12-22 13:00:00.000Z",
+          "deadline": "",
+          "eligibility": "~22:00 | 自習タイム | 途中退場OK！ ## ■参加資格 * 無断欠席しない人 * ITエンジニアまたはITエンジニアを目指す人（学生さんも歓迎） * ##### eLVオフィシャルサイト、またイベント告知サイトなどへの掲載目的として勉強会、交流会風景の撮影を行わせて頂いております",
+          "provider": "connpass-calendar"
+        }
+      ]
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "exactCityCount": 2,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "mv0h34t1tpe1j4i",
+          "title": "Build with Codex: Deadline Manager",
+          "category": "Workshops",
+          "mode": "in-person",
+          "city": "Berlin",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec18-build-codex",
+          "verifiedAt": "2026-12-16 07:19:46.357Z",
+          "expiresAt": "2026-12-18 07:19:46.357Z",
+          "startsAt": "2026-12-18 15:15:00.000Z",
+          "endsAt": "2026-12-18 16:45:00.000Z",
+          "deadline": "",
+          "eligibility": "The source describes student or beginner participation. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "provider": "hackathonmaxxing"
+        },
+        {
+          "id": "lbq3jdkh5vhhz0n",
+          "title": "Hands-on Workshop: Build Your First AI App on AWS",
+          "category": "Workshops",
+          "mode": "in-person",
+          "city": "Berlin",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/berlin-dec16-hands-workshop",
+          "verifiedAt": "2026-12-16 07:19:46.357Z",
+          "expiresAt": "2026-12-16 17:00:00.000Z",
+          "startsAt": "2026-12-16 17:00:00.000Z",
+          "endsAt": "2026-12-16 20:00:00.000Z",
+          "deadline": "",
+          "eligibility": "The source describes student or beginner participation. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "provider": "hackathonmaxxing"
+        }
+      ]
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "exactCityCount": 2,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "icheqng499cww37",
+          "title": "kickoff(): hack, demo, play FC27 at Fulham’s Craven Cottage",
+          "category": "Hackathons",
+          "mode": "in-person",
+          "city": "London",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/london-dec17-kickoff-hack",
+          "verifiedAt": "2026-12-16 07:29:13.279Z",
+          "expiresAt": "2026-12-17 13:00:00.000Z",
+          "startsAt": "2026-12-17 13:00:00.000Z",
+          "endsAt": "2026-12-17 21:00:00.000Z",
+          "deadline": "",
+          "eligibility": "ClickHouse takes over Fulham's Craven Cottage for an afternoon of building matchday tech with partners, followed by an EA Sports FC 27 knockout between tech companies. All levels welcome, with mentoring and prizes for each challenge. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "provider": "hackathonmaxxing"
+        },
+        {
+          "id": "7gwl8rpwcy3fyl3",
+          "title": "Startup Agony Clinic",
+          "category": "Workshops",
+          "mode": "in-person",
+          "city": "London",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/london-jan12-startup-agony",
+          "verifiedAt": "2026-12-16 07:29:13.279Z",
+          "expiresAt": "2026-12-18 07:29:13.279Z",
+          "startsAt": "2027-01-12 12:30:00.000Z",
+          "endsAt": "2027-01-12 14:00:00.000Z",
+          "deadline": "",
+          "eligibility": "A monthly drop-in clinic where LSE Generate startups bring business challenges and get advice from entrepreneur Bonnie Chung, founder of Miso Tasty. Open to founders in the F&B space and other areas, with limited spaces for LSE students, alumni, and staff. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "provider": "hackathonmaxxing"
+        }
+      ]
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "exactCityCount": 2,
+      "otherLocalCount": 0,
+      "records": [
+        {
+          "id": "z8y2svxq5zc23cw",
+          "title": "AI x Finance Sciences Po Paris Hackathon",
+          "category": "Hackathons",
+          "mode": "in-person",
+          "city": "Paris",
+          "officialUrl": "https://www.hackathonmaxxing.com/event/paris-jan12-ai-finance",
+          "verifiedAt": "2026-12-16 07:23:46.020Z",
+          "expiresAt": "2026-12-18 07:23:46.020Z",
+          "startsAt": "2027-01-12 08:00:00.000Z",
+          "endsAt": "2027-01-13 19:00:00.000Z",
+          "deadline": "",
+          "eligibility": "A 2-day strategy sprint where students from top French business schools use AI as a co-pilot to rebrand a company, covering strategy, marketing and finance, and defend their recommendations before a jury. Confirm age, enrollment, registration and guardian-consent requirements with the organizer.",
+          "provider": "hackathonmaxxing"
+        },
+        {
+          "id": "r6wtd7rq2tgl78d",
+          "title": "The Whimsical Thaumatrope",
+          "category": "Workshops",
+          "mode": "in-person",
+          "city": "Paris",
+          "officialUrl": "https://openagenda.com/echosciences/events/le-thaumatrope-farfelu",
+          "verifiedAt": "2026-12-16 07:23:46.020Z",
+          "expiresAt": "2026-12-17 15:00:00.000Z",
+          "startsAt": "2026-12-08 13:00:00.000Z",
+          "endsAt": "2026-12-17 15:00:00.000Z",
+          "deadline": "",
+          "eligibility": "Minimum age reported: 12. Student eligibility and registration availability are not confirmed; check the event page.",
+          "provider": "openagenda-public"
+        }
+      ]
+    }
+  ]
+}

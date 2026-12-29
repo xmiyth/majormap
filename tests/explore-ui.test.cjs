@@ -7,6 +7,8 @@ global.IS_REACT_ACT_ENVIRONMENT = true;
 global.requestAnimationFrame = fn => { fn(); return 1; };
 const original = Module._load;
 Module._load = function(request, parent, isMain) {
+  if (request.endsWith('/MatchRing')) return { MatchRing: 'MatchRing' };
+  if (request.endsWith('/useReducedMotion')) return { useReducedMotion: () => true };
   if (request.endsWith('/MotionPressable')) return { MotionPressable: 'Pressable' };
   if (request === 'react-native') return { FlatList: ({ data, renderItem, ListHeaderComponent, ListEmptyComponent, keyExtractor }) => React.createElement('FlatList', null, ListHeaderComponent, data.length ? data.map(item => React.createElement(React.Fragment, { key: keyExtractor(item) }, renderItem({ item }))) : ListEmptyComponent), View: 'View', Text: 'Text', Pressable: 'Pressable', ScrollView: 'ScrollView', Modal: 'Modal', StyleSheet: { create: value => value, hairlineWidth: 1 }, Alert: { alert() {} } };
   if (request.endsWith('/MotionReveal')) return { MotionReveal: ({ children }) => children };
@@ -45,9 +47,10 @@ test('engineering direction cards open real pages and related fields remain navi
   const props = { selected: majors.find(m => m.id === 'engineering'), setSelected: m => opened = m, onClose() {}, savedIds: [], onToggleSave() {}, isSignedIn: false, communityMembers: [], attempts: [], hasAssessment: false, reviewed: false, error: '', onReviewed: async () => {}, onTryMajor() {}, onTryLessons() {} };
   try {
     await act(async () => { renderer = create(React.createElement(MajorDetail, props)); });
-    const direction = buttons(renderer).find(b => b.props.accessibilityLabel === 'Explore Chemical Engineering');
+    const direction = buttons(renderer).find(b => b.props.accessibilityLabel === 'Explore specialization: Chemical Engineering');
     assert.ok(direction);
     await act(async () => direction.props.onPress());
+    await act(async () => buttons(renderer).find(b => text(b) === 'Open Chemical Engineering').props.onPress());
     assert.equal(opened.id, 'chemical-engineering');
     await act(async () => renderer.update(React.createElement(MajorDetail, { ...props, selected: opened })));
     assert.ok(buttons(renderer).some(b => b.props.accessibilityLabel === 'Explore Food Science'));
@@ -62,10 +65,13 @@ test('CS offers one Try This Major entry instead of two competing experiences', 
   const props = { selected: cs, setSelected() {}, onClose() {}, savedIds: [], onToggleSave() {}, isSignedIn: false, communityMembers: [], attempts: [], hasAssessment: false, reviewed: false, error: '', onReviewed: async () => {}, onTryMajor: m => opened = m };
   try {
     await act(async () => { renderer = create(React.createElement(MajorDetail, props)); });
-    const entries = buttons(renderer).filter(b => text(b) === 'Try This Major');
+    const entries = buttons(renderer).filter(b => text(b) === 'Start activity');
     assert.equal(entries.length, 1);
     assert.ok(!buttons(renderer).some(b => text(b) === 'Explore CS lessons'));
     await act(async () => entries[0].props.onPress()); assert.equal(opened.id, 'cs');
+    opened = null;
+    await act(async () => buttons(renderer).find(b => text(b) === 'Try the project').props.onPress());
+    assert.equal(opened.id, 'cs', 'The preparation shortcut opens the same activity');
   } finally { await act(async () => renderer?.unmount()); }
 });
 

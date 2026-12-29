@@ -30,7 +30,7 @@ function study(row,now){
   if(/\bwinners?\b/i.test(row.official_url))return null;
   if(row.region==='international' && /(?:residents?|citizens?) (?:of .{1,30} )?only|open exclusively|US-only/i.test(row.description))return null;
   var urlYear=(row.official_url.match(/\b20\d{2}\b/) || [])[0];if(urlYear && Number(urlYear)<new Date(now).getUTCFullYear())return null;
-  result.category=row.category==='scholarship'?'Scholarships':row.category==='research'?'Research':/hackathon/i.test(row.name)?'Hackathons':'Competitions';
+  result.category=/summer (?:school|program|academy|camp|institute)/i.test(row.name)?'Summer programs':row.category==='scholarship'?'Scholarships':row.category==='research'?'Research':/hackathon/i.test(row.name)?'Hackathons':'Competitions';
   result.mode={online:'online',in_person:'in-person',hybrid:'mixed'}[row.format];if(!result.mode)return null;
   result.scope=row.region==='international'?'global':'local';
   result.aggregatorMeta.locality=result.scope==='global'?'global':'country';
@@ -75,7 +75,7 @@ function science(row,now){
   if(row.promotion_time && row.promotion_time.value==='NEVER')return null;
   if(!(row.audience || []).some(function(a){return a.value===113 || /13.*17/.test(a.label || '');}))return null;
   if(row.limited_to || row.specific_audience)return null;
-  if(row.end && Number(row.end)<=now)return null;
+  if(row.end && (!isFinite(Number(row.end))||Number(row.end)<=now))return null;
   var result=base('scistarter',String(row.id),row.name,row.presenter || 'Listed by SciStarter',row.description,row.signup_url || row.url,now);if(!result || !text(row.task))return null;
   if(row.entirely_online===true && row.location_type && row.location_type.value==='ANY'){
     if(row.country || row.city)return null;result.scope='global';result.mode='online';
@@ -83,6 +83,7 @@ function science(row,now){
     if(row.entirely_online || !/^[A-Z]{2}$/.test(row.country || '') || !text(row.city,100))return null;
     result.scope='local';result.mode='in-person';result.city=text(row.city,100);result.aggregatorMeta.locality='city';result.aggregatorMeta.countryCode=row.country;
   }
+  if(row.end){result.endsAt=new Date(Number(row.end)).toISOString();result.expiresAt=new Date(Math.min(Number(row.end),Date.parse(result.expiresAt))).toISOString();}
   result.category=/volunteer/i.test(row.description+' '+row.task)?'Volunteering':'Research';
   result.eligibility='The project lists ages 13–17 among its audiences. Check supervision, consent and any account requirements before joining.';
   result.costDetails='Confirm equipment and participation costs on the project page.';
@@ -100,9 +101,9 @@ function ingest(app,bundle,source,now){
     var data=convert(bundle.provider,row,now);if(!data){result.rejected++;return;}
     var record=app.findRecordsByFilter('opportunities','sourceId = {:id} || officialUrl = {:url}','',1,0,{id:data.sourceId,url:data.officialUrl})[0];
     if(record && record.getString('source')!=='majormap-aggregator'){result.preserved++;return;}
-    record=record || new Record(app.findCollectionByNameOrId('opportunities'));
     data.aggregatorMeta.sourceId=source.id;
     require('./opportunity-presentation.js').apply(data,bundle.presentations,record);
+    record=record || new Record(app.findCollectionByNameOrId('opportunities'));
     Object.keys(data).forEach(function(k){record.set(k,data[k]);});
     record.set('urlKey',$security.sha256(policy.canonical(data.officialUrl)));record.set('dedupeKey',$security.sha256(data.sourceId));
     record.set('verifiedAt',new Date(now).toISOString());record.set('importedAt',new Date(now).toISOString());app.save(record);result.published++;

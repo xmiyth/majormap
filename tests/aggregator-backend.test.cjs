@@ -5,22 +5,65 @@ const path = require('node:path');
 const {spawn,execFileSync} = require('node:child_process');
 const {randomBytes,createHash} = require('node:crypto');
 
-test('isolated PocketBase: leases, shared publication, deduplication, expiry, permissions and budgets', {timeout:60000}, async () => {
+test('isolated PocketBase: leases, shared publication, deduplication, expiry, permissions and budgets', {timeout:process.env.DISCOVERY_LOAD?300000:90000}, async () => {
   const binary=path.resolve('pocketbase.exe');
   if (!fs.existsSync(binary)) throw Error('This integration test requires pocketbase.exe at the repository root.');
   const root=path.resolve('.expo/aggregator-integration-'+Date.now());fs.mkdirSync(root,{recursive:true});
   const migrations=path.join(root,'pb_migrations'),hooks=path.join(root,'pb_hooks');
   fs.mkdirSync(migrations);fs.mkdirSync(hooks);
+  fs.cpSync('workers/opportunity-aggregator/src',path.join(root,'workers/opportunity-aggregator/src'),{recursive:true});
+  // Stub only the external provider boundary in the disposable Node process.
+  // Each invocation still uses the production stage machine, converters and lease.
+  const runnerPath=path.join(root,'workers/opportunity-aggregator/src/runner.mjs');
+  function fixtureFetch(){
+    const {job}=JSON.parse(process.env.DISCOVERY_INPUT);
+    const {country,city}=job.location||{};
+    const slug=city?.toLowerCase().replaceAll(' ','-');
+    return async url=>{
+      const u=new URL(url);
+      if(u.hostname!=='www.hackathonmaxxing.com'||u.pathname!=='/'+slug+'.json')return new Response('',{status:404});
+      const topics=job.blocked?Array.from({length:16},(_,i)=>'Direct'+i):['Robotics',job.coverage===1?'Chemistry':'Coding'];
+      const events=topics.map(topic=>({
+        id:'auto-'+topic,title:'Student '+topic+' Workshop',country,city:slug,organizer:'Student Center',venue:'Main campus',
+        mode:'in-person',status:'upcoming',start:'2099-01-02T12:00:00Z',end:'2099-01-02T16:00:00Z',
+        summary:'Students build practical projects together and get feedback in a hands-on workshop.',
+        page_url:'https://www.hackathonmaxxing.com/event/auto-'+topic.toLowerCase()
+      }));
+      return Response.json({city:{name:city,slug,country,status:'live'},last_refresh:new Date().toISOString(),events});
+    };
+  }
+  fs.writeFileSync(runnerPath,'globalThis.fetch=('+fixtureFetch.toString()+')();\n'+fs.readFileSync(runnerPath,'utf8'));
+  fs.copyFileSync('pb_hooks/discovery-runner.js',path.join(hooks,'discovery-runner.js'));
   for(const file of fs.readdirSync('pb_migrations'))if(file.endsWith('.js'))fs.copyFileSync(path.join('pb_migrations',file),path.join(migrations,file));
-  for(const file of ['opportunity-presentation.js','opportunity-geo.js','aggregator-policy.js','aggregator-service.js','discovery-queue.js','licensed-events.js','student-relevance.js','student-jobs.js','student-catalogs.js','local-events.js','brave-budget.js','syndicated-events.js','opportunity-aggregator.pb.js'])fs.copyFileSync(path.join('pb_hooks',file),path.join(hooks,file));
+  for(const file of ['direct-feeds.js','hack-club.js','source-availability.js','youth-programs.js','public-event-feed.js','opportunity-series.js','opportunity-presentation.js','opportunity-geo.js','aggregator-policy.js','aggregator-service.js','discovery-queue.js','licensed-events.js','student-relevance.js','student-jobs.js','student-catalogs.js','local-events.js','brave-budget.js','syndicated-events.js','opportunity-aggregator.pb.js'])fs.copyFileSync(path.join('pb_hooks',file),path.join(hooks,file));
   fs.writeFileSync(path.join(hooks,'test-backfill.pb.js'),"routerAdd('POST','/test/backfill',function(e){require(__hooks+'/discovery-queue.js').backfill(e.app);return e.json(200,{ok:true});},$apis.requireAuth('_superusers'));\n");
+  fs.writeFileSync(path.join(hooks,'test-maintenance.pb.js'),"routerAdd('POST','/test/maintenance',function(e){require(__hooks+'/aggregator-service.js').maintenance(e.app);return e.json(200,{ok:true});},$apis.requireAuth('_superusers'));\n");
+  // Only the disposable test server exposes this authenticated clock.
+  fs.writeFileSync(path.join(hooks,'test-direct.pb.js'),`routerAdd('POST','/test/direct',function(e){
+    var d=require(__hooks+'/direct-feeds.js'),now=Date.now(),body=e.requestInfo().body;
+    if(body.sample){
+      var cities=[],begin=Date.now();
+      for(var i=0;i<Number(body.sample);i++){
+        var t=now+i*60000,c=d.claim(e.app,t);if(!c)break;
+        if(c.job.location)cities.push(c.job.location.city);
+        d.finish(e.app,c,{records:[],status:'checked',feeds:{local:{provider:'hackathonmaxxing',records:[],status:'checked'}}},t+30);
+      }
+      return e.json(200,{cities:cities,ms:Date.now()-begin});
+    }
+    return e.json(200,{result:d.tick(e.app)||null});
+  },$apis.requireAuth('_superusers'));`);
   const flags=['--dir='+path.join(root,'pb_data'),'--migrationsDir='+migrations,'--hooksDir='+hooks];
   execFileSync(binary,['migrate','up',...flags],{stdio:'pipe'});
   const password=randomBytes(24).toString('hex'),secret=randomBytes(32).toString('hex');
   execFileSync(binary,['superuser','upsert','aggregator-test@example.com',password,...flags],{stdio:'pipe'});
-  const server=spawn(binary,['serve','--http=127.0.0.1:18097',...flags],{env:{...process.env,AGGREGATOR_SECRET:secret},stdio:['ignore','pipe','pipe']});
+  // The persistence suite also starts PocketBase in parallel.
+  const socket=require('node:net').createServer();
+  await new Promise((resolve,reject)=>socket.once('error',reject).listen(0,'127.0.0.1',resolve));
+  const address='127.0.0.1:'+socket.address().port;
+  await new Promise(resolve=>socket.close(resolve));
+  const server=spawn(binary,['serve','--http='+address,...flags],{env:{...process.env,MAJORMAP_NODE:process.execPath,AGGREGATOR_SECRET:secret},windowsHide:true,stdio:['ignore','pipe','pipe']});
   let logs='';server.stdout.on('data',d=>logs+=d);server.stderr.on('data',d=>logs+=d);
-  const base='http://127.0.0.1:18097';let token='';
+  const base='http://'+address;let token='';
   async function request(url,method='GET',body,auth=true){
     const response=await fetch(base+url,{method,headers:{'Content-Type':'application/json',...(auth?{Authorization:token}:{})},body:body?JSON.stringify(body):undefined});
     const data=await response.json();if(!response.ok)throw Error(response.status+' '+JSON.stringify(data));return data;
@@ -39,6 +82,7 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const url='https://organizer.example.org/events/one';
     const config={kind:'event',country:'Nepal',city:'Kathmandu',scope:'local',language:'en',locationTerms:['Kathmandu'],permissionNotes:'Fixture explicit permission',permittedPrefix:'https://organizer.example.org/events/',trustedOfficial:true,officialHosts:['organizer.example.org']};
     const source=await create('opportunity_sources',{url,urlKey:createHash('sha256').update(url).digest('hex'),status:'approved',config});
+    assert.equal((await rpc('claim',{discoveryEnabled:true,urgentOnly:true})).reason,'no-urgent-location','intermediate ticks leave due background jobs alone');
     const item={title:'Student challenge',organizer:'University',description:'Build a useful project.',eligibility:'Students aged 16 and above.',activities:['Build a prototype.'],costDetails:'Free registration.',cost:'free',category:'Hackathons',mode:'in-person',officialUrl:url,deadline:'2099-12-20T18:00:00Z',startsAt:null,endsAt:null,evidence:{title:'Student challenge',organizer:'University',description:'Build a useful project.',eligibility:'Students aged 16 and above.',costDetails:'Free registration.',mode:'In-person event.',location:'Hosted in Kathmandu.',availability:'Registration open.'}};
     const page={url,applicationCheckedUrl:url,text:[...Object.values(item.evidence),...item.activities,item.deadline].join(' '),links:[]};
     const job=(await rpc('claim')).job;assert.equal(job.source.id,source.id);assert.equal(job.allowAI,true);
@@ -49,8 +93,11 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const saved=publicFeed.items[0];assert.equal(saved.country,'Nepal');assert.equal(saved.aggregatorMeta.activities[0],'Build a prototype.');
     const after=await request(records+'opportunity_sources/records/'+source.id);assert.ok(Date.parse(after.nextRunAt)>Date.now()+43000000);
     assert.equal((await rpc('claim')).reason,'nothing-due');
+    const aiBeforeCached=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "budget"'))).items[0].value.ai;
     await update('opportunity_sources',source.id,{nextRunAt:''});
-    const again=(await rpc('claim')).job;await rpc('complete',{token:again.token,page,item,hash:'hash1'});
+    const again=(await rpc('claim')).job;await rpc('complete',{token:again.token,page,item,hash:'hash1',aiAttempts:0});
+    assert.equal((await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "budget"'))).items[0].value.ai,aiBeforeCached,'unchanged cached work releases only its unused AI reservation');
+    await assert.rejects(rpc('complete',{token:again.token,page,item,hash:'hash1',aiAttempts:0}),/400/,'completed leases cannot release reservations twice');
     assert.equal((await request(records+'opportunities/records','GET',undefined,false)).items.length,1);
     await update('opportunity_sources',source.id,{nextRunAt:''});
     const invalid=(await rpc('claim')).job;
@@ -78,7 +125,14 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const users=[];
     for(let i=0;i<locations.length;i++)users.push(await create('users',{...account,username:'discovery'+i,email:'discovery'+i+'@example.com',opportunityPreferences:locations[i]}));
     await create('users',{...account,username:'discoveryduplicate',email:'duplicate@example.com',opportunityPreferences:locations[0]});
-    const locationQueue=async()=>(await request(records+'opportunity_pipeline_state/records?perPage=100&filter='+encodeURIComponent('key ~ "discovery-location:"'))).items;
+    const locationQueue=async()=>{
+      const rows=[];
+      for(let page=1;;page++){
+        const data=await request(records+'opportunity_pipeline_state/records?perPage=500&sort=id&page='+page+'&filter='+encodeURIComponent('key ~ "discovery-location:"'));
+        rows.push(...data.items);
+        if(page>=data.totalPages)return rows;
+      }
+    };
     assert.equal((await locationQueue()).length,3,'same location must share one job');
     assert.equal((await request('/test/backfill','POST',{})).ok,true,'first backfill initializes a nullable state field');
     assert.equal((await locationQueue()).length,3,'backfill reuses location jobs');
@@ -101,6 +155,10 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const completion=await rpc('complete',{token:secondDiscovery.token,links:[shared],diagnostics:['fixture'],licensed:{provider:'openagenda-public',license:'Open License v1.0',country:secondDiscovery.location.country,countryCode:testCode,records:[licensedRow]}});
     assert.equal(completion.published,1);
     const published=(await request(records+'opportunities/records?filter='+encodeURIComponent('sourceId = "openagenda:123456"'),'GET',undefined,false)).items[0];
+    const coverageState=(await locationQueue()).find(r=>r.value.city===secondDiscovery.location.city && r.value.country===secondDiscovery.location.country).value;
+    assert.equal(coverageState.coverage,0,'a different city cannot satisfy exact-city coverage');
+    assert.equal(coverageState.target,20);
+    assert.ok(coverageState.nextRunAt-coverageState.lastCheckedAt>=43200000 && coverageState.nextRunAt-coverageState.lastCheckedAt<=86400000);
     assert.equal(published.category,'Hackathons');assert.equal(published.cost,'unknown');assert.equal(published.country,secondDiscovery.location.country);
     assert.match(published.aggregatorMeta.attribution,/Open Licence v1.0/);
     const reused=(await request(records+'opportunity_sources/records/'+discovered[0].id));
@@ -114,18 +172,175 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     assert.equal(studentResult.published,1);
     const actualStudent=(await request(records+'opportunities/records?filter='+encodeURIComponent('aggregatorMeta.provider = "himalayas"'),'GET',undefined,false)).items[0];
     assert.equal(actualStudent.officialUrl,studentRow.applicationLink);assert.equal(actualStudent.mode,'online');assert.equal(actualStudent.city,'');assert.equal(actualStudent.category,'Internships');
+    // Finish any remaining new profile first. Their random record IDs must
+    // not affect which fixture is next when several locations were saved.
+    for(let i=0;i<4;i++){
+      const next=await rpc('claim',{discoveryEnabled:true,urgentOnly:true});
+      if(!next.job)break;
+      await rpc('complete',{token:next.job.token,diagnostics:['fixture']});
+    }
     await create('opportunity_pipeline_state',{key:'discovery-location:local-adapter-fixture',value:{country:'Germany',city:'Berlin',nextRunAt:-1,attempts:0,status:'queued'}});
     const localJob=(await rpc('claim',{discoveryEnabled:true})).job;
     assert.equal(localJob.location.city,'Berlin');
-    const localResult=await rpc('complete',{token:localJob.token,localListings:{provider:'hackathonmaxxing',status:'checked',city:{name:'Berlin',slug:'berlin',country:'Germany'},updatedAt:new Date().toISOString(),records:[{id:'fixture:local',title:'Student workshop',summary:'Students build practical projects together and get feedback in a hands-on workshop.',organizer:'Fixture organizer',city:'berlin',country:'Germany',mode:'in-person',status:'upcoming',venue:'Fixture campus',start:'2099-01-01T10:00:00Z',end:'2099-01-01T12:00:00Z',page_url:'https://www.hackathonmaxxing.com/event/fixture-local'}]}});
+    const duplicateUrl='https://foundercal.com/events/fixture-local';
+    const duplicateEvent={'@id':duplicateUrl,name:'Student practical coding workshop',description:'Students can register to build practical projects together and get feedback in a hands-on workshop.',organizer:{name:'Fixture organizer from another feed'},url:'https://organizer.example.org/same-event',startDate:'2099-01-01T10:00:00Z',endDate:'2099-01-01T12:00:00Z',eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',location:{address:{addressCountry:'DE',addressLocality:'Berlin',streetAddress:'Fixture campus, Berlin'}}};
+    const localResult=await rpc('complete',{token:localJob.token,localListings:{provider:'hackathonmaxxing',status:'checked',city:{name:'Berlin',slug:'berlin',country:'Germany'},updatedAt:new Date().toISOString(),records:[{id:'fixture:local',title:'Student practical coding workshop',summary:'Students build practical projects together and get feedback in a hands-on workshop.',organizer:'Fixture organizer',city:'berlin',country:'Germany',mode:'in-person',status:'upcoming',venue:'Fixture campus',start:'2099-01-01T10:00:00Z',end:'2099-01-01T12:00:00Z',page_url:'https://www.hackathonmaxxing.com/event/fixture-local'}]},publicListings:{provider:'foundercal',status:'checked',country:'Germany',city:'Berlin',countryCode:'DE',records:[{sourceUrl:duplicateUrl,event:duplicateEvent}]}});
     assert.equal(localResult.published,1);
+    assert.equal(localResult.preserved,1,'the same source-described event from another feed must not create a second publication');
     const localRecord=(await request(records+'opportunities/records?filter='+encodeURIComponent('sourceId = "hackathonmaxxing:fixture:local"'),'GET',undefined,false)).items[0];
     assert.equal(localRecord.city,'Berlin');assert.equal(localRecord.scope,'local');assert.equal(localRecord.deadline,'');
+    // Exercise real Goja/V8 cleanup parity rather than only ASCII fixture hashes.
+    const displayFixture={description:'**Students build** C# projects. &amp;gt; #coding #somosBHS #学生 Session ６１',eligibility:'Students welcome. Bring a laptop.'};
+    await update('opportunities',localRecord.id,{...displayFixture,aggregatorMeta:{...localRecord.aggregatorMeta,originalText:{...localRecord.aggregatorMeta.originalText,...displayFixture}}});
+    // Display-only backfill is lease-bound, preserves verification freshness and original facts.
+    const displayJob=(await rpc('claim',{presentationOnly:true})).job;
+    assert.equal(displayJob.type,'presentation');
+    const display=require('../pb_hooks/opportunity-presentation.js');
+    const beforeDisplay=await Promise.all(displayJob.items.map(r=>request(records+'opportunities/records/'+r.id)));
+    const translations=displayJob.items.map(r=>({version:2,sourceId:r.sourceId,hash:createHash('sha256').update(display.input(r)).digest('hex'),language:'en',fields:display.fields(r)}));
+    const displayDone=await rpc('complete',{token:displayJob.token,displayUpdates:translations});
+    assert.equal(displayDone.status,'presentation-updated');assert.equal(displayDone.updated,displayJob.items.length);
+    for(const before of beforeDisplay){const after=await request(records+'opportunities/records/'+before.id);assert.equal(after.verifiedAt,before.verifiedAt);assert.equal(after.expiresAt,before.expiresAt);assert.equal(after.officialUrl,before.officialUrl);assert.equal(after.aggregatorMeta.presentation.version,2);assert.ok(after.aggregatorMeta.originalText.eligibility);}
+    const full=await request(records+'opportunities/records/'+localRecord.id);
+    const meta=structuredClone(full.aggregatorMeta);
+    meta.presentationPending=true;
+    for(const key of ['verification','nextStep','costDetails'])delete meta.presentation.fields[key];
+    await update('opportunities',full.id,{aggregatorMeta:meta});
+    await request('/test/maintenance','POST',{});
+    const repaired=await request(records+'opportunities/records/'+localRecord.id);
+    assert.equal(repaired.aggregatorMeta.presentationPending,false);
+    assert.deepEqual(repaired.aggregatorMeta.presentation.fields,full.aggregatorMeta.presentation.fields);
+    assert.equal(repaired.verifiedAt,full.verifiedAt);assert.equal(repaired.expiresAt,full.expiresAt);
+    // Run the real private subprocess without external services. Simulate an
+    // interrupted scheduler just after its single inference was reserved.
+    const uncached=structuredClone(repaired.aggregatorMeta);
+    delete uncached.presentation;uncached.presentationPending=true;
+    await update('opportunities',full.id,{aggregatorMeta:uncached});
+    const batch=await rpc('claim',{presentationOnly:true,staged:true,batch:true});
+    const staged=batch.job;
+    assert.equal(staged.type,'presentation');
+    assert.equal(staged.items,undefined);
+    const step=batch.next;
+    assert.equal(step.stages,1);
+    assert.equal(step.ai.max_completion_tokens,4000);
+    await assert.rejects(rpc('step',{nonce:staged.nonce}),/400/);
+    const lease=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "lease"'))).items[0];
+    assert.equal(lease.value.runner.aiAttempts,1);
+    assert.ok(lease.value.runner.checkpoint);
+    lease.value.runner.touched=Date.now()-151000;
+    await update('opportunity_pipeline_state',lease.id,{value:lease.value});
+    const resumed=(await rpc('claim',{staged:true,urgentOnly:true})).job;
+    assert.equal(resumed.resumed,true);
+    await assert.rejects(rpc('step',{nonce:step.nonce}),/400/);
+    const done=await rpc('step',{nonce:resumed.nonce,answer:null});
+    assert.equal(done.status,'presentation-updated');
+    assert.equal((await request(records+'opportunities/records/'+full.id)).aggregatorMeta.presentationPending,true);
+    await assert.rejects(rpc('step',{nonce:resumed.nonce}),/400/);
+    // A normal preference update must outrank historical jobs even with no AI left.
     budget=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "budget"'))).items[0];
-    await update('opportunity_pipeline_state',budget.id,{value:{...budget.value,discovery:12}});
+    await update('opportunity_pipeline_state',budget.id,{value:{...budget.value,ai:16}});
+    for(let i=0;i<101;i++)await create('opportunity_pipeline_state',{key:'discovery-location:historical-'+i,value:{country:'Fixture country',city:'Old city '+i,nextRunAt:-1000,attempts:0,status:'queued'}});
+    const newPlace={country:'South Korea',city:'Previously unseen fixture city'};
+    await update('users',users[0].id,{opportunityPreferences:newPlace});
+    const automatic=(await rpc('claim',{discoveryEnabled:true,presentationEnabled:true})).job;
+    assert.deepEqual(automatic.location,newPlace);assert.equal(automatic.allowAI,false);assert.equal(automatic.allowPresentationAI,false);
+    const youthRow={uidKey:'PRGUIDNV123',title:'2027 Drone Class(중고등)',status:'IXVNV00002',scopeList:'DIVNVSCLNV003000',applyStartDate:'2020-01-01',applyEndDate:'2099-01-08',centerName:'Fixture youth center',price:40000,address:'가상시 예제로 123',plans:[{startDate:'2099-01-14',endDate:'2099-01-28',rcpStartDate:'2020-01-01',rcpEndDate:'2099-01-08',statusCode:'IXVNV00002',availCnt:10}]};
+    const automaticDone=await rpc('complete',{token:automatic.token,youthListings:{provider:'youthnavi',status:'checked',...newPlace,countryCode:'KR',cityAliases:['가상시'],records:[youthRow,{...youthRow,uidKey:'PRGUIDNV124',title:'2027 Drone Class(초등)'},{...youthRow,uidKey:'PRGUIDNV125',title:'2027 AI 드론 크리에이터(중고등)'}]}});
+    assert.equal(automaticDone.published,2,'grade cohorts count once');
+    const automaticState=(await locationQueue()).find(r=>r.value.city===newPlace.city).value;
+    assert.equal(automaticState.coverage,2);assert.equal(automaticState.discoveryRevision,4);assert.equal(automaticState.nextRunAt-automaticState.lastCheckedAt,64800000);
+    await update('users',users[0].id,{opportunityPreferences:newPlace});
+    assert.equal((await locationQueue()).find(r=>r.value.city===newPlace.city).value.nextRunAt,automaticState.nextRunAt,'profile resaves preserve refresh schedule');
+    // Expire a record in the isolated database. No resave or queue mutation.
+    const expired=(await request(records+'opportunities/records?filter='+encodeURIComponent('sourceId = "youthnavi:PRGUIDNV125"'))).items[0];
+    assert(automaticState.coverageIds.includes(expired.id));
+    await update('opportunities',expired.id,{expiresAt:'2000-01-01T00:00:00Z'});
+    // A backlog of first-time cities must leave turns for expired coverage.
+    const fresh={country:'Fixture country',city:'Cold backlog'};
+    await update('users',users[1].id,{opportunityPreferences:fresh});
+    const refillBudget=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "budget"'))).items[0];
+    await update('opportunity_pipeline_state',refillBudget.id,{value:{...refillBudget.value,discovery:3}});
+    const refill=(await rpc('claim',{discoveryEnabled:true,urgentOnly:true})).job;
+    assert.deepEqual(refill.location,newPlace);assert.equal(refill.coverage,1);
+    assert(!refill.knownEvents.includes(expired.officialUrl));
+    const replacement={...youthRow,uidKey:'PRGUIDNV126',title:'2027 Robot Workshop(중고등)'};
+    await rpc('complete',{token:refill.token,youthListings:{provider:'youthnavi',status:'checked',...newPlace,countryCode:'KR',cityAliases:['가상시'],records:[replacement]}});
+    const cold=(await rpc('claim',{discoveryEnabled:true,urgentOnly:true})).job;
+    assert.deepEqual(cold.location,fresh);
+    await rpc('complete',{token:cold.token,links:[]});
+    await update('users',users[1].id,{opportunityPreferences:locations[1]});
+    const restored=(await locationQueue()).find(r=>r.value.city===newPlace.city).value;
+    assert.equal(restored.coverage,2);assert(!restored.coverageIds.includes(expired.id));
+    assert.equal((await request(records+'opportunities/records?filter='+encodeURIComponent('city = "'+newPlace.city+'"'),'GET',undefined,false)).items.length,2);
+    // A later explicit negative availability check must not leave a published closed event.
+    for(const location of await locationQueue())await update('opportunity_pipeline_state',location.id,{value:{...location.value,discoveryRevision:4,nextRunAt:Date.now()+86400000}});
+    const refreshState=(await locationQueue()).find(r=>r.value.city===newPlace.city);
+    await update('opportunity_pipeline_state',refreshState.id,{value:{...refreshState.value,nextRunAt:0}});
+    const availabilityJob=(await rpc('claim',{discoveryEnabled:true})).job;assert.deepEqual(availabilityJob.location,newPlace);
+    await rpc('complete',{token:availabilityJob.token,youthListings:{provider:'youthnavi',status:'checked',...newPlace,records:[],rejections:[{url:'https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV123',reason:'no-open-session-with-places'},{url:'https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV125',reason:'provider-http-429'}]}});
+    const afterAvailability=(await locationQueue()).find(r=>r.value.city===newPlace.city).value;assert.equal(afterAvailability.retired,1);assert.equal(afterAvailability.coverage,1,'provider failure does not retire the other active program');
+    // A first catalog insert has a nullable JSON field in PocketBase. It must
+    // advance the source cursor and release the lease even without display AI.
+    const catalogUrl='https://scistarter.org/p/finder?format=json&q=online';
+    const catalogSource=await create('opportunity_sources',{url:catalogUrl,urlKey:createHash('sha256').update(catalogUrl).digest('hex'),status:'approved',config:{kind:'listing',adapter:'scistarter',permissionNotes:'Fixture',permittedPrefix:catalogUrl}});
+    const catalogJob=(await rpc('claim')).job;
+    assert.equal(catalogJob.source.id,catalogSource.id);
+    const project={id:123,publish:true,status:{value:1},changed:Date.now(),audience:[{value:113}],name:'Student observations',description:'Students contribute observations to a collaborative research project.',task:'Record observations',url:'https://scistarter.org/fixture',slug:'fixture',entirely_online:true,location_type:{value:'ANY'}};
+    const catalogResult=await rpc('complete',{token:catalogJob.token,catalog:{provider:'scistarter',records:[project]},cursor:7});
+    assert.equal(catalogResult.published,1);
+    assert.equal((await request(records+'opportunity_sources/records/'+catalogSource.id)).lastResult.cursor,7);
+    // A location previously searched in the background becomes urgent on
+    // selection. Retrying early must never bypass a provider's backoff.
+    const oldCity={city:'Restored town',country:'Fixture country'};
+    const historical=await create('opportunity_pipeline_state',{key:'discovery-location:'+createHash('sha256').update('fixture country/restored town').digest('hex'),value:{...oldCity,coverage:0,discoveryRevision:4,lastCheckedAt:Date.now(),nextRunAt:Date.now()+43200000,savedAtCheck:false}});
+    await update('users',users[0].id,{opportunityPreferences:oldCity});
+    const newSelection=(await rpc('claim',{discoveryEnabled:true,urgentOnly:true})).job;
+    assert.deepEqual(newSelection.location,oldCity);
+    const backoff=Date.now()+3*86400000;
+    await rpc('complete',{token:newSelection.token,retryAt:backoff});
+    await update('users',users[0].id,{opportunityPreferences:oldCity});
+    assert.equal((await locationQueue()).find(r=>r.id===historical.id).value.nextRunAt,backoff);
+    assert.equal((await rpc('claim',{discoveryEnabled:true,urgentOnly:true})).reason,'no-urgent-location');
+    budget=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "budget"'))).items[0];
+    assert.equal(budget.value.ai,16,'discovery succeeds without increasing the existing AI cap');
+    await update('opportunity_pipeline_state',budget.id,{value:{...budget.value,discovery:24}});
     assert.equal((await rpc('claim',{discoveryEnabled:true})).job,null,'discovery is capped even with waiting locations');
     const month=new Date().toISOString().slice(0,7);
-    const monthly=await create('opportunity_pipeline_state',{key:'brave-month:'+month,value:{attempts:898}});
+    const monthly=await create('opportunity_pipeline_state',{key:'brave-month:'+month,value:{attempts:897}});
+    // Exercise the streamed protocol in PocketBase and the real Node runner,
+    // without sending anything to a provider. Use an already resolved plan.
+    const validation=await create('opportunity_pipeline_state',{key:'brave-validation:split',value:{
+      status:'queued',country:'Japan',city:'Fixture',plan:{countryCode:'JP',countryCodeVerified:true,
+        alternateNames:[],language:'ja',country:'Japan',city:'Fixture',terms:['project'],university:'University'}}});
+    const split={braveEnabled:true,staged:true,batch:true,split:true};
+    const paused=await rpc('claim',split);
+    assert.equal(paused.next.paused,true);
+    assert.equal((await rpc('claim',split)).reason,'busy');
+    const checkpoint=await request(records+'opportunity_pipeline_state/records/'+lease.id);
+    const pending=checkpoint.value.runner;
+    assert.ok(pending.pending.search);
+    assert.equal((await rpc('brave-permit',{token:pending.job.token,nonce:pending.nonce})).allowed,false);
+    pending.touched-=151000;
+    await update('opportunity_pipeline_state',lease.id,{value:checkpoint.value});
+    const resumedSearch=await rpc('claim',{...split,urgentOnly:true});
+    assert.equal(resumedSearch.job.resumed,true);
+    const {nonce,search}=resumedSearch.next;
+    const receipt=await rpc('brave-permit',{token:search.token,nonce});
+    assert.equal(receipt.remaining,2);
+    const postHits=key=>fetch(base+'/api/majormap/aggregator/search-result',{method:'POST',headers:{
+      'Content-Type':'application/octet-stream','X-Aggregator-Key':secret,
+      'X-Discovery-Receipt':JSON.stringify({month,permit:receipt.permit,nonce:key,status:'ok'})},
+      body:JSON.stringify({web:{results:[{url:'https://example.org/workshop',description:'private'.repeat(15000)},
+        {url:'https://localhost/data'},{url:'http://example.org'}]}})});
+    assert.equal((await postHits(pending.nonce)).status,400);
+    const delivered=await postHits(nonce);
+    assert.equal(delivered.status,200);
+    assert.equal((await delivered.json()).status,'validation-complete');
+    assert.equal((await postHits(nonce)).status,400);
+    const checked=(await request(records+'opportunity_pipeline_state/records/'+validation.id)).value;
+    assert.deepEqual(checked.result,{status:'ok',hits:1});
+    assert.ok(!JSON.stringify(checked).includes('private'));
+    assert.equal((await request(records+'opportunity_pipeline_state/records/'+monthly.id)).value.pending,'');
     async function validationJob(n){await create('opportunity_pipeline_state',{key:'brave-validation:fixture-'+n,value:{status:'queued',country:'Japan',city:'Tokyo',plan:{}}});return (await rpc('claim',{braveEnabled:true})).job;}
     const firstSearch=await validationJob(1);
     const permits=await Promise.all([rpc('brave-permit',{token:firstSearch.token}),rpc('brave-permit',{token:firstSearch.token})]);
@@ -143,5 +358,125 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     budget=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "budget"'))).items[0];
     await update('opportunity_pipeline_state',budget.id,{value:{day:new Date().toISOString().slice(0,10),jobs:80,ai:16,brave:2}});
     assert.equal((await rpc('claim')).reason,'daily-budget');
+    // Exercise every stage on an unseen location selected by two accounts.
+    // Expiry must fetch a different program without another preference save.
+    await update('opportunity_pipeline_state',budget.id,{value:{...budget.value,jobs:0,discovery:0,ai:0,brave:0}});
+    const fixture={country:'Canada',city:'Workshop '+randomBytes(5).toString('hex')};
+    for(const user of users.slice(0,2))await update('users',user.id,{opportunityPreferences:fixture});
+    const cron={...split,discoveryEnabled:true,presentationEnabled:true,urgentOnly:true};
+    const planned=await rpc('claim',cron);
+    assert.equal(planned.next.ai.max_completion_tokens,500);
+    assert.deepEqual(JSON.parse(planned.next.ai.messages[1].content),fixture);
+    const plan={...fixture,countryCode:'CA',language:'en',university:'university',terms:['workshop'],alternateNames:[]};
+    const yielded=await rpc('step',{nonce:planned.next.nonce,answer:JSON.stringify(plan)});
+    assert.equal(yielded.paused,true);
+    const deferred=await request(records+'opportunity_pipeline_state/records/'+lease.id);
+    assert.equal(deferred.value.runner.aiAttempts,1,'second inference has not been issued');
+    deferred.value.runner.touched-=151000;
+    await update('opportunity_pipeline_state',lease.id,{value:deferred.value});
+    const translate=async turn=>{
+      assert.equal(turn.next.ai.max_completion_tokens,4000);
+      const entries=JSON.parse(turn.next.ai.messages[1].content);
+      const answer=JSON.stringify({items:entries.map(({id})=>({id,unchanged:true}))});
+      assert.equal((await rpc('step',{nonce:turn.next.nonce,answer})).status,'recorded');
+      return entries;
+    };
+    const translationTurn=await rpc('claim',cron);
+    assert.equal(translationTurn.job.resumed,true);
+    await translate(translationTurn);
+    const fixtureQueue=async()=>(await locationQueue()).filter(r=>r.value.city===fixture.city);
+    const selected=await fixtureQueue();
+    assert.equal(selected.length,1);assert.equal(selected[0].value.attempts,1);
+    assert.equal(selected[0].value.coverage,2);
+    const fixtureRows=async()=>(await request(records+'opportunities/records?filter='+encodeURIComponent('city = "'+fixture.city+'"'),'GET',undefined,false)).items;
+    const initial=await fixtureRows();
+    assert.equal(initial.length,2);
+    assert.ok(initial.every(r=>r.aggregatorMeta.presentationPending===false));
+    assert.equal((await rpc('claim',cron)).job,null);
+    const removed=initial.find(r=>r.title.includes('Coding'));
+    await update('opportunities',removed.id,{expiresAt:'2000-01-01T00:00:00Z'});
+    const replacementFields=await translate(await rpc('claim',cron));
+    assert.deepEqual(replacementFields.map(e=>e.source),['Student Chemistry Workshop']);
+    const renewed=(await fixtureQueue())[0].value;
+    assert.equal(renewed.coverage,2);
+    assert.ok(!renewed.coverageIds.includes(removed.id));
+    assert.equal((await request(records+'opportunity_pipeline_state/records/'+monthly.id)).value.attempts,2);
+    assert.equal((await request(records+'opportunity_pipeline_state/records/'+budget.id)).value.ai,3);
+    const direct=body=>request('/test/direct','POST',body||{});
+    await create('opportunity_pipeline_state',{key:'direct-club',value:{next:Date.now()+36000000,checked:Date.now(),records:[]}});
+    const advanceMinute=async()=>{
+      const timer=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "direct-timer"'))).items[0];
+      await update('opportunity_pipeline_state',timer.id,{value:{...timer.value,minute:0}});
+    };
+    for(const row of await locationQueue())if(row.value.city!==fixture.city){
+      await update('opportunity_pipeline_state',row.id,{value:{...row.value,direct:{active:true,checked:Date.now(),next:Date.now()+86400000,retry:Date.now()+86400000}}});
+    }
+    const firstPass=await direct();
+    assert.equal(firstPass.result?.upserts,8,JSON.stringify(firstPass));
+    assert.equal((await direct()).result,null,'single admission per minute');
+    const expanded=(await fixtureQueue())[0];
+    assert.equal(expanded.value.coverage,10);
+    assert.equal(expanded.value.coverageIds.length,10);
+    assert.equal(expanded.value.direct.next-expanded.value.direct.checked,8*3600000);
+    assert.equal(expanded.value.lastCheckedAt,renewed.lastCheckedAt);
+    assert.equal((await fixtureRows()).filter(x=>x.aggregatorMeta.presentationPending===false).length,2);
+    await advanceMinute();
+    await update('opportunity_pipeline_state',expanded.id,{value:{...expanded.value,direct:{...expanded.value.direct,next:0}}});
+    assert.equal((await direct()).result?.upserts,8);
+    assert.equal((await fixtureQueue())[0].value.coverage,14,'reserved slots advance beyond known listings');
+    assert.equal((await request(records+'opportunity_pipeline_state/records/'+monthly.id)).value.attempts,2);
+    assert.equal((await request(records+'opportunity_pipeline_state/records/'+budget.id)).value.ai,3);
+    if(process.env.DISCOVERY_LOAD){
+      // Only against this disposable PocketBase. Password creation is setup,
+      // outside the measured burst of distinct users saving their preferences.
+      const accounts=[],count=Number(process.env.DISCOVERY_LOAD);
+      const size=count===1?300:count;
+      assert.ok([100,300,500,1000].includes(size));
+      for(let i=0;i<size;i+=10)accounts.push(...await Promise.all(Array.from({length:10},(_,j)=>
+        create('users',{...account,username:'load'+(i+j),email:'load'+(i+j)+'@example.com'}))));
+      async function burst(action){
+        const start=performance.now();
+        const times=await Promise.all(accounts.map(async(u,i)=>{
+          await action(u,i);
+          return Math.ceil(performance.now()-start);
+        }));
+        times.sort((a,b)=>a-b);
+        return {p50:times[Math.ceil(size*.5)-1],p95:times[Math.ceil(size*.95)-1],max:times.at(-1)};
+      }
+      const place={city:'Shared location',country:'Fixture country'};
+      const sharedMs=await burst(u=>update('users',u.id,{opportunityPreferences:place}));
+      const queue=await locationQueue();
+      assert.equal(queue.filter(row=>row.value.city===place.city).length,1);
+      await update('opportunity_pipeline_state',budget.id,{value:{...budget.value,jobs:0,discovery:0,ai:16}});
+      const claim={discoveryEnabled:true,urgentOnly:true};
+      const attempts=await Promise.all(Array.from({length:40},()=>rpc('claim',claim)));
+      const winners=attempts.filter(x=>x.job);
+      assert.equal(winners.length,1);
+      assert.deepEqual(winners[0].job.location,place);
+      await rpc('complete',{token:winners[0].job.token,links:[]});
+      const repeatMs=await burst(u=>update('users',u.id,{opportunityPreferences:place}));
+      const same=(await locationQueue()).filter(row=>row.value.city===place.city);
+      assert.equal(same.length,1);assert.equal(same[0].value.attempts,1);
+      assert.ok(same[0].value.nextRunAt>Date.now());
+      const readMs=await burst(()=>request(records+'opportunities/records?perPage=50','GET',undefined,false));
+      const distinctMs=await burst((u,i)=>update('users',u.id,{opportunityPreferences:{...place,city:'Burst '+i}}));
+      const distinct=(await locationQueue()).filter(r=>r.value.city.startsWith('Burst '));
+      assert.equal(distinct.length,accounts.length);
+      const seen=new Set();
+      // Exercise admission and completion only. No external provider traffic.
+      for(let i=0;i<23;i++){
+        const {job}=await rpc('claim',claim);
+        assert.ok(job);assert.match(job.location.city,/^Burst /);assert.ok(!seen.has(job.location.city));seen.add(job.location.city);
+        await rpc('complete',{token:job.token,links:[]});
+      }
+      assert.equal((await rpc('claim',claim)).job,null);
+      const endBudget=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
+      assert.equal(endBudget.discovery,24);
+      await advanceMinute();
+      const sample=await direct({sample:Math.min(size,100)});
+      assert.equal(new Set(sample.cities).size,Math.min(size,100));
+      console.log(JSON.stringify({accounts:size,directClaims:sample.cities.length,directMs:sample.ms,sharedMs,repeatMs,readMs,distinctMs,sharedRows:same.length,
+        claims:attempts.length,winners:winners.length,distinct:distinct.length,admitted:seen.size,discovery:endBudget.discovery}));
+    }
   } catch (error) { error.message += '\nTest backend logs:\n' + logs.slice(-5000); throw error; } finally {server.kill();await new Promise(resolve=>{if(server.exitCode!==null)resolve();else server.once('exit',resolve);});}
 });

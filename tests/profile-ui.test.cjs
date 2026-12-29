@@ -6,6 +6,7 @@ const Module = require('node:module');
 global.IS_REACT_ACT_ENVIRONMENT = true;
 const original = Module._load;
 Module._load = function(request, parent, isMain) {
+  if (request.endsWith('/MotionReveal')) return { MotionReveal: ({ children }) => children };
   if (request === 'react-native') return { ScrollView: 'ScrollView', View: 'View', Modal: ({ visible, children }) => visible ? React.createElement('Modal', null, children) : null, Switch: 'Switch', KeyboardAvoidingView: 'KeyboardAvoidingView', Platform: { OS: 'ios' }, StyleSheet: { create: x => x, hairlineWidth: 1 } };
   if (request.endsWith('/MotionPressable')) return { MotionPressable: 'Pressable' };
   if (request.endsWith('/Typography')) return { Text: 'Text', TextInput: 'TextInput' };
