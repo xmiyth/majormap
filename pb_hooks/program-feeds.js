@@ -1,0 +1,138 @@
+// Recheck both the location and the admission evidence inside the publishing transaction.
+var policy=require('./aggregator-policy.js'),display=require('./opportunity-presentation.js');
+var hour=3600000,license='https://creativecommons.org/licenses/by/4.0/';
+function norm(v){return String(v||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();}
+function day(s){
+ if(typeof s!=='string'||!/^\d{4}-\d\d-\d\d$/.test(s)||!isFinite(Date.parse(s)))return 0;
+ return new Date(s).toISOString().slice(0,10)===s?Date.parse(s):0;
+}
+function samePlace(city,country,p){
+ return !!p.city&&!!p.country&&norm(city)===norm(p.city)&&norm(country).replace(/^the /,'')===norm(p.country).replace(/^the /,'');
+}
+function english(s){
+ return typeof s==='string'&&/\b(the|for|and|will|with|are|this|to|of|from|undergraduate|graduate|research|students?)\b/i.test(s)
+  &&!/\b(?:pour|avec|dans|les|des|los|und|der|que|para|eine|estudiantes|estudantes)\b/i.test(s);
+}
+function url(s){return typeof s==='string'&&s.length<=500&&/^https:\/\/[a-z0-9.-]+\/[^\s<>"\\]*$/i.test(s)&&!!policy.canonical(s);}
+function base(provider,id,p,category,start,end,deadline,official,now){
+ var until=Math.min(deadline||Infinity,start,now+36*hour);
+ if(!url(official)||!(end>=start&&start>now&&until>now))return null;
+ return {country:p.country,city:p.city,scope:'local',mode:'in-person',category:category,cost:'unknown',
+  startsAt:new Date(start).toISOString(),endsAt:new Date(end).toISOString(),deadline:deadline?new Date(deadline).toISOString():'',
+  expiresAt:new Date(until).toISOString(),officialUrl:official,source:'majormap-aggregator',sourceId:provider+':'+id,
+  status:'published',isDemo:false,majors:[],levels:[],
+  aggregatorMeta:{catalogProvider:provider,locality:'city',activities:[],reasons:[]}};
+}
+function summa(r,b,p,now){
+ var root='https://summamap.com/',updated=day(b.generated),start=day(r.start_date),end=day(r.end_date),deadline=day(r.application_deadline);
+ if(b.license!==license||!updated||updated>now||updated<=now-48*hour||r.application_status!=='open'||r.mode!=='in-person'||
+    !/^(funded-or-low-fee|competitive-funding|official-listing|verified-self-funded)$/.test(r.directory_tier)||
+    !samePlace(r.city,r.country,p)||!r.location||!r.programme_id||!/^[-a-z0-9:]{1,120}$/i.test(r.programme_id)||
+    !r.edition||!/^https:\/\/summamap\.com\/en\/opportunities\/[a-z0-9-]+\.html$/.test(r.edition)||
+    !url(r.application_url)||!url(r.source_url)||/^[^:]+:\/\/[^/]+\/$/.test(r.source_url)||!start||!end||deadline<=now||deadline>start||
+    r.application_opens&&(!day(r.application_opens)||day(r.application_opens)>now)||r.sessions!==0)return null;
+ // Require a named physical locality in addition to the city and country fields.
+ // A university name, campus guess, country label or regional catchment is insufficient.
+ if(!norm(r.location).split(',').some(function(s){return s.trim()===norm(p.city);}))return null;
+ var categories={'research training':'Research','summer_research_programme':'Research','summer school':'Summer programs',
+  'practical course':'Workshops','training school':'Workshops','workshop':'Workshops','scholarship':'Scholarships',
+  'hackathon':'Hackathons','competition':'Competitions'};
+ if(!Object.prototype.hasOwnProperty.call(categories,r.type)||!display.clean(r.title)||!display.clean(r.organizer)||r.title.length>230||r.organizer.length>230||
+    !english(r.summary)||!english(r.eligibility)||r.summary.length<40||r.summary.length>2000||r.eligibility.length>2000||
+    !/\b(?:students?|undergraduates?|graduates?|doctoral candidates?|high school)\b/i.test(r.eligibility)||
+    /\b(?:no students|students (?:are )?(?:not eligible|ineligible|excluded)|not (?:open|available) to students|by invitation only|applications? (?:are |have )?closed|cancelled|canceled|fully booked|postponed|online only|virtual only)\b/i.test([r.title,r.summary,r.eligibility].join(' ')))return null;
+ var university=/\b(?:undergraduates?|graduates?|doctoral|ph\.?d|university|master'?s?|college|teacher-researchers)\b/i.test(r.eligibility);
+ var school=/\b(?:(?:open to|for|welcomes?) (?:all )?(?:high|secondary)[ -]school students?|(?:high|secondary)[ -]school students? (?:may apply|are eligible|are welcome))\b/i.test(r.eligibility)&&!/\b(?:not|except|excluding|ineligible|graduates only)\b/i.test(r.eligibility);
+ if(!school&&!university)return null;
+ var data=base('summa',r.programme_id+':'+r.start_date,p,categories[r.type],start,end,deadline,r.source_url,now);
+ if(!data)return null;
+ data.levels=school?['Grade 9','Grade 10','Grade 11','Grade 12']:[];
+ if(university)data.levels.push('University');
+ data.title=display.clean(r.title);data.organizer=display.clean(r.organizer);
+ data.description=display.clean(r.summary);data.eligibility=display.clean(r.eligibility);
+ data.cost=r.fee_eur===0&&r.cost_status==='free'?'free':r.fee_eur>0?'paid':'unknown';
+ data.costDetails=display.clean(r.financial_summary||r.fee||'Confirm participation fees with the organizer.')+
+  (r.funding_available?' Funding is subject to the organizer’s conditions.':'')+' Confirm travel and living expenses separately.';
+ var m=data.aggregatorMeta;
+ m.seriesId=r.programme_id;m.sourceUrl=r.edition;m.licenseUrl=license;m.sourceUpdatedAt=b.generated;
+ m.sources=[r.source_url,r.application_url,r.edition,root,license].filter(function(v,i,a){return a.indexOf(v)===i;});
+ m.verification='Summa (CC BY 4.0), formatted and categorized by MajorMap. Listed as open. Confirm the application cutoff and funding conditions with the organizer.';
+ m.nextStep='Review the official program and prerequisites, then follow the application instructions. Check the local closing time and any separate funding deadline.';
+ return data;
+}
+function mapping(r,b,p,now){
+ if(!samePlace(r.city,r.country,p)||!r.venue||!r.open||!r.activity||!/^\d+$/.test(r.id)||r.url!=='https://osmcal.org/event/'+r.id+'/'||
+    !r.title||r.title.length>180||!/\b(?:mapping party|mapathon|mapping workshop|map editing)\b/i.test(r.title))return null;
+ var data=base('osmcal',r.id,p,r.activity==='training'?'Workshops':'Volunteering',Date.parse(policy.date(r.start)),Date.parse(policy.date(r.end)),0,r.url,now);
+ if(!data)return null;
+ data.title=display.clean(r.title);data.organizer='Listed by OpenStreetMap Calendar';
+ data.description='In-person OpenStreetMap '+(r.activity==='training'?'mapping workshop':'volunteer mapping event')+' at '+display.clean(r.venue)+'. Check the event page for the mapping task and equipment needed.';
+ data.eligibility='The organizer welcomes '+(r.school?'participants of all ages':'students or newcomers')+'. Confirm age, supervision and account requirements before attending.';
+ data.levels=['University'];if(r.school)data.levels.push('Grade 9','Grade 10','Grade 11','Grade 12');
+ data.costDetails='Confirm fees, equipment and travel costs with the organizer.';
+ var m=data.aggregatorMeta;
+ m.seriesId=norm(r.title).replace(/\b\d+(?:st|nd|rd|th)?\b|#/g,'').replace(/\s+/g,' ').trim();
+ m.sources=[r.url,'https://osmcal.org/'];m.sourceUrl=r.url;
+ m.verification='OpenStreetMap Calendar lists this event. Check the organizer’s current meeting and participation instructions.';
+ m.nextStep='Open the event listing, check the meeting point and follow any sign-up instructions.';
+ return data;
+}
+var atlasTypes={'Summer Program':'Summer programs',Competition:'Competitions',Volunteer:'Volunteering',
+ Research:'Research',Hackathon:'Hackathons',Workshop:'Workshops',Scholarship:'Scholarships',Internship:'Internships'};
+function atlasPlace(r,p){
+ if(!p.city||!p.country||!r.location||r.format!=='in-person'||!Array.isArray(r.states)||!r.grades||!Object.prototype.hasOwnProperty.call(atlasTypes,r.category))return false;
+ var parts=r.location.split(',').map(norm);
+ if(parts.length<2||parts.length>3||parts[parts.length-2]!==norm(p.city)||/[;\/|&]|\band\b/i.test(r.location))return false;
+ var country=parts[parts.length-1];
+ return country===norm(p.country)||(p.country==='United States'&&r.states.length===1&&/^[A-Z]{2}$/.test(r.states[0])&&country===norm(r.states[0]));
+}
+function atlas(r,b,p,now){
+ var root='https://www.atlasofopportunity.org/',deadline=day(r.cutoff);
+ if(b.license!=='CC-BY'||!atlasPlace(r,p)||r.confirmed!==true||deadline<=now||deadline>now+365*24*hour||
+   !/^[-a-z0-9]{1,160}$/.test(r.id)||!url(r.url)||!display.clean(r.name)||!display.clean(r.org)||r.name.length>230||r.org.length>230||
+   !english(r.desc)||!english(r.label)||r.desc.length<40||r.desc.length>1500||r.label.length>1200||
+   !Array.isArray(r.grades)||!r.grades.length||!r.grades.every(function(g){return Number.isInteger(g)&&g>=9&&g<=12;}))return null;
+ var data={country:p.country,city:p.city,scope:'local',mode:'in-person',category:atlasTypes[r.category],
+   title:display.clean(r.name),organizer:display.clean(r.org),description:display.clean(r.desc),
+   eligibility:'Atlas lists grades '+r.grades.join(', ')+'. Check school, residency, grade and supervision requirements with the organizer.',
+   cost:r.cost==='free'?'free':r.cost==='paid'?'paid':'unknown',
+   costDetails:(r.cost==='free'?'Listed as free. ':r.cost==='paid'?'Participation has a fee. ':'')+'Check fees and any additional expenses on the official page.',
+   startsAt:'',endsAt:'',deadline:new Date(deadline).toISOString(),expiresAt:new Date(Math.min(deadline,now+36*hour)).toISOString(),
+   officialUrl:r.url,source:'majormap-aggregator',sourceId:'atlas:'+r.id,status:'published',isDemo:false,majors:[],
+   levels:r.grades.map(function(g){return 'Grade '+g;}),
+   aggregatorMeta:{catalogProvider:'atlas',seriesId:norm(r.org)+'/'+norm(r.name),locality:'city',activities:[],reasons:[],
+    sourceUrl:root,sources:[r.url,root,root+'finder'],requirements:display.clean(r.label),
+    verification:'Atlas of Opportunity (CC BY), formatted and categorized by MajorMap. The organizer lists open registration and a dated cutoff. Check the local closing time.',
+    nextStep:'Read the organizer’s full eligibility rules and complete the required registration and supporting forms.'}};
+ return data;
+}
+function convert(provider,r,b,p,now){
+ if(!r||!b||!p)return null;
+ if(provider==='atlas')return atlas(r,b,p,now);
+ return provider==='summa'?summa(r,b,p,now):provider==='osmcal'?mapping(r,b,p,now):null;
+}
+function ingest(tx,provider,b,p,now){
+ var count=0,keep={},seen={};
+ b.records.forEach(function(r){
+  var data=convert(provider,r,b,p,now);
+  if(!data||seen[data.aggregatorMeta.seriesId])return;
+  var key=$security.sha256(policy.canonical(data.officialUrl));
+  var old=tx.findRecordsByFilter('opportunities','sourceId = {:id} || urlKey = {:key} || officialUrl = {:url}','',1,0,{id:data.sourceId,key:key,url:data.officialUrl})[0];
+  if(old&&(old.getString('source')!==data.source||old.getString('sourceId')!==data.sourceId||old.getString('city')!==p.city||old.getString('country')!==p.country))return;
+  var input=display.input(data),fields=JSON.parse(input).fields;
+  var cache={version:display.VERSION,hash:$security.sha256(input),language:'en',fields:fields,sourceId:data.sourceId};
+  if(!display.valid(cache,input))return;
+  display.apply(data,[cache],old);
+  var record=old||new Record(tx.findCollectionByNameOrId('opportunities'));
+  Object.keys(data).forEach(function(k){record.set(k,data[k]);});
+  record.set('urlKey',key);record.set('dedupeKey',$security.sha256(data.sourceId));
+  record.set('verifiedAt',new Date(now).toISOString());if(!old)record.set('importedAt',new Date(now).toISOString());
+  tx.save(record);count++;keep[data.sourceId]=true;seen[data.aggregatorMeta.seriesId]=true;
+ });
+ if(b.complete){
+  var previous=tx.findRecordsByFilter('opportunities','source="majormap-aggregator" && status="published" && city={:city} && country={:country} && aggregatorMeta.catalogProvider={:provider}','',40,0,{city:p.city,country:p.country,provider:provider});
+  previous.forEach(function(r){if(!keep[r.getString('sourceId')]){r.set('status','archived');tx.save(r);}});
+ }
+ return count;
+}
+module.exports={convert:convert,ingest:ingest,day:day,samePlace:samePlace,atlasPlace:atlasPlace};

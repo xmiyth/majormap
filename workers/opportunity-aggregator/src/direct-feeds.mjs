@@ -33,7 +33,36 @@ export function evidence(html,row){
  if(/(?:registration|applications?|sign[- ]?ups?) (?:is |are |now |have |has |been )*(?:closed|ended|opens?|coming soon)|waitlist only|sold out|cancel[l]?ed|postponed|apply by|registration deadline|applications? close/i.test(text))return false;
  return /<a\b[^>]*href=["'](?:https:\/\/|\/)[^"'<>]+["'][^>]*>(?:\s|<[^>]+>)*(?:register|apply|sign up)\b/i.test(html);
 }
-async function confirm(row){
+// An active build program can culminate in a physical hackathon. The program
+// dates are not the local event dates. Require both independent records plus
+// the organizer's matching in-stock offer and a usable public signup form.
+export function programEvidence(html,row,program,now){
+ const website=publicUrl(row.website);
+ if(!website||!/^https:\/\/[a-z0-9-]+\.hackclub\.com\/$/.test(website)||!program||
+    publicUrl(program['Website URL'])!==website||program.Name?.toLowerCase()!==row.name.toLowerCase()||
+    !(Date.parse(program['Start Date'])<=now&&Date.parse(program['End Date'])>now)||
+    /<meta[^>]*(?:noindex|nosnippet|none["'])/i.test(html))return null;
+ const page=html.replace(/<!--[\s\S]*?-->/g,'');
+ const visible=page.replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1>/gi,' ');
+ if(!/<form\b[^>]*action=["'](?:\.?\/)[^"']+["'][^>]*>(?:(?!<\/form>)[\s\S])*?<button\b(?![^>]*disabled)[^>]*type=["']submit["'][^>]*>\s*sign up\s*</i.test(visible)||
+    /sold out|waitlist|postponed|cancel[l]?ed|registration (?:is )?closed|sign[- ]?ups? (?:are )?closed|registration deadline|apply by/i.test(visible.replace(/<[^>]*>/g,' ')))return null;
+ for(const match of page.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
+  let data;try{data=JSON.parse(match[1]);}catch{continue;}
+  for(const e of Array.isArray(data['@graph'])?data['@graph']:[data]){
+   const a=e.location?.address,o=e.offers;
+   if(e['@type']!=='Event'||publicUrl(e.url)!==website||e.eventStatus!=='https://schema.org/EventScheduled'||
+      e.eventAttendanceMode!=='https://schema.org/OfflineEventAttendanceMode'||a?.addressCountry!==row.countryCode||
+      a.addressLocality?.toLowerCase()!==row.city.toLowerCase()||e.startDate!==row.start.slice(0,10)||e.endDate!==row.end.slice(0,10)||
+      e.audience?.audienceType!=='High school students'||!e.isAccessibleForFree||o?.price!==0||
+      o.availability!=='https://schema.org/InStock'||publicUrl(o.url)!==website)continue;
+   const hours=o.description?.match(/\b(?:building|making) projects for (\d{1,3}) hours\b/i);
+   if(!hours||!e.description?.includes(hours[1]+' hours')||!/\bearn (?:an |your )?invite\b/i.test(e.description))continue;
+   return {hours:Number(hours[1]),min:e.audience.suggestedMinAge,max:e.audience.suggestedMaxAge,activeUntil:program['End Date']};
+  }
+ }
+ return null;
+}
+async function confirm(row,program){
  const site=publicUrl(row.website);
  if(!site)return false;
  const robots=await read(new URL('/robots.txt',site));
@@ -47,7 +76,24 @@ async function confirm(row){
  if(!page.ok||!/text\/html/i.test(page.headers.get('content-type')||'')||/noindex|nosnippet/i.test(page.headers.get('x-robots-tag')||'')){
   await page.body?.cancel();return false;
  }
- return evidence(await boundedText(page,524288),row);
+ const html=await boundedText(page,524288);
+ if(program)return programEvidence(html,row,program,Date.now());
+ return evidence(html,row);
+}
+async function activePrograms(rows){
+ const response=await read('https://events-api.hackclub.dev/api/programs/active');
+ if(!response.ok){await response.body?.cancel();throw Error('programs-unavailable');}
+ const list=JSON.parse(await boundedText(response,131072));
+ if(!list.success||!Array.isArray(list.data)||list.count!==list.data.length)throw Error('programs-unavailable');
+ const programs=new Map(list.data.map(x=>[publicUrl(x['Website URL']),x]));
+ const records=[];
+ for(const row of rows.slice(0,2)){
+  const item=programs.get(publicUrl(row.website));
+  if(!item)continue;
+  const build=await confirm(row,item).catch(()=>null);
+  if(build)records.push({...row,confirmed:true,build});
+ }
+ return {builds:{records,scanned:list.count}};
 }
 async function matches(job,plan){
  const matching=job.club.filter(r=>club.matches(r,job.location,plan.countryCode,Date.now()));
@@ -62,10 +108,11 @@ export async function directFeeds(job){
  if(job.index)return index();
  // Run the shared shortlist alongside the city batch so a busy queue
  // still checks one city each minute. Isolate independent provider failures.
- const internships=job.internships?import('./internship-feed.mjs').then(m=>m.readInternships(job.internships)).catch(()=>({})):null;
- if(!job.location)return internships||{};
- const [extra,city]=await Promise.all([internships,cityFeeds(job)]);
- return {...city,...extra};
+ const shared=job.programs?import('./program-feeds.mjs').then(m=>m.readPrograms(job.programs)).catch(()=>({})):
+  job.internships?import('./internship-feed.mjs').then(m=>m.readInternships(job.internships)).catch(()=>({})):null;
+ const builds=job.builds?.length?activePrograms(job.builds).catch(()=>({})):null;
+ const [extra,city,clubPrograms]=await Promise.all([shared,job.location?cityFeeds(job):null,builds]);
+ return {...city,...extra,...clubPrograms};
 }
 async function cityFeeds(job){
  const place=job.location;
@@ -84,7 +131,7 @@ async function cityFeeds(job){
  // Hold room for up to 3 list/license, 3 directory, 5 public feed,
  // 2 youth, 4 club and 1 country requests before allocating details.
  const withClub=job.club.length>0;
- const slots=24-(job.internships?3:0)-3-5-(withClub?4:0)-(job.roles?1:0)-(code==='KR'?2:0);
+ const slots=24-(job.internships||job.programs?3:0)-(job.builds?.length?5:0)-3-5-(withClub?4:0)-(job.roles?1:0)-(code==='KR'?2:0);
  const youthSlots=code==='KR'?Math.min(6,Math.ceil(slots/2)):0;
  const tasks=[
   attempt('local',()=>filteredEvents(place,plan,cursor,known)),

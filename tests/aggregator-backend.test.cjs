@@ -21,6 +21,17 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const slug=city?.toLowerCase().replaceAll(' ','-');
     return async url=>{
       const u=new URL(url);
+      if(job.programs&&u.hostname==='summamap.com'){
+        const today=new Date().toISOString().slice(0,10),place=job.programs.find(p=>p.city.startsWith('Workshop '));
+        if(!place)return new Response('',{status:503});
+        return Response.json({_license:'CC BY 4.0',_license_url:'https://creativecommons.org/licenses/by/4.0/',
+          _canonical:'https://summamap.com/',_attribution:'Summa',generated:today,deadline_refresh_date:today,source_scan_date:today,
+          opportunities:[{programme_id:'test-program',cities:[place.city],countries:[place.country],location:place.city,mode:'in-person',
+            application_status:'open',directory_tier:'competitive-funding',title:'Test field school',organizer:'Test school',type:'summer school',
+            source_url:'https://example.org/school',application_url:'https://example.org/apply',language_urls:{en:'https://summamap.com/en/opportunities/test.html'},
+            summary:'This summer school offers students a chance to learn together.',eligibility:'University students are eligible for this program.',
+            application_deadline:'2098-10-01',start_date:'2099-06-02',end_date:'2099-06-10',sessions:[]}]});
+      }
       if(job.internships&&u.hostname==='raw.githubusercontent.com'){
         if(u.pathname.endsWith('/LICENSE'))return new Response('MIT License\nCopyright (c) 2026 Dreamwork\nPermission is hereby granted, free of charge');
         const id='00000000-0000-0000-0000-000000000001';
@@ -43,6 +54,7 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
   fs.writeFileSync(runnerPath,'globalThis.fetch=('+fixtureFetch.toString()+')();\n'+fs.readFileSync(runnerPath,'utf8'));
   fs.copyFileSync('pb_hooks/discovery-runner.js',path.join(hooks,'discovery-runner.js'));
   fs.copyFileSync('pb_hooks/internship-feed.js',path.join(hooks,'internship-feed.js'));
+  fs.copyFileSync('pb_hooks/program-feeds.js',path.join(hooks,'program-feeds.js'));
   for(const file of fs.readdirSync('pb_migrations'))if(file.endsWith('.js'))fs.copyFileSync(path.join('pb_migrations',file),path.join(migrations,file));
   for(const file of ['direct-feeds.js','hack-club.js','source-availability.js','youth-programs.js','public-event-feed.js','opportunity-series.js','opportunity-presentation.js','opportunity-geo.js','aggregator-policy.js','aggregator-service.js','discovery-queue.js','licensed-events.js','student-relevance.js','student-jobs.js','student-catalogs.js','local-events.js','brave-budget.js','syndicated-events.js','opportunity-aggregator.pb.js'])fs.copyFileSync(path.join('pb_hooks',file),path.join(hooks,file));
   fs.writeFileSync(path.join(hooks,'test-backfill.pb.js'),"routerAdd('POST','/test/backfill',function(e){require(__hooks+'/discovery-queue.js').backfill(e.app);return e.json(200,{ok:true});},$apis.requireAuth('_superusers'));\n");
@@ -433,7 +445,8 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
       await update('opportunity_pipeline_state',timer.id,{value:{...timer.value,minute:0}});
     };
     for(const row of await locationQueue())if(row.value.city!==fixture.city){
-      await update('opportunity_pipeline_state',row.id,{value:{...row.value,internships:{next:Date.now()+86400000},direct:{active:true,checked:Date.now(),next:Date.now()+86400000,retry:Date.now()+86400000}}});
+      const next=Date.now()+86400000;
+      await update('opportunity_pipeline_state',row.id,{value:{...row.value,internships:{next},programs:{summa:{next},osmcal:{next},atlas:{next}},direct:{active:true,checked:Date.now(),next,retry:next}}});
     }
     const firstPass=await direct();
     assert.equal(firstPass.result?.upserts,8,JSON.stringify(firstPass));
@@ -446,12 +459,35 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     assert.equal((await fixtureRows()).filter(x=>x.aggregatorMeta.presentationPending===false).length,2);
     await advanceMinute();
     await update('opportunity_pipeline_state',expanded.id,{value:{...expanded.value,direct:{...expanded.value.direct,next:0}}});
-    assert.equal((await direct()).result?.upserts,8);
-    assert.equal((await fixtureQueue())[0].value.coverage,14,'reserved slots advance beyond known listings');
+    const mixedRun=await direct(),programState=(await fixtureQueue())[0].value.programs;
+    assert.equal(mixedRun.result?.upserts,9,JSON.stringify({mixedRun,programState}));
+    assert.equal((await fixtureQueue())[0].value.coverage,15,'reserved slots advance beyond known listings');
     await advanceMinute();
     const internshipRun=await direct();
     assert.equal(internshipRun.result?.status,'internships',JSON.stringify(internshipRun));
     assert.equal(internshipRun.result.upserts,1);
+    const refreshed=(await fixtureQueue())[0].value.programs;
+    assert.equal(refreshed.summa.upserts,1);
+    assert.equal(refreshed.summa.next-refreshed.summa.checked,12*3600000);
+    assert.equal(refreshed.osmcal.status,'http-404');
+    const publishedProgram=(await request(records+'opportunities/records?filter='+encodeURIComponent('aggregatorMeta.catalogProvider="summa"'))).items[0];
+    assert.equal(publishedProgram.aggregatorMeta.presentationPending,false);
+    assert.equal(publishedProgram.city,fixture.city);
+    // Only the disposable database clock is advanced. A failed calendar
+    // remains on backoff while a due catalog revalidates the same row.
+    const queuedProgram=(await fixtureQueue())[0];
+    await update('opportunity_pipeline_state',queuedProgram.id,{value:{...queuedProgram.value,
+      programs:{...refreshed,summa:{...refreshed.summa,next:0},atlas:{next:Date.now()+86400000}}}});
+    const locked=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "direct-timer"'))).items[0];
+    await update('opportunity_pipeline_state',locked.id,{value:{...locked.value,minute:0,programHold:{...locked.value.programHold,summa:0}}});
+    const recheck=await direct();
+    assert.equal(recheck.result?.status,'programs');
+    const rechecked=(await request(records+'opportunities/records?filter='+encodeURIComponent('aggregatorMeta.catalogProvider="summa"'))).items;
+    assert.equal(rechecked.length,1);
+    assert.equal(rechecked[0].id,publishedProgram.id);
+    assert.equal(rechecked[0].importedAt,publishedProgram.importedAt);
+    assert.ok(rechecked[0].verifiedAt>publishedProgram.verifiedAt);
+    assert.equal((await fixtureQueue())[0].value.programs.osmcal.next,refreshed.osmcal.next);
     assert.equal((await request(records+'opportunities/records?filter='+encodeURIComponent('aggregatorMeta.catalogProvider="dreamwork"'))).items[0].aggregatorMeta.presentationPending,false);
     assert.equal((await request(records+'opportunity_pipeline_state/records/'+monthly.id)).value.attempts,2);
     assert.equal((await request(records+'opportunity_pipeline_state/records/'+budget.id)).value.ai,3);

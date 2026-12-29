@@ -54,6 +54,63 @@ function publishInternships(tx,places,output,now){
  });
  return {status:failed?'internships-deferred':'internships',upserts:total};
 }
+// The two calendars have independent clocks and backoffs. A slow or failed
+// provider never invalidates another provider's last successful snapshot.
+var providers=['summa','osmcal','atlas'];
+function programBatch(tx,v,now,idle){
+ var due=[],params={now:now},columns=[],holds=v.programHold||{},eligible=[];
+ providers.forEach(function(k){
+  if(holds[k]>now||k==='atlas'&&!idle)return;
+  eligible.push(k);
+  var next="coalesce(value->>'$.programs."+k+".next',0)";
+  columns.push(next+" "+k);due.push(next+"<={:now}");
+ });
+ if(!due.length)return [];
+ var rows=arrayOf(new DynamicModel({id:'',city:'',country:'',summa:0,osmcal:0,atlas:0}));
+ tx.db().newQuery("SELECT id,value->>'city' city,value->>'country' country,"+columns.join(',')+
+  " FROM opportunity_pipeline_state WHERE key LIKE 'discovery-location:%' AND value->>'city'!='' AND ("+due.join(' OR ')+") "+
+  "ORDER BY CASE WHEN coalesce(value->>'coverage',0)<2 THEN 0 ELSE 1 END,coalesce(value->>'$.programs.checked',0),id LIMIT 40"
+ ).bind(params).all(rows);
+ return rows.map(function(r){return {id:r.id,country:r.country,city:r.city,providers:eligible.filter(function(k){return r[k]<=now;})};});
+}
+function publishPrograms(tx,places,output,now,v){
+ var result=output.programs||{},groups=result.groups||{},stats=result.stats||{},total=0,failed=0;
+ v.programHold=v.programHold||{};
+ providers.forEach(function(k){
+  if(!places.some(function(p){return p.providers.indexOf(k)>=0;}))return;
+  var s=stats[k]||{status:'deferred'};
+  if(!groups[k]||groups[k].length!==places.length){
+   delete groups[k];failed++;v.programHold[k]=Math.max(now+2*HOUR,s.retryAt||0);
+  }else v.programHold[k]=now+(k==='atlas'?900000:60000);
+ });
+ places.forEach(function(place,i){
+  var row=tx.findRecordById(table,place.id),p=queue.value(row);
+  if(p.country!==place.country||p.city!==place.city)return;
+  p.programs=p.programs||{};
+  place.providers.forEach(function(k){
+   var b=groups[k]&&groups[k][i],previous=p.programs[k]||{};
+   if(!b){
+    previous.next=v.programHold[k];previous.status=(stats[k]||{}).status||'deferred';p.programs[k]=previous;
+    return;
+   }
+   var count=require('./program-feeds.js').ingest(tx,k,b,place,now);
+   total+=count;
+   p.programs[k]={status:'checked',checked:now,next:now+12*HOUR,upserts:count,matched:b.matched,accepted:b.records.length,reviewed:b.reviewed||0};
+  });
+  if(output.builds){
+   var matches=output.builds.records.filter(function(r){return r.city.toLowerCase()===p.city.toLowerCase()&&r.country.toLowerCase()===p.country.toLowerCase();});
+   matches.forEach(function(r){
+    total+=require('./hack-club.js').ingest(tx,{provider:'hackclub',countryCode:r.countryCode,records:[r]},place,now).published;
+   });
+  }
+  var inventory=queue.inventory(tx,p,now);
+  p.programs.checked=now;p.coverage=inventory.count;p.coverageIds=inventory.ids;p.coverageLossAt=inventory.lossAt;
+  save(tx,row,p);
+ });
+ v.programStats={at:now,places:places.length,feeds:stats,totals:result.totals,upserts:total};
+ if(output.builds)v.programStats.builds={scanned:output.builds.scanned,verified:output.builds.records.length};
+ return {status:failed?'programs-deferred':'programs',upserts:total};
+}
 function claim(app,now){
  var ticket=null;
  app.runInTransaction(function(tx){
@@ -63,9 +120,10 @@ function claim(app,now){
   if(catalog.next>now){
    pick=due(tx,now,(v.turn||0)%4===3);
    var places=(!pick||v.turn%4===2)&&!(v.internshipHold>now)?internshipBatch(tx,now):[];
+   var programs=(!pick||v.turn%4===1)&&!places.length?programBatch(tx,v,now,!pick):[];
    if(!pick){
-    if(!places.length)return;
-    job={internships:places};
+    if(!places.length&&!programs.length)return;
+    job=places.length?{internships:places}:{programs:programs};
    }else{
    var row=tx.findRecordById(table,pick.id),p=queue.value(row),d=p.direct||{},place=queue.place(p);
    var known=tx.findRecordsByFilter('opportunities','source = "majormap-aggregator" && status = "published" && city = {:city} && country = {:country} && mode != "online" && expiresAt > {:now}','verifiedAt',48,0,{country:p.country,city:p.city,now:new Date(now).toISOString().replace('T',' ')});
@@ -76,6 +134,20 @@ function claim(app,now){
     roles:pick.active&&!(roles.next>now)?(roles.last==='Volunteer'?'Intern':'Volunteer'):'',
     known:known.map(function(r){var m=JSON.parse(r.getString('aggregatorMeta')||'{}');return m.catalogProvider==='foundercal'?m.sourceUrl:r.getString('officialUrl');}).filter(function(url){return url&&url.length<500;})};
    if(places.length)job.internships=places;
+   if(programs.length)job.programs=programs;
+   }
+   if(programs.some(function(p){return p.providers.indexOf('summa')>=0;})&&catalog.checked>now-24*HOUR){
+    var candidates=[];
+    programs.forEach(function(place){
+     (catalog.records||[]).forEach(function(r){
+      if(/^https:\/\/[a-z0-9-]+\.hackclub\.com\/?$/.test(r.website)&&r.city.toLowerCase()===place.city.toLowerCase()&&r.country.toLowerCase()===place.country.toLowerCase())candidates.push(r);
+     });
+    });
+    if(candidates.length){
+     var offset=(v.programCursor||0)%candidates.length;
+     job.builds=candidates.concat(candidates).slice(offset,offset+Math.min(2,candidates.length));
+     v.programCursor=offset+job.builds.length;
+    }
    }
   }
   v.token=$security.randomString(32);v.until=now+55000;v.minute=Math.floor(now/60000);
@@ -126,6 +198,11 @@ function finish(app,ticket,output,now){
    result={status:output.records?'indexed':'index-deferred',upserts:0};
   }else{
    if(ticket.job.location)result=publish(tx,ticket,output,now,v);
+   if(ticket.job.programs){
+    var extra=publishPrograms(tx,ticket.job.programs,output,now,v);
+    if(!result)result=extra;
+    else result={status:/deferred/.test(extra.status)?extra.status:result.status,upserts:result.upserts+extra.upserts};
+   }
    if(ticket.job.internships){
     var roles=publishInternships(tx,ticket.job.internships,output,now);
     v.internshipHold=now+(output.batches?60000:HOUR);

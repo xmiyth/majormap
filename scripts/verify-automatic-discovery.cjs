@@ -44,6 +44,7 @@ async function main() {
       records:exact.map(item=>{
         const r = byId.get(item.id);
         return {id:r.id,title:r.title,officialUrl:r.officialUrl,provider:r.aggregatorMeta.catalogProvider||r.aggregatorMeta.provider,
+          category:r.category,levels:r.levels,importedAt:r.importedAt,
           sourceUrl:r.aggregatorMeta.sourceUrl||r.officialUrl,verifiedAt:r.verifiedAt,expiresAt:r.expiresAt,
           deadline:r.deadline,startsAt:r.startsAt,endsAt:r.endsAt,englishCacheValid:english.has(r.id)};
       })};

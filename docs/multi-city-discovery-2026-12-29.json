@@ -1,0 +1,3563 @@
+{
+  "checkedAt": "2026-12-29T10:30:41.182Z",
+  "firstBaseline": "2026-12-29T09:59:03.504Z",
+  "additionalBaseline": "2026-12-29T10:22:18.829Z",
+  "serverTime": "2026-12-29T10:30:42.250617+00:00",
+  "filesMatched": 49,
+  "temporaryAccounts": 0,
+  "catalog": {
+    "active": 268,
+    "cached": 265
+  },
+  "all": {
+    "cities": 37,
+    "before": 85,
+    "after": 132,
+    "atLeastTwo": 25,
+    "atLeastOne": 35,
+    "atLeastTen": 1,
+    "multipleCategories": 19,
+    "grades9to12": 6,
+    "categories": {
+      "Workshops": 16,
+      "Events": 2,
+      "Internships": 77,
+      "Competitions": 3,
+      "Hackathons": 22,
+      "Research": 9,
+      "Summer programs": 3
+    }
+  },
+  "newCities": {
+    "cities": 19,
+    "before": 0,
+    "after": 43,
+    "atLeastTwo": 9,
+    "atLeastOne": 17,
+    "atLeastTen": 0,
+    "multipleCategories": 6,
+    "grades9to12": 5,
+    "categories": {
+      "Research": 5,
+      "Internships": 30,
+      "Workshops": 2,
+      "Summer programs": 3,
+      "Hackathons": 2,
+      "Competitions": 1
+    }
+  },
+  "timeSecondsCountMedianMax": {
+    "firstCheck": [
+      19,
+      84,
+      331
+    ],
+    "firstPublication": [
+      17,
+      87,
+      935
+    ],
+    "secondPublication": [
+      9,
+      85,
+      326
+    ]
+  },
+  "worker": [
+    {
+      "utc": "2026-12-29T09:55:00Z",
+      "ms": 1.138,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T10:00:00Z",
+      "ms": 1.821,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T10:05:00Z",
+      "ms": 1.568,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T10:10:00Z",
+      "ms": 2.85,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T10:15:00Z",
+      "ms": 1.399,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T10:20:00Z",
+      "ms": 1.514,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T10:25:00Z",
+      "ms": 2.06,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T10:30:00Z",
+      "ms": 2.53,
+      "status": "success",
+      "errors": 0
+    }
+  ],
+  "braveStart": 138,
+  "braveEnd": 138,
+  "quota": {
+    "ai": 14,
+    "brave": 8,
+    "catchup": 4,
+    "day": "2026-12-29",
+    "discovery": 24,
+    "jobs": 44
+  },
+  "timer": {
+    "batches": 21,
+    "failures": 0,
+    "latest": {
+      "at": 1798540086326,
+      "elapsedMs": 6322,
+      "status": "programs"
+    },
+    "latestPrograms": {
+      "at": 1798540086326,
+      "feeds": {
+        "atlas": {
+          "scanned": 5931,
+          "status": "checked"
+        }
+      },
+      "places": 37,
+      "totals": {
+        "bytes": 6177451,
+        "requests": 9
+      },
+      "upserts": 3
+    }
+  },
+  "http": [
+    [
+      "/api/majormap/aggregator/claim",
+      200,
+      7,
+      "2026-12-29 10:30:30.578Z"
+    ],
+    [
+      "/api/majormap/aggregator/step",
+      200,
+      1,
+      "2026-12-29 10:10:27.083Z"
+    ]
+  ],
+  "warnings": [],
+  "results": [
+    {
+      "city": "Seoul",
+      "country": "South Korea",
+      "before": 10,
+      "after": 10,
+      "englishCacheValid": 10,
+      "categories": {
+        "Workshops": 7,
+        "Events": 2,
+        "Internships": 1
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-29T03:05:07.796000+00:00",
+      "nextDirect": "2026-12-29T11:05:07.796000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T08:30:49.391000+00:00",
+      "nextDeep": "2026-12-30T02:30:49.391000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "u9qu75wb2kgq1od",
+          "provider": "youthnavi",
+          "category": "Workshops",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018732",
+          "importedAt": "2026-12-28 19:04:10.068Z",
+          "verifiedAt": "2026-12-28 19:04:10.068Z",
+          "expiresAt": "2026-12-30 19:04:10.068Z",
+          "deadline": "2027-01-03 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "0batngewz71xvko",
+          "provider": "youthnavi",
+          "category": "Workshops",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018731",
+          "importedAt": "2026-12-28 19:04:10.068Z",
+          "verifiedAt": "2026-12-28 19:04:10.068Z",
+          "expiresAt": "2026-12-30 19:04:10.068Z",
+          "deadline": "2027-01-06 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "fsn36ixgwtkdv12",
+          "provider": "youthnavi",
+          "category": "Workshops",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018749",
+          "importedAt": "2026-12-29 03:05:07.796Z",
+          "verifiedAt": "2026-12-29 03:05:07.796Z",
+          "expiresAt": "2026-12-31 03:05:07.796Z",
+          "deadline": "2027-01-05 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "rqy0zy68djrdcie",
+          "provider": "youthnavi",
+          "category": "Workshops",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018691",
+          "importedAt": "2026-12-29 03:05:07.796Z",
+          "verifiedAt": "2026-12-29 03:05:07.796Z",
+          "expiresAt": "2026-12-31 03:05:07.796Z",
+          "deadline": "2027-12-09 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "wmu5ojc9z85rame",
+          "provider": "youthnavi",
+          "category": "Workshops",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018679",
+          "importedAt": "2026-12-29 03:05:07.796Z",
+          "verifiedAt": "2026-12-29 03:05:07.796Z",
+          "expiresAt": "2026-12-31 03:05:07.796Z",
+          "deadline": "2027-01-07 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "6fh6o4a6e2opftu",
+          "provider": "youthnavi",
+          "category": "Workshops",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018556",
+          "importedAt": "2026-12-29 08:30:49.391Z",
+          "verifiedAt": "2026-12-29 08:30:49.391Z",
+          "expiresAt": "2026-12-30 15:00:00.000Z",
+          "deadline": "2026-12-30 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "i78tj09qsue7t23",
+          "provider": "youthnavi",
+          "category": "Workshops",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018674",
+          "importedAt": "2026-12-29 08:30:49.391Z",
+          "verifiedAt": "2026-12-29 08:30:49.391Z",
+          "expiresAt": "2026-12-30 15:00:00.000Z",
+          "deadline": "2026-12-30 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "4ugrb7cq7vzq4p5",
+          "provider": "youthnavi",
+          "category": "Events",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018684",
+          "importedAt": "2026-12-29 08:30:49.391Z",
+          "verifiedAt": "2026-12-29 08:30:49.391Z",
+          "expiresAt": "2026-12-31 08:30:49.391Z",
+          "deadline": "2027-03-05 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "zpikc04t8v15by1",
+          "provider": "youthnavi",
+          "category": "Events",
+          "source": "https://www.youthnavi.net/customer/expinfo/detailExpinfo?uidKey=PRGUIDNV00000000000000018743",
+          "importedAt": "2026-12-29 08:30:49.391Z",
+          "verifiedAt": "2026-12-29 08:30:49.391Z",
+          "expiresAt": "2026-12-31 08:30:49.391Z",
+          "deadline": "2027-01-15 15:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "ad7acpmlz2thzzn",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/d9772481-695b-4989-a5f1-dbe37b353f98?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Almaty",
+      "country": "Kazakhstan",
+      "before": 1,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Competitions": 1
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:16:00.856000+00:00",
+      "nextDirect": "2026-12-29T19:16:00.856000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 1,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T09:45:27.340000+00:00",
+      "nextDeep": "2026-12-29T21:45:27.340000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "xmig72unoxs8g9a",
+          "provider": "stavleak-public",
+          "category": "Competitions",
+          "source": "https://ada4her.vercel.app/register",
+          "importedAt": "2026-12-29 09:45:27.340Z",
+          "verifiedAt": "2026-12-29 09:45:27.340Z",
+          "expiresAt": "2026-12-31 09:45:27.340Z",
+          "deadline": "2027-01-05 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Tokyo",
+      "country": "Japan",
+      "before": 5,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Workshops": 1,
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:19:04.092000+00:00",
+      "nextDirect": "2026-12-29T19:19:04.092000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T02:40:50.383000+00:00",
+      "nextDeep": "2026-12-29T14:40:50.383000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "o0derluzw95135x",
+          "provider": "connpass-calendar",
+          "category": "Workshops",
+          "source": "https://hfs.connpass.com/event/414139/",
+          "importedAt": "2026-12-29 02:40:50.383Z",
+          "verifiedAt": "2026-12-29 02:40:50.383Z",
+          "expiresAt": "2026-12-31 02:40:50.383Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "vi8ukohvgb568hv",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/8fb0e9f4-17fa-442a-9f50-d02ec6efe98d?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "qd327c35yis8h8j",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/58c31c4b-ebbc-4cc6-93bd-8e6ef4138341?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "jiptpcnnbfa1z5v",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/3befdaad-7528-454f-a13f-d9a75fbf768a?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "b068gzdraw0p6va",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/2c7040bf-e259-47ff-b2c1-58e751e681b5?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "before": 5,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Workshops": 2,
+        "Internships": 3
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:07:04.710000+00:00",
+      "nextDirect": "2026-12-29T19:07:04.710000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T02:50:32.170000+00:00",
+      "nextDeep": "2026-12-29T20:50:32.170000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "nf3gb4x98fg5ulq",
+          "provider": "foundercal",
+          "category": "Workshops",
+          "source": "https://www.meetup.com/ai-for-non-techies/events/317671553/",
+          "importedAt": "2026-12-29 02:50:32.170Z",
+          "verifiedAt": "2026-12-29 02:50:32.170Z",
+          "expiresAt": "2026-12-31 02:50:32.170Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "niwg5d972nml879",
+          "provider": "hackathonmaxxing",
+          "category": "Workshops",
+          "source": "https://www.hackathonmaxxing.com/event/berlin-jan8-build-codex",
+          "importedAt": "2026-12-29 02:50:32.170Z",
+          "verifiedAt": "2026-12-29 02:50:32.170Z",
+          "expiresAt": "2026-12-31 02:50:32.170Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "34gq3fqdpg065o4",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/10dd764c-1d46-45fc-9980-400a0f2c4a6d?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "j0y6i720wyvlm7l",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/42324fcc-ff0a-4e69-9f25-f0e0e5f08b0b?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "e81524vwtjnvpgv",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/28b5cfa7-de56-465d-8005-d47a175af6a1?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "before": 8,
+      "after": 8,
+      "englishCacheValid": 8,
+      "categories": {
+        "Hackathons": 4,
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:10:04.468000+00:00",
+      "nextDirect": "2026-12-29T19:10:04.468000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 2,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T09:20:32.119000+00:00",
+      "nextDeep": "2026-12-30T03:20:32.119000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "bof55tirtsc0n7d",
+          "provider": "foundercal",
+          "category": "Hackathons",
+          "source": "https://luma.com/builders-nx5e",
+          "importedAt": "2026-12-28 04:05:30.298Z",
+          "verifiedAt": "2026-12-28 04:05:30.298Z",
+          "expiresAt": "2026-12-30 04:05:30.298Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "aq5vb1tzjeod7s4",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/73aa3a09-9e54-486a-8334-21676c698c53?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "kxngxmv3hdsnj1y",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/09eb0bb1-382e-4fe2-ba4b-756c85bc48a8?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "uqtmnb96sxo0sdz",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/16e65b0d-eaa6-4f3a-9b51-84a3c9f68140?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "wpf6w8c1ky2ag78",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/5aabacd1-d44d-4a51-a30e-9d08cd7ebf16?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "874jl2cxvqy4m1e",
+          "provider": "foundercal",
+          "category": "Hackathons",
+          "source": "https://luma.com/ai-london-2027",
+          "importedAt": "2026-12-29 09:20:32.119Z",
+          "verifiedAt": "2026-12-29 09:20:32.119Z",
+          "expiresAt": "2026-12-31 09:20:32.119Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "c54k11hisr7tlcb",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/london-jan14-lovable-hackathon",
+          "importedAt": "2026-12-29 09:20:32.119Z",
+          "verifiedAt": "2026-12-29 09:20:32.119Z",
+          "expiresAt": "2026-12-31 09:20:32.119Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "1ud5hef86y9yp4o",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/london-jan23-engineering-grand",
+          "importedAt": "2026-12-29 09:20:32.119Z",
+          "verifiedAt": "2026-12-29 09:20:32.119Z",
+          "expiresAt": "2026-12-31 09:20:32.119Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "before": 6,
+      "after": 6,
+      "englishCacheValid": 6,
+      "categories": {
+        "Workshops": 1,
+        "Hackathons": 1,
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:14:04.185000+00:00",
+      "nextDirect": "2026-12-29T19:14:04.185000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 2,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T03:10:29.041000+00:00",
+      "nextDeep": "2026-12-29T21:10:29.041000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "edio1jq9cgaiivp",
+          "provider": "hackathonmaxxing",
+          "category": "Workshops",
+          "source": "https://www.hackathonmaxxing.com/event/paris-jan26-atelier-exclusif",
+          "importedAt": "2026-12-28 19:14:04.185Z",
+          "verifiedAt": "2026-12-28 19:14:04.185Z",
+          "expiresAt": "2026-12-30 19:14:04.185Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "4v59uuxy3klnvqa",
+          "provider": "foundercal",
+          "category": "Hackathons",
+          "source": "https://luma.com/er4gz5q5",
+          "importedAt": "2026-12-29 03:10:29.041Z",
+          "verifiedAt": "2026-12-29 03:10:29.041Z",
+          "expiresAt": "2026-12-31 03:10:29.041Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "2bh1fw1phs29zt5",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/2d11e752-47fc-4271-85aa-980f6d427086?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "47tsvirq0ofjuq1",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/7de3c9ec-9ad3-493a-b3f8-160ad855cbb7?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "zcxaxgmjtd6l9rq",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/2bddd6ee-30e4-4aeb-9ac0-cae794d99cbf?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "naoqn0728u0hwu6",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/1555f5fd-c562-445a-9007-f45698cee69f?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Dublin",
+      "country": "Ireland",
+      "before": 5,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Hackathons": 1,
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:06:03.830000+00:00",
+      "nextDirect": "2026-12-29T19:06:03.830000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 1,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T07:10:29.282000+00:00",
+      "nextDeep": "2026-12-29T19:10:29.282000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "73f0rd11qo1ex67",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/dublin-feb3-merch-hackathon",
+          "importedAt": "2026-12-29 07:10:29.282Z",
+          "verifiedAt": "2026-12-29 07:10:29.282Z",
+          "expiresAt": "2026-12-31 07:10:29.282Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "2ukdtmhz5nx169u",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/cfe3bac9-3bc3-48a4-853f-a8c556c8becc?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "1qkzdlma4v4tfer",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/14474136-03ac-4abd-8938-6d6c3a08eb43?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "y3396ej7cwubzzq",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/3eb5ba9d-9e09-4bdc-9b42-61a86cf20b88?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "kqt19ajvytgdtgk",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/f7eb2332-8022-4945-840c-52abae5ccad4?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Miami",
+      "country": "United States",
+      "before": 2,
+      "after": 2,
+      "englishCacheValid": 2,
+      "categories": {
+        "Workshops": 1,
+        "Hackathons": 1
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:12:04.387000+00:00",
+      "nextDirect": "2026-12-29T19:12:04.387000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T01:40:31.155000+00:00",
+      "nextDeep": "2026-12-29T19:40:31.155000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "33vv9wqyd6pky9r",
+          "provider": "hackathonmaxxing",
+          "category": "Workshops",
+          "source": "https://www.hackathonmaxxing.com/event/miami-jan7-nomi-tech",
+          "importedAt": "2026-12-27 20:35:40.482Z",
+          "verifiedAt": "2026-12-27 20:35:40.482Z",
+          "expiresAt": "2026-12-29 20:35:40.482Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "sing4n11xebs03v",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/miami-jan16-form-function",
+          "importedAt": "2026-12-29 01:40:31.155Z",
+          "verifiedAt": "2026-12-29 01:40:31.155Z",
+          "expiresAt": "2026-12-31 01:40:31.155Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Singapore",
+      "country": "Singapore",
+      "before": 5,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Internships": 4,
+        "Hackathons": 1
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:11:05.090000+00:00",
+      "nextDirect": "2026-12-29T19:11:05.090000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T09:26:05.962000+00:00",
+      "nextDeep": "2026-12-30T03:26:05.962000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "qfgzx2wq18dql0s",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/cc45f682-8742-4da3-8e68-b7f102279353?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "3pfq0kntubv89gg",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/8b2fc6aa-062a-42d3-bc26-2b3b3b072eb4?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "fgp7iwjgcenycqd",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/6c60116c-67e2-4999-8dfa-cbd20754bc65?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "icx2zldfu840m4e",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/8848fa25-c44f-492a-a2eb-7f7ccfa98ab4?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "nyydpzg822wx1qa",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/singapore-jan9-ai-good",
+          "importedAt": "2026-12-29 09:26:05.962Z",
+          "verifiedAt": "2026-12-29 09:26:05.962Z",
+          "expiresAt": "2026-12-31 09:26:05.962Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Bengaluru",
+      "country": "India",
+      "before": 7,
+      "after": 7,
+      "englishCacheValid": 7,
+      "categories": {
+        "Workshops": 2,
+        "Hackathons": 1,
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:18:04.802000+00:00",
+      "nextDirect": "2026-12-29T19:18:04.802000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 1,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T08:05:30.336000+00:00",
+      "nextDeep": "2026-12-30T02:05:30.336000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "mmsig402cc83h2u",
+          "provider": "hackathonmaxxing",
+          "category": "Workshops",
+          "source": "https://www.hackathonmaxxing.com/event/bengaluru-jan9-ai-agents",
+          "importedAt": "2026-12-29 08:05:30.336Z",
+          "verifiedAt": "2026-12-29 08:05:30.336Z",
+          "expiresAt": "2026-12-31 08:05:30.336Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "klti4mkvhnsoi0i",
+          "provider": "hackathonmaxxing",
+          "category": "Workshops",
+          "source": "https://www.hackathonmaxxing.com/event/bengaluru-jan2-build-voqalize",
+          "importedAt": "2026-12-29 08:05:30.336Z",
+          "verifiedAt": "2026-12-29 08:05:30.336Z",
+          "expiresAt": "2026-12-31 08:05:30.336Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "b44doiqwvikl47i",
+          "provider": "foundercal",
+          "category": "Hackathons",
+          "source": "https://luma.com/builders-5jr3",
+          "importedAt": "2026-12-29 08:05:30.336Z",
+          "verifiedAt": "2026-12-29 08:05:30.336Z",
+          "expiresAt": "2026-12-31 08:05:30.336Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "tf6npdbji761zvk",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/1936b0dd-f9bc-45e2-87c0-2a1e894d7a4c?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "wdn53x6bbrudm4b",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/b986bbb1-71e2-4e73-bb40-e49fb1634382?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "ofgtek0yd1om4ek",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/99d1a5b2-7e8d-4657-82c8-3cb2b07f5f68?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "j2mpv7mfzr1rzyl",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/4b701b3f-4348-403a-9fb7-a675c7f58bb3?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Nairobi",
+      "country": "Kenya",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Research": 1
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:05:02.414000+00:00",
+      "nextDirect": "2026-12-29T19:05:02.414000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 1
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T04:50:28.811000+00:00",
+      "nextDeep": "2026-12-29T16:50:28.811000+00:00",
+      "deepStatus": "no-eligible-open-events",
+      "publications": [
+        {
+          "id": "l7xb9szu58u2bzj",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://cimpa.info/en/ecoles/fundamentals-density-functional-theory",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-02-28 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "San Francisco",
+      "country": "United States",
+      "before": 5,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Hackathons": 4,
+        "Internships": 1
+      },
+      "grades9to12": 1,
+      "direct": "2026-12-28T19:09:04.412000+00:00",
+      "nextDirect": "2026-12-29T19:09:04.412000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 3,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T03:55:29.763000+00:00",
+      "nextDeep": "2026-12-29T21:55:29.763000+00:00",
+      "deepStatus": "no-eligible-open-events",
+      "publications": [
+        {
+          "id": "5airx38iistrk1t",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/san-francisco-jan21-builders-brews",
+          "importedAt": "2026-12-28 19:09:04.412Z",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "fflocuz1nqbt26h",
+          "provider": "hackclub",
+          "category": "Hackathons",
+          "source": "https://earthhacks.dev/",
+          "importedAt": "2026-12-28 19:09:04.412Z",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "437o4bc4672wkbx",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/san-francisco-jun12-grandhacks-overnight",
+          "importedAt": "2026-12-28 19:09:04.412Z",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "92vyrdqcua7152b",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/san-francisco-jan11-hack-night",
+          "importedAt": "2026-12-28 19:09:04.412Z",
+          "verifiedAt": "2026-12-28 19:09:04.412Z",
+          "expiresAt": "2026-12-30 19:09:04.412Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "0lgyf00jir820qy",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/5a947915-e439-4d2e-bade-95a0d1cfd12e?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "São Paulo",
+      "country": "Brazil",
+      "before": 2,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Internships": 2,
+        "Research": 3
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:15:01.158000+00:00",
+      "nextDirect": "2026-12-29T19:15:01.158000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 3,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 3,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 3
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T02:10:28.350000+00:00",
+      "nextDeep": "2026-12-29T14:10:28.350000+00:00",
+      "deepStatus": "no-eligible-open-events",
+      "publications": [
+        {
+          "id": "c3fac1p265t6wj4",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/838b0c20-ddef-40f9-81ca-ac29c4eecea1?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "2u70qkc0ee1gn2x",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/20bb9cae-ba0d-40e7-bfa6-2ff3c902f773?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "axr6pu5mzr0xgx4",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://www.ictp-saifr.org/sarlw2027/",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-03-16 00:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "bja20y5ch6b4bcz",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://www.ictp-saifr.org/claf-saifr-lasnpa2027/",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-02-02 00:00:00.000Z",
+          "englishCacheValid": true
+        },
+        {
+          "id": "44izq16ew2brap8",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://www.ictp-saifr.org/smcmis2027/",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-01-12 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "New York",
+      "country": "United States",
+      "before": 8,
+      "after": 8,
+      "englishCacheValid": 8,
+      "categories": {
+        "Hackathons": 4,
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:08:06.813000+00:00",
+      "nextDirect": "2026-12-29T19:08:06.813000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 9,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T09:22:05.332000+00:00",
+      "nextDeep": "2026-12-30T03:22:05.332000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "3kws99cdklt374p",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/new-york-jan28-buildathon-women",
+          "importedAt": "2026-12-28 19:08:06.813Z",
+          "verifiedAt": "2026-12-28 19:08:06.813Z",
+          "expiresAt": "2026-12-30 19:08:06.813Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "lgv6kxof1jnsk0d",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/new-york-feb24-builders-brews",
+          "importedAt": "2026-12-28 19:08:06.813Z",
+          "verifiedAt": "2026-12-28 19:08:06.813Z",
+          "expiresAt": "2026-12-30 19:08:06.813Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "2uu0bwtroagdqyz",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/94c7ac59-6b39-43a6-8270-bd1ec21c1857?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "av0fdzbzxxgnmp3",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/2b8f0f77-8ad1-4609-8b26-4e097e147c77?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "s83aiewcr6aqv7r",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/d4d0db6f-8649-4589-a327-81467d07244c?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "ocbq9j0d1ti54gw",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/89c92168-57da-4e8f-8027-4d172e527b8b?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 08:58:00.483Z",
+          "verifiedAt": "2026-12-29 08:58:00.483Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "z3nno7bqco1ffsa",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/new-york-jan30-back-school",
+          "importedAt": "2026-12-29 09:22:05.332Z",
+          "verifiedAt": "2026-12-29 09:22:05.332Z",
+          "expiresAt": "2026-12-31 09:22:05.332Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "pl3oja3sgsk1jat",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/new-york-jan23-plaiground-hackathon-2",
+          "importedAt": "2026-12-29 09:22:05.332Z",
+          "verifiedAt": "2026-12-29 09:22:05.332Z",
+          "expiresAt": "2026-12-31 09:22:05.332Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Toronto",
+      "country": "Canada",
+      "before": 6,
+      "after": 6,
+      "englishCacheValid": 6,
+      "categories": {
+        "Competitions": 1,
+        "Hackathons": 1,
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:17:03.670000+00:00",
+      "nextDirect": "2026-12-29T19:17:03.670000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 1,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T05:35:30.656000+00:00",
+      "nextDeep": "2026-12-29T23:35:30.656000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "7ydwxz0wcgt1geh",
+          "provider": "hackathonmaxxing",
+          "category": "Competitions",
+          "source": "https://www.hackathonmaxxing.com/event/toronto-jan16-boundless-ai",
+          "importedAt": "2026-12-29 05:35:30.656Z",
+          "verifiedAt": "2026-12-29 05:35:30.656Z",
+          "expiresAt": "2026-12-31 05:35:30.656Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "7s9q7abt9tpqrs5",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/toronto-jan30-toronto-physical",
+          "importedAt": "2026-12-29 05:35:30.656Z",
+          "verifiedAt": "2026-12-29 05:35:30.656Z",
+          "expiresAt": "2026-12-31 05:35:30.656Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "26d6mu85o44wa53",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/6bffad7e-faef-49a4-8ffa-da949a47fac1?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "rkoljgry10pvc8o",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/4d89796a-ccc8-4a5c-9dd3-e0317b289f71?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "w77cuoktbui3st7",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/cea18dae-ba3b-4aa2-8900-503894e77871?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "0fq7zfqzpao93u7",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/935cb726-0cec-497d-a88f-30b556aebd5e?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Stockholm",
+      "country": "Sweden",
+      "before": 2,
+      "after": 2,
+      "englishCacheValid": 2,
+      "categories": {
+        "Hackathons": 2
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-28T19:13:04.361000+00:00",
+      "nextDirect": "2026-12-29T19:13:04.361000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T06:05:29.474000+00:00",
+      "nextDeep": "2026-12-30T00:05:29.474000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "mghndalc83cob7z",
+          "provider": "foundercal",
+          "category": "Hackathons",
+          "source": "https://luma.com/builders-wtxf",
+          "importedAt": "2026-12-29 06:05:29.474Z",
+          "verifiedAt": "2026-12-29 06:05:29.474Z",
+          "expiresAt": "2026-12-31 06:05:29.474Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "d7uhzm1cqqs4vg0",
+          "provider": "hackathonmaxxing",
+          "category": "Hackathons",
+          "source": "https://www.hackathonmaxxing.com/event/stockholm-jan21-cancer-pulse",
+          "importedAt": "2026-12-29 06:05:29.474Z",
+          "verifiedAt": "2026-12-29 06:05:29.474Z",
+          "expiresAt": "2026-12-31 06:05:29.474Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Amsterdam",
+      "country": "The Netherlands",
+      "before": 4,
+      "after": 4,
+      "englishCacheValid": 4,
+      "categories": {
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-29T09:11:02.699000+00:00",
+      "nextDirect": "2026-12-30T09:11:02.699000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:04:00.387Z",
+        "next": "2026-12-29T21:04:00.387Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T09:10:27.652000+00:00",
+      "nextDeep": "2026-12-30T03:10:27.652000+00:00",
+      "deepStatus": "no-eligible-open-events",
+      "publications": [
+        {
+          "id": "icajolun65s5ghl",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/9298ac9c-2619-4d1b-bf06-c405261302b3?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:04:00.387Z",
+          "verifiedAt": "2026-12-29 09:04:00.387Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "v0ucu0k7g4wgwz2",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/49a0e191-a284-4e3c-bb87-83eeb116f533?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:04:00.387Z",
+          "verifiedAt": "2026-12-29 09:04:00.387Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "sff4nuo96x4lyeq",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/e31ac6fa-491a-4486-8dc1-8934e04a7d6c?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:04:00.387Z",
+          "verifiedAt": "2026-12-29 09:04:00.387Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "oa8ec6rq3m1zlip",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/351155cf-0e26-402d-a0df-e494f0f41443?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:04:00.387Z",
+          "verifiedAt": "2026-12-29 09:04:00.387Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Cape Town",
+      "country": "South Africa",
+      "before": 4,
+      "after": 4,
+      "englishCacheValid": 4,
+      "categories": {
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "direct": "2026-12-29T08:59:01.713000+00:00",
+      "nextDirect": "2026-12-29T16:59:01.713000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "uo4kfbs0yae6wa2",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/58ec51f4-2f21-4f75-aaf7-c6bf73569535?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "zuw4cy48oosdzq8",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/e119851b-d838-40d5-a4f9-6db5d890df00?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "71hwvmori92jtrz",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/6b2647bc-b96d-47d3-a8d5-c2a519e6d282?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "md9jktdf5gfrxtg",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/1a96506d-66bd-4ad5-ab50-b23dffa6bdd0?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 09:00:00.371Z",
+          "verifiedAt": "2026-12-29 09:00:00.371Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Kampala",
+      "country": "Uganda",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Research": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:26.868Z",
+      "firstCheckSeconds": 98,
+      "firstPublicationSeconds": 935,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:06:00.734000+00:00",
+      "nextDirect": "2026-12-30T10:06:00.734000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 1
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "nzouas0budxzzox",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://cimpa.info/en/ecoles/algebraic-and-enumerative-combinatorics",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-03-19 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Addis Ababa",
+      "country": "Ethiopia",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Research": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:28.591Z",
+      "firstCheckSeconds": 96,
+      "firstPublicationSeconds": 933,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:02:01.435000+00:00",
+      "nextDirect": "2026-12-30T10:02:01.435000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 1
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "c6x9ey1551wlbxn",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://cimpa.info/en/ecoles/modern-perspectives-partial-differential-equations-theory-and-applications",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-03-26 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Kathmandu",
+      "country": "Nepal",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Research": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:30.303Z",
+      "firstCheckSeconds": 331,
+      "firstPublicationSeconds": 931,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:14:01.401000+00:00",
+      "nextDirect": "2026-12-30T10:14:01.401000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:05:01.491Z",
+        "next": "2026-12-29T22:05:01.491Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 1
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "gyxooq60huhsqsd",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://cimpa.info/en/ecoles/mathematical-modeling-and-machine-learning-biomedicine-and-public-health",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-01-31 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Bangkok",
+      "country": "Thailand",
+      "before": 0,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Internships": 4,
+        "Research": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:32.032Z",
+      "firstCheckSeconds": 92,
+      "firstPublicationSeconds": 92,
+      "secondPublicationSeconds": 92,
+      "direct": "2026-12-29T10:10:00.946000+00:00",
+      "nextDirect": "2026-12-30T10:10:00.946000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 1
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "8zg31odtxvs6qga",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/312f7131-ad2d-4c79-b4ee-572a77a15aaf?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "fajjj4w2ji5u2e9",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/8033433b-8373-4015-8236-b4aad7182576?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "oazw9pwq2oebpwl",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/f8e9d76c-6553-427e-a412-f0c58fcbf307?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "3w2j5isudgo9e4i",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/cd2995d8-87ac-4829-b66c-6d666d5bd5ba?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "sl63ft9n8sp1jrf",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://cimpa.info/en/ecoles/arithmetic-geometry",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-01-17 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Medellín",
+      "country": "Colombia",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Research": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:33.754Z",
+      "firstCheckSeconds": 91,
+      "firstPublicationSeconds": 928,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:08:01.442000+00:00",
+      "nextDirect": "2026-12-30T10:08:01.442000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 1
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "8ja00tvy74nwltc",
+          "provider": "summa",
+          "category": "Research",
+          "source": "https://cimpa.info/en/ecoles/algebraic-geometry-vi-elga",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-02-21 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Montréal",
+      "country": "Canada",
+      "before": 0,
+      "after": 3,
+      "englishCacheValid": 3,
+      "categories": {
+        "Internships": 3
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:35.455Z",
+      "firstCheckSeconds": 326,
+      "firstPublicationSeconds": 326,
+      "secondPublicationSeconds": 326,
+      "direct": "2026-12-29T10:13:00.831000+00:00",
+      "nextDirect": "2026-12-30T10:13:00.831000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:05:01.491Z",
+        "next": "2026-12-29T22:05:01.491Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 2,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 2,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "i78v6kzpdann1b1",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/5f1a8a6d-6b94-4a8c-b9a7-1b0265eb08ad?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:05:01.491Z",
+          "verifiedAt": "2026-12-29 10:05:01.491Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "yd4ipj4gznddus7",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/26f47f36-a81f-42c1-bd7d-bdcaf2eea9b3?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:05:01.491Z",
+          "verifiedAt": "2026-12-29 10:05:01.491Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "zayqyr2rvrhmzg7",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/2dbba9e5-a93b-4551-b609-c431bd361396?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:05:01.491Z",
+          "verifiedAt": "2026-12-29 10:05:01.491Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Chicago",
+      "country": "United States",
+      "before": 0,
+      "after": 3,
+      "englishCacheValid": 2,
+      "categories": {
+        "Internships": 1,
+        "Workshops": 1,
+        "Summer programs": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:37.166Z",
+      "firstCheckSeconds": 87,
+      "firstPublicationSeconds": 87,
+      "secondPublicationSeconds": 87,
+      "direct": "2026-12-29T10:01:04.373000+00:00",
+      "nextDirect": "2026-12-30T10:01:04.373000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 1
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 3,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "0tn07krmll5ag6y",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/77d6df4c-33d2-411f-876f-341142129d81?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "djm63kg9pwf0mmu",
+          "provider": "foundercal",
+          "category": "Workshops",
+          "source": "https://luma.com/polsky-01-15-2027-event-2140",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-31 10:01:04.373Z",
+          "deadline": "",
+          "englishCacheValid": false
+        },
+        {
+          "id": "qblhi9jx4zfkimx",
+          "provider": "summa",
+          "category": "Summer programs",
+          "source": "https://www.slmath.org/summer-schools",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-30 22:15:01.759Z",
+          "deadline": "2027-02-01 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Austin",
+      "country": "United States",
+      "before": 0,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Internships": 4,
+        "Summer programs": 1
+      },
+      "grades9to12": 1,
+      "saved": "2026-12-29T09:59:38.878Z",
+      "firstCheckSeconds": 85,
+      "firstPublicationSeconds": 85,
+      "secondPublicationSeconds": 85,
+      "direct": "2026-12-29T10:07:03.973000+00:00",
+      "nextDirect": "2026-12-30T10:07:03.973000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 21,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 1,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "w59m6vlgspnv25a",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/1ff7b7f1-45d8-454e-aade-c471d29cae3b?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "6auzg9b6xr3ue82",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/db65c72f-ffc9-419f-b601-09c3fce26dce?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "lohmc77e0bp2rue",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/38250d03-564c-4ce1-b542-c251ec886e72?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "pbx2uqa3i846l6j",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/08a9822b-9026-4dbc-bdaf-122191ea2685?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "ezq6qvpsvileff9",
+          "provider": "atlas",
+          "category": "Summer programs",
+          "source": "https://www.mccombs.utexas.edu/undergraduate-programs/bba/academics/summer-high-school-programs/",
+          "importedAt": "2026-12-29 10:28:06.326Z",
+          "verifiedAt": "2026-12-29 10:28:06.326Z",
+          "expiresAt": "2026-12-30 22:28:06.326Z",
+          "deadline": "2027-02-01 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Dresden",
+      "country": "Germany",
+      "before": 0,
+      "after": 2,
+      "englishCacheValid": 2,
+      "categories": {
+        "Internships": 2
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:40.586Z",
+      "firstCheckSeconds": 84,
+      "firstPublicationSeconds": 84,
+      "secondPublicationSeconds": 84,
+      "direct": "2026-12-29T10:11:00.828000+00:00",
+      "nextDirect": "2026-12-30T10:11:00.828000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 2,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "f94vu3vz2nmqfqb",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/4b3837b8-c4a3-4902-a3f9-7477f5ac6774?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "ii6q6uh4fpmk61a",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/1b96636a-2ecb-4cbe-90a6-02c296573c30?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Lisbon",
+      "country": "Portugal",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Internships": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:42.308Z",
+      "firstCheckSeconds": 82,
+      "firstPublicationSeconds": 82,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:04:04.385000+00:00",
+      "nextDirect": "2026-12-30T10:04:04.385000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 1,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "lm9dey15wwt0evf",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/63c85134-3def-45b9-9207-984cb1cf337c?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Sydney",
+      "country": "Australia",
+      "before": 0,
+      "after": 0,
+      "englishCacheValid": 0,
+      "categories": {},
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:44.029Z",
+      "firstCheckSeconds": 80,
+      "firstPublicationSeconds": null,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:03:04.332000+00:00",
+      "nextDirect": "2026-12-30T10:03:04.332000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": []
+    },
+    {
+      "city": "Lima",
+      "country": "Peru",
+      "before": 0,
+      "after": 0,
+      "englishCacheValid": 0,
+      "categories": {},
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:45.752Z",
+      "firstCheckSeconds": 79,
+      "firstPublicationSeconds": null,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:05:01.491000+00:00",
+      "nextDirect": "2026-12-30T10:05:01.491000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": []
+    },
+    {
+      "city": "Vancouver",
+      "country": "Canada",
+      "before": 0,
+      "after": 4,
+      "englishCacheValid": 4,
+      "categories": {
+        "Internships": 4
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T09:59:47.482Z",
+      "firstCheckSeconds": 77,
+      "firstPublicationSeconds": 77,
+      "secondPublicationSeconds": 77,
+      "direct": "2026-12-29T10:09:03.990000+00:00",
+      "nextDirect": "2026-12-30T10:09:03.990000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "u09eh78ls4fvt68",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/16b7edad-72e3-4757-9e0c-ea5b39740c52?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "7hnptjmm06gq1cl",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/94ada60f-f46e-445b-9a5b-02e8819572e9?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "v0sijnkme6n3zg0",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/3e3d747e-f1d0-46af-8344-3cf2abaeaec6?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "1i8mse0qlvs34vi",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/57438b53-8283-4bfa-8321-fc50453383a9?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 23:55:40.589Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Lahore",
+      "country": "Pakistan",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 0,
+      "categories": {
+        "Hackathons": 1
+      },
+      "grades9to12": 1,
+      "saved": "2026-12-29T09:59:49.189Z",
+      "firstCheckSeconds": 312,
+      "firstPublicationSeconds": 732,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:12:01.131000+00:00",
+      "nextDirect": "2026-12-30T10:12:01.131000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:05:01.491Z",
+        "next": "2026-12-29T22:05:01.491Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 0,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "xooi554spiatf7l",
+          "provider": "hackclub",
+          "category": "Hackathons",
+          "source": "https://teenhacks.org/",
+          "importedAt": "2026-12-29 10:12:01.131Z",
+          "verifiedAt": "2026-12-29 10:12:01.131Z",
+          "expiresAt": "2026-12-31 10:12:01.131Z",
+          "deadline": "",
+          "englishCacheValid": false
+        }
+      ]
+    },
+    {
+      "city": "Philadelphia",
+      "country": "United States",
+      "before": 0,
+      "after": 4,
+      "englishCacheValid": 4,
+      "categories": {
+        "Internships": 3,
+        "Hackathons": 1
+      },
+      "grades9to12": 1,
+      "saved": "2026-12-29T09:59:50.900Z",
+      "firstCheckSeconds": 11,
+      "firstPublicationSeconds": 73,
+      "secondPublicationSeconds": 73,
+      "direct": "2026-12-29T10:00:01.492000+00:00",
+      "nextDirect": "2026-12-29T18:00:01.492000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:01:04.373Z",
+        "next": "2026-12-29T22:01:04.373Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:15:01.759Z",
+          "matched": 0,
+          "next": "2026-12-29T22:15:01.759Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 6,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T10:10:27.059000+00:00",
+      "nextDeep": "2026-12-30T04:10:27.059000+00:00",
+      "deepStatus": "coverage-pending",
+      "publications": [
+        {
+          "id": "ef4082zpbpuzhu5",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/88aa0cd7-e279-4648-ba86-61f3a9346ac3?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "bf7z5w540o2bi6z",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/a3902017-9c48-41bd-b2a5-e13cb70e7a58?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "s6g4o2x28gz6zo9",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/2a0eced9-cfcb-4185-adbc-3f2e2199bfed?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:01:04.373Z",
+          "verifiedAt": "2026-12-29 10:01:04.373Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "tao1nm67wuszi0f",
+          "provider": "hackclub",
+          "category": "Hackathons",
+          "source": "https://phantom.hackclub.com/",
+          "importedAt": "2026-12-29 10:15:01.759Z",
+          "verifiedAt": "2026-12-29 10:15:01.759Z",
+          "expiresAt": "2026-12-31 10:15:01.759Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Bremerton",
+      "country": "United States",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Competitions": 1
+      },
+      "grades9to12": 1,
+      "saved": "2026-12-29T10:22:33.425Z",
+      "firstCheckSeconds": 31,
+      "firstPublicationSeconds": 333,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:26:01.456000+00:00",
+      "nextDirect": "2026-12-30T10:26:01.456000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:24:01.413Z",
+        "next": "2026-12-29T22:24:01.413Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 1,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 1,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "abh94m3ek7umgsj",
+          "provider": "atlas",
+          "category": "Competitions",
+          "source": "https://wssef.org/registration-info-forms/",
+          "importedAt": "2026-12-29 10:28:06.326Z",
+          "verifiedAt": "2026-12-29 10:28:06.326Z",
+          "expiresAt": "2026-12-30 22:28:06.326Z",
+          "deadline": "2027-03-15 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Lincoln",
+      "country": "United States",
+      "before": 0,
+      "after": 4,
+      "englishCacheValid": 4,
+      "categories": {
+        "Internships": 3,
+        "Summer programs": 1
+      },
+      "grades9to12": 1,
+      "saved": "2026-12-29T10:22:35.133Z",
+      "firstCheckSeconds": 29,
+      "firstPublicationSeconds": 86,
+      "secondPublicationSeconds": 86,
+      "direct": "2026-12-29T10:25:01.087000+00:00",
+      "nextDirect": "2026-12-30T10:25:01.087000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:24:01.413Z",
+        "next": "2026-12-29T22:24:01.413Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 1,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 4,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 1,
+          "status": "checked",
+          "upserts": 1
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "pm4cw4bw1ygu4zk",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/3074cd2e-b121-4ae2-a2d1-c5b88771a356?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "598ge0priy5ncub",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/05ed0236-011a-4a8f-84b2-fa5c68e0500e?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "nv6w2fc543ufzce",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/138412b6-aa1c-41e6-9484-0b5791bce4c2?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "cma88iavpesg5vr",
+          "provider": "atlas",
+          "category": "Summer programs",
+          "source": "https://www.wesleyansummergiftedprogram.org/",
+          "importedAt": "2026-12-29 10:28:06.326Z",
+          "verifiedAt": "2026-12-29 10:28:06.326Z",
+          "expiresAt": "2026-12-30 22:28:06.326Z",
+          "deadline": "2027-06-06 00:00:00.000Z",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Norfolk",
+      "country": "United States",
+      "before": 0,
+      "after": 1,
+      "englishCacheValid": 1,
+      "categories": {
+        "Internships": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T10:22:36.849Z",
+      "firstCheckSeconds": 27,
+      "firstPublicationSeconds": 85,
+      "secondPublicationSeconds": null,
+      "direct": "2026-12-29T10:24:01.413000+00:00",
+      "nextDirect": "2026-12-30T10:24:01.413000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:24:01.413Z",
+        "next": "2026-12-29T22:24:01.413Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 3,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": null,
+      "nextDeep": null,
+      "deepStatus": "queued",
+      "publications": [
+        {
+          "id": "uud811qa4kmaftd",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/4f7a0dab-f152-44e7-add1-3b5097be0f98?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    },
+    {
+      "city": "Seattle",
+      "country": "United States",
+      "before": 0,
+      "after": 5,
+      "englishCacheValid": 5,
+      "categories": {
+        "Internships": 4,
+        "Workshops": 1
+      },
+      "grades9to12": 0,
+      "saved": "2026-12-29T10:22:38.562Z",
+      "firstCheckSeconds": 26,
+      "firstPublicationSeconds": 83,
+      "secondPublicationSeconds": 83,
+      "direct": "2026-12-29T10:23:04.260000+00:00",
+      "nextDirect": "2026-12-29T18:23:04.260000+00:00",
+      "internships": {
+        "checked": "2026-12-29T10:24:01.413Z",
+        "next": "2026-12-29T22:24:01.413Z",
+        "status": "checked"
+      },
+      "programs": {
+        "summa": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "osmcal": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:23:04.260Z",
+          "matched": 0,
+          "next": "2026-12-29T22:23:04.260Z",
+          "status": "checked",
+          "upserts": 0
+        },
+        "atlas": {
+          "accepted": 0,
+          "checked": "2026-12-29T10:28:06.326Z",
+          "matched": 25,
+          "next": "2026-12-29T22:28:06.326Z",
+          "reviewed": 0,
+          "status": "checked",
+          "upserts": 0
+        }
+      },
+      "deep": "2026-12-29T10:30:37.567000+00:00",
+      "nextDeep": "2026-12-30T04:30:37.567000+00:00",
+      "deepStatus": "published",
+      "publications": [
+        {
+          "id": "qly4tihzcn9skpc",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/25996380-aab2-4112-b5ae-8ef73d0cc073?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "15f9yvdz8ev034e",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/f98e14f4-2f20-4fc3-a28c-02dc9cf695ab?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "ntyi1qg3qoloauw",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/ade7c13d-4507-41af-9f9a-fa868973008f?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "zzwpznfyy08qapo",
+          "provider": "dreamwork",
+          "category": "Internships",
+          "source": "https://www.dreamworkhq.com/job/5c98dba7-2ed8-4e43-842b-084675928bf0?utm_source=github&utm_campaign=gh-tech-internships",
+          "importedAt": "2026-12-29 10:24:01.413Z",
+          "verifiedAt": "2026-12-29 10:24:01.413Z",
+          "expiresAt": "2026-12-30 21:45:59.136Z",
+          "deadline": "",
+          "englishCacheValid": true
+        },
+        {
+          "id": "lmn0ivu7w7pf6kp",
+          "provider": "foundercal",
+          "category": "Workshops",
+          "source": "https://www.meetup.com/surf-incubator/events/317779512/",
+          "importedAt": "2026-12-29 10:30:37.567Z",
+          "verifiedAt": "2026-12-29 10:30:37.567Z",
+          "expiresAt": "2026-12-30 22:00:00.000Z",
+          "deadline": "",
+          "englishCacheValid": true
+        }
+      ]
+    }
+  ]
+}
