@@ -24,13 +24,17 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
       if(job.programs&&u.hostname==='summamap.com'){
         const today=new Date().toISOString().slice(0,10),place=job.programs.find(p=>p.city.startsWith('Workshop '));
         if(!place)return new Response('',{status:503});
-        return Response.json({_license:'CC BY 4.0',_license_url:'https://creativecommons.org/licenses/by/4.0/',
+        const catalog={_license:'CC BY 4.0',_license_url:'https://creativecommons.org/licenses/by/4.0/',
           _canonical:'https://summamap.com/',_attribution:'Summa',generated:today,deadline_refresh_date:today,source_scan_date:today,
           opportunities:[{programme_id:'test-program',cities:[place.city],countries:[place.country],location:place.city,mode:'in-person',
             application_status:'open',directory_tier:'competitive-funding',title:'Test field school',organizer:'Test school',type:'summer school',
             source_url:'https://example.org/school',application_url:'https://example.org/apply',language_urls:{en:'https://summamap.com/en/opportunities/test.html'},
             summary:'This summer school offers students a chance to learn together.',eligibility:'University students are eligible for this program.',
-            application_deadline:'2098-10-01',start_date:'2099-06-02',end_date:'2099-06-10',sessions:[]}]});
+            application_deadline:'2098-10-01',start_date:'2099-06-02',end_date:'2099-06-10',sessions:[]}]};
+        if(!job.location)catalog.opportunities.push({...catalog.opportunities[0],programme_id:'another-program',
+          title:'Another field school',location:'Field station',location_basis:'named_location',venues:['Field station'],
+          language_urls:{en:'https://summamap.com/en/opportunities/another.html'}});
+        return Response.json(catalog);
       }
       if(job.internships&&u.hostname==='raw.githubusercontent.com'){
         if(u.pathname.endsWith('/LICENSE'))return new Response('MIT License\nCopyright (c) 2026 Dreamwork\nPermission is hereby granted, free of charge');
@@ -483,7 +487,10 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const recheck=await direct();
     assert.equal(recheck.result?.status,'programs');
     const rechecked=(await request(records+'opportunities/records?filter='+encodeURIComponent('aggregatorMeta.catalogProvider="summa"'))).items;
-    assert.equal(rechecked.length,1);
+    assert.equal(rechecked.length,2);
+    rechecked.sort((a,b)=>Number(b.id===publishedProgram.id)-Number(a.id===publishedProgram.id));
+    assert.equal(rechecked[0].officialUrl,rechecked[1].officialUrl);
+    assert.notEqual(rechecked[0].urlKey,rechecked[1].urlKey);
     assert.equal(rechecked[0].id,publishedProgram.id);
     assert.equal(rechecked[0].importedAt,publishedProgram.importedAt);
     assert.ok(rechecked[0].verifiedAt>publishedProgram.verifiedAt);
@@ -500,8 +507,42 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const afterIdle=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
     assert.equal(afterIdle.ai,previousBudget.ai);
     assert.equal(afterIdle.brave,previousBudget.brave);
-    assert.equal(afterIdle.catchup,(previousBudget.catchup||0)+1);
+    assert.equal(afterIdle.catchup||0,previousBudget.catchup||0);
+    assert.equal(afterIdle.providerChecks,(previousBudget.providerChecks||0)+1);
+    assert.equal(afterIdle.jobs,previousBudget.jobs);
     assert.ok((await fixtureQueue())[0].value.nextRunAt>Date.now());
+    // New historical cities must be eligible for the split search lane
+    // when ordinary discovery slots are gone. Accounting stays atomic.
+    const pendingTown={country:'Canada',city:'Unseen fixture',status:'queued',coverage:0,nextRunAt:0};
+    const pendingRow=await create('opportunity_pipeline_state',{key:'discovery-location:unseen-test',value:pendingTown});
+    const oldQueue=await locationQueue();
+    for(const row of oldQueue)if(row.id!==pendingRow.id&&row.id!==dueFixture.id){
+      await update('opportunity_pipeline_state',row.id,{value:{...row.value,retryAt:Date.now()+86400000}});
+    }
+    const scheduledTurn=await rpc('claim',{...cron,presentationEnabled:false});
+    const historicalAdmission=(await request(records+'opportunity_pipeline_state/records/'+pendingRow.id)).value;
+    assert.equal(historicalAdmission.attempts,1,JSON.stringify(scheduledTurn));
+    const firstBudget=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
+    assert.equal(firstBudget.catchup,(afterIdle.catchup||0)+1);
+    assert.equal(firstBudget.discovery,24);
+    assert.equal(firstBudget.ai,afterIdle.ai);
+    // Let the idle path handle a second first pass when the Worker is full.
+    await update('opportunity_pipeline_state',lease.id,{value:{}});
+    await update('opportunity_pipeline_state',budget.id,{value:{...firstBudget,jobs:80,ai:16}});
+    await update('opportunity_pipeline_state',pendingRow.id,{value:pendingTown});
+    const idleNew=await direct({idle:true});
+    assert.ok(idleNew.result?.done,JSON.stringify(idleNew));
+    const localBudget=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
+    assert.equal(localBudget.jobs,80);
+    assert.equal(localBudget.ai,16);
+    assert.equal(localBudget.brave,firstBudget.brave);
+    assert.equal(localBudget.providerChecks,afterIdle.providerChecks+1);
+    assert.ok((await request(records+'opportunity_pipeline_state/records/'+pendingRow.id)).value.lastCheckedAt);
+    await update('opportunity_pipeline_state',budget.id,{value:{...localBudget,providerChecks:180}});
+    const cappedState=(await request(records+'opportunity_pipeline_state/records/'+pendingRow.id)).value;
+    await update('opportunity_pipeline_state',pendingRow.id,{value:{...cappedState,nextRunAt:0}});
+    assert.equal((await direct({idle:true})).result,null);
+    await update('opportunity_pipeline_state',pendingRow.id,{value:cappedState});
     if(process.env.DISCOVERY_LOAD){
       // Only against this disposable PocketBase. Password creation is setup,
       // outside the measured burst of distinct users saving their preferences.

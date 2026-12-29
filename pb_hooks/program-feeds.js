@@ -31,9 +31,11 @@ function summa(r,b,p,now){
     !r.edition||!/^https:\/\/summamap\.com\/en\/opportunities\/[a-z0-9-]+\.html$/.test(r.edition)||
     !url(r.application_url)||!url(r.source_url)||/^[^:]+:\/\/[^/]+\/$/.test(r.source_url)||!start||!end||deadline<=now||deadline>start||
     r.application_opens&&(!day(r.application_opens)||day(r.application_opens)>now)||r.sessions!==0)return null;
- // Require a named physical locality in addition to the city and country fields.
- // A university name, campus guess, country label or regional catchment is insufficient.
- if(!norm(r.location).split(',').some(function(s){return s.trim()===norm(p.city);}))return null;
+ // The catalog also supplies exact one-city records with a single named
+ // venue repeated in both fields. Never infer a city from a school name.
+ var named=r.locationBasis==='named_location'&&r.venue&&norm(r.location)===norm(r.venue)&&
+  norm(r.venue)!==norm(p.country)&&!/\b(?:online|virtual|region|multiple|various|tba)\b|[,/;]/i.test(r.venue);
+ if(!named&&!norm(r.location).split(',').some(function(s){return s.trim()===norm(p.city);}))return null;
  var categories={'research training':'Research','summer_research_programme':'Research','summer school':'Summer programs',
   'practical course':'Workshops','training school':'Workshops','workshop':'Workshops','scholarship':'Scholarships',
   'hackathon':'Hackathons','competition':'Competitions'};
@@ -106,8 +108,55 @@ function atlas(r,b,p,now){
     nextStep:'Read the organizer’s full eligibility rules and complete the required registration and supporting forms.'}};
  return data;
 }
+function volunteer(r,p,now){
+ var start=Date.parse(r.start),end=Date.parse(r.end);
+ if(!samePlace(r.city,'Canada',p)||r.country!=='Canada'||!r.youth||!r.open||
+    !(start>0&&end>now&&end>start)||!/^\d+$/.test(r.id)||!url(r.url)||
+    !/^https:\/\/www\.volunteerconnector\.org\/[-a-z0-9]+\/[-a-z0-9]+\/[-a-z0-9]+$/.test(r.url)||
+    !r.title||r.title.length>180||!r.org||r.org.length>180||!english(r.description)||r.description.length<35||r.description.length>650||
+    /@|https?:|(?:\d[-. ]?){7}/i.test(r.description)||!/\b(?:volunteers?|youth|students?)\b/i.test(r.title+' '+r.description)||
+    !(r.grades===true||r.min>=10&&r.min<=14&&r.max>=18&&r.max<=30))return null;
+ // This is an open role, not a past event. Keep its actual start and end.
+ var data={country:p.country,city:p.city,scope:'local',mode:'in-person',category:'Volunteering',cost:'unknown',
+  startsAt:r.start,endsAt:r.end,deadline:'',expiresAt:new Date(Math.min(end,now+30*hour)).toISOString(),
+  officialUrl:r.url,source:'majormap-aggregator',sourceId:'volunteerconnector:'+r.id,status:'published',isDemo:false,majors:[],
+  levels:['Grade 9','Grade 10','Grade 11','Grade 12'],title:display.clean(r.title),organizer:display.clean(r.org),
+  description:display.clean(r.description),eligibility:(r.grades?'Students in grades 9–12.':'The organizer welcomes young people aged '+r.min+'–'+r.max+'.')+
+   ' Check the full role description for any additional requirements.',
+  costDetails:'Confirm any expenses and reimbursements with the volunteer coordinator.',
+  aggregatorMeta:{catalogProvider:'volunteerconnector',seriesId:norm(r.org)+'/'+norm(r.title),locality:'city',activities:[],reasons:[],
+   sources:[r.url,'https://www.volunteerconnector.org/api'],sourceUrl:r.url,
+   verification:'VolunteerConnector lists this in-person role as suitable for youth and provides an application link.',
+   nextStep:'Check the role dates, duties and screening requirements, then use Apply Now on VolunteerConnector.'}};
+ if(/^\d+(?:\.\d+)? hours? \/ (?:weekly|monthly|daily)$/.test(r.duration))data.aggregatorMeta.commitment=r.duration;
+ return data;
+}
+function linkedEvent(r,p,now){
+ var pattern=/^[a-z0-9_-]+:[a-z0-9_-]{3,100}$/i,updated=Date.parse(r.modified);
+ if(!samePlace(r.city,'Finland',p)||r.country!=='Finland'||!r.students||!r.free||!r.dropIn||!pattern.test(r.id)||!pattern.test(r.series)||
+    !r.venue||r.venue.length>180||!r.title||r.title.length>180||!/\b(?:workshop|training|hackathon|competition|mapathon)\b/i.test(r.title)||
+    !(r.min>0&&r.min<=18&&r.max>=16&&r.max>=r.min&&r.max<=100)||!(updated>0&&updated<=now))return null;
+ var category=/\bhackathon\b/i.test(r.title)?'Hackathons':/\bcompetition\b/i.test(r.title)?'Competitions':/\bmapathon\b/i.test(r.title)?'Volunteering':'Workshops';
+ var data=base('linkedevents',r.id,p,category,Date.parse(policy.date(r.start)),Date.parse(policy.date(r.end)),0,'https://tapahtumat.hel.fi/en/events/'+r.id,now);
+ if(!data||Date.parse(r.end)<=Date.parse(r.start))return null;
+ data.title=display.clean(r.title);data.organizer='Listed by Linked Events';
+ data.description='In-person student event at '+display.clean(r.venue)+'. Check the official event page for the activity details and meeting point.';
+ data.eligibility='Students are included in the audience. The listed age range is '+r.min+'–'+r.max+'.';
+ if(r.min<=14&&r.max>=18)data.levels=['Grade 9','Grade 10','Grade 11','Grade 12'];
+ if(r.max>=19)data.levels.push('University');
+ if(!data.levels.length)return null;
+ data.cost='free';data.costDetails='The event listing states that admission is free.';
+ var m=data.aggregatorMeta;
+ m.seriesId=r.series;m.sourceUpdatedAt=r.modified;m.sourceUrl='https://api.hel.fi/linkedevents/v1/event/'+r.id+'/';
+ m.sources=[data.officialUrl,m.sourceUrl,'https://api.hel.fi/linkedevents/v1/',license];m.licenseUrl=license;
+ m.verification='Event facts from the City of Helsinki Linked Events open data service, formatted and categorized by MajorMap.';
+ m.nextStep='The organizer lists drop-in participation. Check the session time and any materials to bring before attending.';
+ return data;
+}
 function convert(provider,r,b,p,now){
  if(!r||!b||!p)return null;
+ if(provider==='volunteerconnector')return volunteer(r,p,now);
+ if(provider==='linkedevents')return linkedEvent(r,p,now);
  if(provider==='atlas')return atlas(r,b,p,now);
  return provider==='summa'?summa(r,b,p,now):provider==='osmcal'?mapping(r,b,p,now):null;
 }
@@ -116,8 +165,13 @@ function ingest(tx,provider,b,p,now){
  b.records.forEach(function(r){
   var data=convert(provider,r,b,p,now);
   if(!data||seen[data.aggregatorMeta.seriesId])return;
-  var key=$security.sha256(policy.canonical(data.officialUrl));
-  var old=tx.findRecordsByFilter('opportunities','sourceId = {:id} || urlKey = {:key} || officialUrl = {:url}','',1,0,{id:data.sourceId,key:key,url:data.officialUrl})[0];
+  // Independent schools may use one nomination portal. Their licensed
+  // edition pages have distinct URLs. Preserve the organizer link for users.
+  var shared=provider==='summa'&&r.sharedPortal===true;
+  var key=$security.sha256(policy.canonical(shared?r.edition:data.officialUrl));
+  var filter='sourceId = {:id} || urlKey = {:key} || officialUrl = {:url}';
+  if(shared)filter='sourceId = {:id} || urlKey = {:key} || (officialUrl = {:url} && (sourceId !~ "summa:%" || title = {:title}))';
+  var old=tx.findRecordsByFilter('opportunities',filter,'',1,0,{id:data.sourceId,key:key,url:data.officialUrl,title:data.title})[0];
   if(old&&(old.getString('source')!==data.source||old.getString('sourceId')!==data.sourceId||old.getString('city')!==p.city||old.getString('country')!==p.country))return;
   var input=display.input(data),fields=JSON.parse(input).fields;
   var cache={version:display.VERSION,hash:$security.sha256(input),language:'en',fields:fields,sourceId:data.sourceId};

@@ -62,7 +62,7 @@ function claim(app, input, coveredRefreshOnly) {
     if(coveredRefreshOnly&&lease.until>now){
       var r=lease.runner;
       idleResume=!!(r&&r.paused&&r.split&&!r.pending&&lease.type==='discover'&&!lease.allowBrave&&
-        lease.aiReserved===0&&r.job.coverage>=2&&r.job.discoveryPass>0&&r.touched+15000<now);
+        lease.aiReserved===0&&(r.job.providerOnly||r.job.coverage>=2&&r.job.discoveryPass>0)&&r.touched+15000<now);
       if(!idleResume)return;
     }
     if (lease.until > now) {
@@ -95,26 +95,37 @@ function claim(app, input, coveredRefreshOnly) {
       return;
     }
     if(input.presentationEnabled===true&&input.urgentOnly!==true)completeCachedFields(tx);
-    if (budget.value.jobs >= 80) { response.reason = 'daily-budget'; return; }
+    // A backend-only check uses the existing idle minute, never a Worker
+    // request, model binding or Brave permit. Account for these separately.
+    if (coveredRefreshOnly ? (budget.value.providerChecks||0)>=180 : budget.value.jobs>=80) { response.reason = 'daily-budget'; return; }
     // Retain four slots for saved locations that arrive late in the UTC day.
     var discovery=budget.value.discovery||0, reserveActive=discovery>=20 || budget.value.jobs>=76;
-    var candidate=input.discoveryEnabled===true&&discovery<24?queue.due(tx,now,reserveActive||input.urgentOnly===true,discovery%4===3):null;
+    var scheduled=input.staged===true&&input.split===true&&input.batch===true&&input.discoveryEnabled===true&&!input.presentationOnly;
+    var candidate=!coveredRefreshOnly&&input.discoveryEnabled===true&&discovery<24?queue.due(tx,now,reserveActive||input.urgentOnly===true,discovery%4===3):null;
+    // A preference change makes the previous city historical. During spare
+    // five-minute turns it can still receive its first licensed search.
+    if(scheduled&&!candidate&&!coveredRefreshOnly&&!reserveActive&&input.urgentOnly&&input.braveEnabled)
+      candidate=queue.due(tx,now,false,discovery%4===3,true,false,'search');
     // Borrow only spare background turns from the 80-job envelope. Never
     // charge a historical refresh against the last four new-location slots.
     var catchup=false;
-    if(!candidate&&reserveActive&&input.discoveryEnabled===true&&!input.presentationOnly&&
+    if(coveredRefreshOnly){
+      var turns=budget.value.providerChecks||0;
+      var protectedSearch=budget.value.jobs<72&&(discovery<20||(budget.value.catchup||0)<16);
+      candidate=queue.due(tx,now,false,turns%4===3,true,protectedSearch,'local');
+      if(!candidate)return;
+      if(protectedSearch&&queue.coverage(tx,queue.value(candidate.record),now)<2)return;
+      candidate.urgent=true;
+    }else if(!candidate&&reserveActive&&input.discoveryEnabled===true&&!input.presentationOnly&&
        budget.value.jobs<72&&(budget.value.catchup||0)<16){
-      candidate=queue.due(tx,now,false,false,true,coveredRefreshOnly);
+      candidate=queue.due(tx,now,false,(budget.value.catchup||0)%4===3,true,false,scheduled&&input.braveEnabled?'search':null);
       catchup=!!candidate;
       if(catchup)candidate.urgent=true;
     }
     var pending=candidate&&candidate.record;
-    if(coveredRefreshOnly){
-      if(!catchup)return;
-      var historic=queue.value(pending);
-      if(!historic.plan||historic.coverage<2||queue.coverage(tx,historic,now)<2)return;
-    }
-    if(input.urgentOnly===true&&(!candidate||!candidate.urgent)){response.reason='no-urgent-location';return;}
+    if(candidate&&scheduled&&input.urgentOnly)candidate.urgent=true;
+    var canTranslate=!coveredRefreshOnly&&input.presentationEnabled===true&&budget.value.ai<16&&(!input.urgentOnly||budget.value.ai>=12);
+    if(input.urgentOnly===true&&(!candidate||!candidate.urgent)&&!canTranslate){response.reason='no-urgent-location';return;}
     if(budget.value.jobs>=76&&!pending&&!input.presentationOnly){response.reason='saved-location-reserve';return;}
     var locationState = state(tx, 'locations'), places = json(locationState, 'value');
     if (!places.refreshedAt || now - places.refreshedAt > 86400000) { places = { refreshedAt: now, items: locations(tx) }; locationState.set('value', places); tx.save(locationState); }
@@ -133,12 +144,16 @@ function claim(app, input, coveredRefreshOnly) {
     // Discovery gets a turn even if the monitored-source set is always busy.
     var urgent=candidate&&(candidate.urgent||reserveActive);
     var record = pending && (urgent || budget.value.jobs % 4 === 0) ? null : due[0], job;
-    var displayItems=(!urgent&&input.presentationEnabled===true||input.presentationOnly===true)&&budget.value.ai<12?presentationDue(tx,now,input.staged===true):[];
-    if(input.presentationOnly===true&&!displayItems.length){response.reason=budget.value.ai>=12?'ai-budget':'nothing-due';return;}
+    // Save some inferences for late arrivals. Never strand a real backlog
+    // behind a permanent reserve for hypothetical future location plans.
+    var displayTurn=!candidate||!candidate.active&&budget.value.jobs%4===1;
+    var displayItems=(displayTurn&&canTranslate||input.presentationOnly===true)&&budget.value.ai<16?presentationDue(tx,now,input.staged===true):[];
+    if(input.presentationOnly===true&&!displayItems.length){response.reason=budget.value.ai>=16?'ai-budget':'nothing-due';return;}
+    if(input.urgentOnly&&!candidate&&!displayItems.length){response.reason='no-urgent-location';return;}
     if (validation) {
       var check=json(validation,'value');check.status='processing';validation.set('value',check);tx.save(validation);
       job={type:'discover',token:$security.randomString(40),location:{country:check.country,city:check.city},discoveryPass:check.discoveryPass||0,searchCursor:check.searchCursor||0,plan:check.plan,allowAI:false,allowBrave:true,validationKey:check.publish===true?'':validation.getString('key'),queueKey:validation.getString('key')};record=null;
-    } else if(displayItems.length && (input.presentationOnly===true || !urgent&&(budget.value.jobs%4===1 || !pending&&!record))){
+    } else if(displayItems.length && (input.presentationOnly===true || displayTurn&&(input.urgentOnly||budget.value.jobs%4===1||!pending&&!record))){
       job={type:'presentation',token:$security.randomString(40),items:displayItems,allowPresentationAI:true};record=null;
     } else if (record) {
       var source = sourceData(record), token = $security.randomString(40);
@@ -153,18 +168,20 @@ function claim(app, input, coveredRefreshOnly) {
       pending.set('value', target); tx.save(pending);
       // Use the picker ISO/CLDR fallback when only one AI call per new
       // location remains. Spend that call on the actual opportunity text.
-      var languageAI = !catchup&&!target.plan && budget.value.ai < (candidate.active?12:16);
+      var languageAI = !coveredRefreshOnly&&!catchup&&!target.plan && budget.value.ai < (scheduled?4:candidate.active?12:16) && (!scheduled||candidate.active);
       var coverage=queue.coverage(tx,target,now);
-      var brave = input.braveEnabled === true && !!target.city && coverage<2;
+      var brave = !coveredRefreshOnly&&input.braveEnabled === true && !!target.city && coverage<2;
       if (languageAI) budget.value.ai++;
-      if(catchup)budget.value.catchup=(budget.value.catchup||0)+1;
+      if(coveredRefreshOnly)budget.value.providerChecks=(budget.value.providerChecks||0)+1;
+      else if(catchup)budget.value.catchup=(budget.value.catchup||0)+1;
       else budget.value.discovery = (budget.value.discovery || 0) + 1;
       job = {type:'discover', token:$security.randomString(40), location:{country:target.country,city:target.city}, coverage:coverage,discoveryPass:target.discoveryPass||0,searchCursor:target.searchCursor||0, plan:target.plan || null, allowAI:languageAI, allowBrave:brave, queueKey:pending.getString('key')};
     }
     if (!job) return;
+    if(coveredRefreshOnly)job.providerOnly=true;
     if(job.allowBrave)job.publisherSources=rows(tx,'opportunity_sources','status = "approved"','',24).map(sourceData).filter(function(s){return s.trustedOfficial && s.allowChildren;}).map(function(s){return {id:s.id,status:s.status,permittedPrefix:s.permittedPrefix,permissionNotes:s.permissionNotes,allowChildren:true,trustedOfficial:true};});
     // Leave four of the existing sixteen reservations for discovery/extraction, not display-only work.
-    job.allowPresentationAI=!coveredRefreshOnly&&(job.type==='discover'||job.type==='presentation'||!!(job.source&&job.source.adapter))&&budget.value.ai<(job.type==='discover'&&candidate&&candidate.active?16:12);
+    job.allowPresentationAI=!coveredRefreshOnly&&!catchup&&(job.type==='discover'||job.type==='presentation'||!!(job.source&&job.source.adapter))&&budget.value.ai<(job.type==='presentation'||job.type==='discover'&&candidate&&candidate.active?16:12);
     if(job.allowPresentationAI)budget.value.ai++;
     if(job.type==='discover'&&job.location.city){
       var activeEvents='source = "majormap-aggregator" && status = "published" && country = {:country} && city = {:city} && expiresAt > {:now} && (endsAt = "" || endsAt > {:now}) && (deadline = "" || deadline > {:now})';
@@ -198,7 +215,8 @@ function claim(app, input, coveredRefreshOnly) {
       cacheSize+=n;
       return true;
     });
-    budget.value.jobs++; budget.record.set('value', budget.value); tx.save(budget.record);
+    if(!coveredRefreshOnly)budget.value.jobs++;
+    budget.record.set('value', budget.value); tx.save(budget.record);
     lock.set('value', { token: job.token, until: now + 600000, sourceId: record ? record.id : '', type: job.type, presentationIds:(job.items||[]).map(function(r){return r.id;}), allowAI: !!job.allowAI, aiReserved:Number(!!job.allowAI)+Number(!!job.allowPresentationAI),budgetDay:budget.value.day, allowBrave:!!job.allowBrave, validationKey:job.validationKey || '', queueKey:job.queueKey || '', location:job.location || null }); tx.save(lock);
     if(input.staged===true){
       var staged=json(lock,'value');

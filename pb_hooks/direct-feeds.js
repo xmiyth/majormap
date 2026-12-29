@@ -19,7 +19,7 @@ function due(app,now,refresh){
   "WHERE o.id IS NULL OR o.status!='published' OR o.expiresAt<={:date} OR (o.deadline!='' AND o.deadline<={:date}) OR (o.endsAt!='' AND o.endsAt<={:date})) lost "+
   "FROM opportunity_pipeline_state q LEFT JOIN saved s ON s.country=lower(q.value->>'country') AND s.city=lower(q.value->>'city') "+
   "WHERE q.key LIKE 'discovery-location:%' AND q.value->>'city'!='' AND (coalesce(q.value->>'status','')!='processing' OR coalesce(q.value->>'lastAttemptAt',0)<{:now}-2400000)) "+
-  "SELECT id,active FROM cities WHERE retry<={:now} AND hold<={:now} AND (due<={:now} OR lost OR (active AND NOT previouslyActive)) "+
+  "SELECT id,active FROM cities WHERE retry<={:now} AND hold<={:now} AND (due<={:now} OR checked+43200000<={:now} OR lost OR (active AND NOT previouslyActive)) "+
   "ORDER BY active DESC,CASE WHEN {:refresh} AND checked>0 THEN 0 WHEN checked=0 THEN 1 WHEN lost THEN 2 WHEN n<2 THEN 3 ELSE 4 END, checked,due,id LIMIT 1"
  ).bind({now:now,date:new Date(now).toISOString().replace('T',' '),refresh:refresh?1:0}).all(result);
  return result.length?{id:result[0].id,active:!!result[0].active}:null;
@@ -54,23 +54,37 @@ function publishInternships(tx,places,output,now){
  });
  return {status:failed?'internships-deferred':'internships',upserts:total};
 }
-// The two calendars have independent clocks and backoffs. A slow or failed
+// Calendars have independent clocks and backoffs. A slow or failed
 // provider never invalidates another provider's last successful snapshot.
-var providers=['summa','osmcal','atlas'];
+var regional={volunteerconnector:'Canada',linkedevents:'Finland'};
+var providers=['summa','osmcal','atlas'].concat(Object.keys(regional));
 function programBatch(tx,v,now,idle){
  var due=[],params={now:now},columns=[],holds=v.programHold||{},eligible=[];
  providers.forEach(function(k){
-  if(holds[k]>now||k==='atlas'&&!idle)return;
+  if(holds[k]>now||regional[k]||k==='atlas'&&!idle)return;
   eligible.push(k);
   var next="coalesce(value->>'$.programs."+k+".next',0)";
   columns.push(next+" "+k);due.push(next+"<={:now}");
  });
- if(!due.length)return [];
  var rows=arrayOf(new DynamicModel({id:'',city:'',country:'',summa:0,osmcal:0,atlas:0}));
- tx.db().newQuery("SELECT id,value->>'city' city,value->>'country' country,"+columns.join(',')+
+ if(due.length)tx.db().newQuery("SELECT id,value->>'city' city,value->>'country' country,"+columns.join(',')+
   " FROM opportunity_pipeline_state WHERE key LIKE 'discovery-location:%' AND value->>'city'!='' AND ("+due.join(' OR ')+") "+
   "ORDER BY CASE WHEN coalesce(value->>'coverage',0)<2 THEN 0 ELSE 1 END,coalesce(value->>'$.programs.checked',0),id LIMIT 40"
  ).bind(params).all(rows);
+ // Keep regional API and venue checks in an otherwise idle job. This preserves
+ // the 24-request ceiling even when a full Atlas or club batch is due.
+ if(idle&&!rows.length){
+  var keys=Object.keys(regional);
+  for(var i=0;i<keys.length;i++){
+   var k=keys[i];if(holds[k]>now)continue;
+   var next="coalesce(value->>'$.programs."+k+".next',0)";
+   tx.db().newQuery("SELECT id,value->>'city' city,value->>'country' country FROM opportunity_pipeline_state "+
+    "WHERE key LIKE 'discovery-location:%' AND value->>'city'!='' AND lower(value->>'country')=lower({:country}) AND "+next+"<={:now} "+
+    "ORDER BY CASE WHEN coalesce(value->>'coverage',0)<2 THEN 0 ELSE 1 END,"+next+",id LIMIT 40")
+    .bind({country:regional[k],now:now}).all(rows);
+   if(rows.length)return rows.map(function(r){return {id:r.id,country:r.country,city:r.city,providers:[k]};});
+  }
+ }
  return rows.map(function(r){return {id:r.id,country:r.country,city:r.city,providers:eligible.filter(function(k){return r[k]<=now;})};});
 }
 function publishPrograms(tx,places,output,now,v){
@@ -81,7 +95,7 @@ function publishPrograms(tx,places,output,now,v){
   var s=stats[k]||{status:'deferred'};
   if(!groups[k]||groups[k].length!==places.length){
    delete groups[k];failed++;v.programHold[k]=Math.max(now+2*HOUR,s.retryAt||0);
-  }else v.programHold[k]=now+(k==='atlas'?900000:60000);
+  }else v.programHold[k]=now+(k==='atlas'||regional[k]?900000:60000);
  });
  places.forEach(function(place,i){
   var row=tx.findRecordById(table,place.id),p=queue.value(row);
@@ -95,7 +109,8 @@ function publishPrograms(tx,places,output,now,v){
    }
    var count=require('./program-feeds.js').ingest(tx,k,b,place,now);
    total+=count;
-   p.programs[k]={status:'checked',checked:now,next:now+12*HOUR,upserts:count,matched:b.matched,accepted:b.records.length,reviewed:b.reviewed||0};
+   p.programs[k]={status:'checked',checked:now,next:now+12*HOUR,upserts:count,matched:b.matched,accepted:b.records.length,reviewed:b.reviewed||0,
+    turn:(previous.turn||0)+1,scanned:b.scanned,generated:b.generated||''};
   });
   if(output.builds){
    var matches=output.builds.records.filter(function(r){return r.city.toLowerCase()===p.city.toLowerCase()&&r.country.toLowerCase()===p.country.toLowerCase();});
@@ -159,7 +174,7 @@ function claim(app,now){
 function publish(tx,ticket,output,now,v){
  var row=tx.findRecordById(table,ticket.selected.id),p=queue.value(row),job=ticket.job;
  var status=output.status||'failed',feeds=output.feeds||{},previous=p.direct||{};
- var seen=0,retired=0,writes=0,summary={},delay=ticket.selected.active?8*HOUR:24*HOUR;
+ var seen=0,retired=0,writes=0,summary={},delay=ticket.selected.active?8*HOUR:12*HOUR;
  var adapters={local:'local-events',public:'public-event-feed',youth:'youth-programs',club:'hack-club',roles:'student-jobs'};
  Object.keys(adapters).forEach(function(k){
   var b=feeds[k];if(!b)return;

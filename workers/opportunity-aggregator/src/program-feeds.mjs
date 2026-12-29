@@ -2,6 +2,7 @@
 import {boundedText,publicUrl} from './policy.mjs';
 import programs from '../../../pb_hooks/program-feeds.js';
 import {atlasPrograms} from './atlas-feed.mjs';
+import {volunteers,studentEvents} from './community-feeds.mjs';
 const hour=3600000;
 const endpoints={summa:'https://summamap.com/api/opportunities.json',osmcal:'https://osmcal.org/api/v2/events/',calendar:'https://osmcal.org/events.ics'};
 const headers={'User-Agent':'MajorMapBot/1.0 (https://majormap.duckdns.org)','Client-App':'MajorMap/1.0'};
@@ -26,6 +27,11 @@ export function summerPrograms(doc,places,now){
    doc._canonical!=='https://summamap.com/'||doc._attribution!=='Summa'||!generated||generated>now||generated<=now-48*hour||
    doc.deadline_refresh_date!==doc.generated||!(programs.day(doc.source_scan_date)>now-48*hour&&programs.day(doc.source_scan_date)<=generated)||
    !Array.isArray(doc.opportunities)||!doc.opportunities.length||!doc.opportunities.every(r=>r&&typeof r.application_status==='string'&&Array.isArray(r.cities)&&Array.isArray(r.countries)))throw Error('invalid-catalog');
+ const shared=new Map();
+ for(const r of doc.opportunities){
+  if(!shared.has(r.source_url))shared.set(r.source_url,new Set());
+  shared.get(r.source_url).add(r.programme_id);
+ }
  const rows=doc.opportunities.map(r=>{
   if(r.cities.length!==1||r.countries.length!==1||!publicUrl(r.application_url)||!publicUrl(r.source_url))return;
   const {programme_id,title,organizer,location,mode,application_url,source_url,application_status,application_opens,application_deadline,
@@ -33,6 +39,8 @@ export function summerPrograms(doc,places,now){
   return {programme_id,title,organizer,location,mode,application_url,source_url,application_status,application_opens,application_deadline,
    start_date,end_date,directory_tier,type,summary,eligibility,financial_summary,fee,fee_eur,funding_available,
    city:r.cities[0],country:r.countries[0],edition:r.language_urls?.en,cost_status:r.financial_terms?.cost_status,
+   sharedPortal:shared.get(source_url).size>1,locationBasis:r.location_basis,
+   venue:Array.isArray(r.venues)&&r.venues.length===1?r.venues[0]:'',
    sessions:Array.isArray(r.sessions)?r.sessions.length:null};
  });
  return select('summa',places,rows,{generated:doc.generated,license:doc._license_url,scanned:rows.length},now);
@@ -92,6 +100,8 @@ export async function readPrograms(places){
   }
  }
  await Promise.all([
+  attempt('volunteerconnector',due=>volunteers(due,read,Date.now())),
+  attempt('linkedevents',due=>studentEvents(due,read,Date.now())),
   attempt('atlas',due=>atlasPrograms(due,read,Date.now())),
   attempt('summa',async due=>summerPrograms(JSON.parse(await read('summa',3145728)),due,Date.now())),
   attempt('osmcal',async due=>{
