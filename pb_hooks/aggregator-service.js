@@ -180,8 +180,12 @@ function claim(app, input, coveredRefreshOnly) {
     if (!job) return;
     if(coveredRefreshOnly)job.providerOnly=true;
     if(job.allowBrave)job.publisherSources=rows(tx,'opportunity_sources','status = "approved"','',24).map(sourceData).filter(function(s){return s.trustedOfficial && s.allowChildren;}).map(function(s){return {id:s.id,status:s.status,permittedPrefix:s.permittedPrefix,permissionNotes:s.permissionNotes,allowChildren:true,trustedOfficial:true};});
-    // Leave four of the existing sixteen reservations for discovery/extraction, not display-only work.
-    job.allowPresentationAI=!coveredRefreshOnly&&!catchup&&(job.type==='discover'||job.type==='presentation'||!!(job.source&&job.source.adapter))&&budget.value.ai<(job.type==='presentation'||job.type==='discover'&&candidate&&candidate.active?16:12);
+    // Charge the job that actually won this turn. A deferred catch-up search
+    // must not suppress the translation batch that took its place.
+    var displayBatch=job.type==='presentation';
+    var interactive=job.type==='discover'&&candidate&&candidate.active;
+    job.allowPresentationAI=!coveredRefreshOnly&&budget.value.ai<(displayBatch||interactive?16:12)&&
+      (displayBatch||job.type==='discover'&&!catchup||!!(job.source&&job.source.adapter));
     if(job.allowPresentationAI)budget.value.ai++;
     if(job.type==='discover'&&job.location.city){
       var activeEvents='source = "majormap-aggregator" && status = "published" && country = {:country} && city = {:city} && expiresAt > {:now} && (endsAt = "" || endsAt > {:now}) && (deadline = "" || deadline > {:now})';

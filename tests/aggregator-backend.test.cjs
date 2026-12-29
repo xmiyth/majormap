@@ -519,6 +519,18 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     for(const row of oldQueue)if(row.id!==pendingRow.id&&row.id!==dueFixture.id){
       await update('opportunity_pipeline_state',row.id,{value:{...row.value,retryAt:Date.now()+86400000}});
     }
+    // This translation turn displaces an eligible catch-up search. Reserve
+    // only the actual inference and keep the cold search queued.
+    await update('opportunity_pipeline_state',budget.id,{value:{...afterIdle,jobs:49,ai:14}});
+    const translated=await rpc('claim',cron);
+    assert.equal(translated.job.type,'presentation');
+    assert.equal(translated.next.ai.max_completion_tokens,4000);
+    const translatedBudget=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
+    assert.equal(translatedBudget.ai,15);
+    assert.equal(translatedBudget.catchup||0,afterIdle.catchup||0);
+    assert.equal((await request(records+'opportunity_pipeline_state/records/'+pendingRow.id)).value.status,'queued');
+    await update('opportunity_pipeline_state',lease.id,{value:{}});
+    await update('opportunity_pipeline_state',budget.id,{value:afterIdle});
     const scheduledTurn=await rpc('claim',{...cron,presentationEnabled:false});
     const historicalAdmission=(await request(records+'opportunity_pipeline_state/records/'+pendingRow.id)).value;
     assert.equal(historicalAdmission.attempts,1,JSON.stringify(scheduledTurn));
