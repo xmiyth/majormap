@@ -56,13 +56,19 @@ function claim(app, input, coveredRefreshOnly) {
   var response = { job: null, reason: 'nothing-due' };
   app.runInTransaction(function (tx) {
     var now = Date.now(), budget = reserve(tx, now), lock = state(tx, 'lease'), lease = json(lock, 'value');
-    // An idle backend tick may start bounded, provider-only refreshes. It
-    // cannot steal or resume another claim, even a paused Worker job.
-    if(coveredRefreshOnly&&lease.until>now)return;
+    // Idle ticks may continue a deliberately paused, provider-only refresh.
+    // Never take a live turn, pending request, AI reservation or search lease.
+    var idleResume=false;
+    if(coveredRefreshOnly&&lease.until>now){
+      var r=lease.runner;
+      idleResume=!!(r&&r.paused&&r.split&&!r.pending&&lease.type==='discover'&&!lease.allowBrave&&
+        lease.aiReserved===0&&r.job.coverage>=2&&r.job.discoveryPass>0&&r.touched+15000<now);
+      if(!idleResume)return;
+    }
     if (lease.until > now) {
       // One consumer at a time, even if several triggers arrive together.
       // Rotate the nonce before resuming, invalidating a late original caller.
-      if(input.staged===true&&lease.runner&&lease.runner.touched+150000<now&&lease.runner.retries<2){
+      if(input.staged===true&&lease.runner&&(idleResume||lease.runner.touched+150000<now)&&lease.runner.retries<2){
         // A planned yield is progress. Only an interrupted turn spends a retry.
         if(!lease.runner.paused)lease.runner.retries++;
         else lease.until=Math.min(lease.runner.started+2400000,now+600000);
@@ -98,7 +104,7 @@ function claim(app, input, coveredRefreshOnly) {
     var catchup=false;
     if(!candidate&&reserveActive&&input.discoveryEnabled===true&&!input.presentationOnly&&
        budget.value.jobs<72&&(budget.value.catchup||0)<16){
-      candidate=queue.due(tx,now,false,false,true);
+      candidate=queue.due(tx,now,false,false,true,coveredRefreshOnly);
       catchup=!!candidate;
       if(catchup)candidate.urgent=true;
     }

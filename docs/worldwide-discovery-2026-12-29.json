@@ -1,0 +1,445 @@
+{
+  "baseline": "2026-12-29T08:57:53.566Z",
+  "checkedAt": "2026-12-29T09:46:22.198Z",
+  "runtimeAt": "2026-12-29T09:45:57.343011+00:00",
+  "worker": "d4839636-3d28-4603-862f-2023917397de",
+  "matchedFiles": 46,
+  "temporaryAccounts": 0,
+  "active": 220,
+  "english": 220,
+  "daily": {
+    "ai": 13,
+    "brave": 8,
+    "catchup": 4,
+    "day": "2026-12-29",
+    "discovery": 22,
+    "jobs": 41
+  },
+  "december": {
+    "attempts": 138,
+    "pending": false,
+    "last": "ok",
+    "blocked": false
+  },
+  "logsSince": "2026-12-29T08:57:30Z",
+  "http": [
+    [
+      "/api/majormap/aggregator/claim",
+      200,
+      10,
+      "2026-12-29 09:45:26.895Z"
+    ],
+    [
+      "/api/majormap/aggregator/search-result",
+      200,
+      1,
+      "2026-12-29 09:45:27.359Z"
+    ],
+    [
+      "/api/majormap/aggregator/step",
+      200,
+      1,
+      "2026-12-29 09:10:27.698Z"
+    ]
+  ],
+  "warningGroups": 0,
+  "cpu": [
+    {
+      "utc": "2026-12-29T09:00:00Z",
+      "ms": 1.291,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:05:00Z",
+      "ms": 2.041,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:10:00Z",
+      "ms": 2.101,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:15:00Z",
+      "ms": 2.572,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:20:00Z",
+      "ms": 1.479,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:25:00Z",
+      "ms": 2.245,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:30:00Z",
+      "ms": 1.903,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:35:00Z",
+      "ms": 1.288,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:40:00Z",
+      "ms": 1.599,
+      "status": "success",
+      "errors": 0
+    },
+    {
+      "utc": "2026-12-29T09:45:00Z",
+      "ms": 3.802,
+      "status": "success",
+      "errors": 0
+    }
+  ],
+  "results": [
+    {
+      "city": "Seoul",
+      "country": "South Korea",
+      "before": 9,
+      "after": 10,
+      "english": 10,
+      "latestFull": "2026-12-29T08:30:49.391000+00:00",
+      "fullDue": "2026-12-30T02:30:49.391000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-29T03:05:07.796000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 1,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Almaty",
+      "country": "Kazakhstan",
+      "before": 1,
+      "after": 1,
+      "english": 1,
+      "latestFull": "2026-12-29T09:45:27.340000+00:00",
+      "fullDue": "2026-12-29T21:45:27.340000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:16:00.856000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 0,
+        "feed": "2026-12-28T23:55:40.589Z"
+      },
+      "sampledReasons": [],
+      "diagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-unsupported-city",
+        "stavleak-no-open-application",
+        "stavleak-public-checked",
+        "public-feed-unsupported-city",
+        "brave-ok",
+        "presentation-ready-1",
+        "presentation-cached-1"
+      ]
+    },
+    {
+      "city": "Tokyo",
+      "country": "Japan",
+      "before": 1,
+      "after": 5,
+      "english": 5,
+      "latestFull": "2026-12-29T02:40:50.383000+00:00",
+      "fullDue": "2026-12-29T14:40:50.383000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:19:04.092000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Berlin",
+      "country": "Germany",
+      "before": 2,
+      "after": 5,
+      "english": 5,
+      "latestFull": "2026-12-29T02:50:32.170000+00:00",
+      "fullDue": "2026-12-29T20:50:32.170000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:07:04.710000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 3,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "London",
+      "country": "United Kingdom",
+      "before": 4,
+      "after": 8,
+      "english": 8,
+      "latestFull": "2026-12-29T09:20:32.119000+00:00",
+      "fullDue": "2026-12-30T03:20:32.119000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:10:04.468000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Paris",
+      "country": "France",
+      "before": 2,
+      "after": 6,
+      "english": 6,
+      "latestFull": "2026-12-29T03:10:29.041000+00:00",
+      "fullDue": "2026-12-29T21:10:29.041000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:14:04.185000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Dublin",
+      "country": "Ireland",
+      "before": 1,
+      "after": 5,
+      "english": 5,
+      "latestFull": "2026-12-29T07:10:29.282000+00:00",
+      "fullDue": "2026-12-29T19:10:29.282000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:06:03.830000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Miami",
+      "country": "United States",
+      "before": 2,
+      "after": 2,
+      "english": 2,
+      "latestFull": "2026-12-29T01:40:31.155000+00:00",
+      "fullDue": "2026-12-29T19:40:31.155000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:12:04.387000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 0,
+        "feed": "2026-12-28T21:45:59.136Z"
+      }
+    },
+    {
+      "city": "Singapore",
+      "country": "Singapore",
+      "before": 1,
+      "after": 5,
+      "english": 5,
+      "latestFull": "2026-12-29T09:26:05.962000+00:00",
+      "fullDue": "2026-12-30T03:26:05.962000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:11:05.090000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Bengaluru",
+      "country": "India",
+      "before": 3,
+      "after": 7,
+      "english": 7,
+      "latestFull": "2026-12-29T08:05:30.336000+00:00",
+      "fullDue": "2026-12-30T02:05:30.336000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:18:04.802000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Nairobi",
+      "country": "Kenya",
+      "before": 0,
+      "after": 0,
+      "english": 0,
+      "latestFull": "2026-12-29T04:50:28.811000+00:00",
+      "fullDue": "2026-12-29T16:50:28.811000+00:00",
+      "fullStatus": "no-eligible-open-events",
+      "latestDirect": "2026-12-28T19:05:02.414000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 0,
+        "feed": "2026-12-28T23:55:40.589Z"
+      },
+      "sampledReasons": [
+        "student-participation-unconfirmed",
+        "wrong-city-or-country"
+      ],
+      "diagnostics": [
+        "city-search",
+        "wikidata-checked",
+        "openagenda-checked",
+        "local-events-coverage-pending",
+        "stavleak-public-checked",
+        "public-feed-checked",
+        "brave-ok",
+        "presentation-ready-0"
+      ]
+    },
+    {
+      "city": "San Francisco",
+      "country": "United States",
+      "before": 4,
+      "after": 5,
+      "english": 5,
+      "latestFull": "2026-12-29T03:55:29.763000+00:00",
+      "fullDue": "2026-12-29T21:55:29.763000+00:00",
+      "fullStatus": "no-eligible-open-events",
+      "latestDirect": "2026-12-28T19:09:04.412000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 1,
+        "feed": "2026-12-28T21:45:59.136Z"
+      }
+    },
+    {
+      "city": "São Paulo",
+      "country": "Brazil",
+      "before": 0,
+      "after": 2,
+      "english": 2,
+      "latestFull": "2026-12-29T02:10:28.350000+00:00",
+      "fullDue": "2026-12-29T14:10:28.350000+00:00",
+      "fullStatus": "no-eligible-open-events",
+      "latestDirect": "2026-12-28T19:15:01.158000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 2,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "New York",
+      "country": "United States",
+      "before": 4,
+      "after": 8,
+      "english": 8,
+      "latestFull": "2026-12-29T09:22:05.332000+00:00",
+      "fullDue": "2026-12-30T03:22:05.332000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:08:06.813000+00:00",
+      "internships": {
+        "checked": "2026-12-29T08:58:00.483Z",
+        "next": "2026-12-29T20:58:00.483Z",
+        "writes": 4,
+        "feed": "2026-12-28T21:45:59.136Z"
+      }
+    },
+    {
+      "city": "Toronto",
+      "country": "Canada",
+      "before": 2,
+      "after": 6,
+      "english": 6,
+      "latestFull": "2026-12-29T05:35:30.656000+00:00",
+      "fullDue": "2026-12-29T23:35:30.656000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:17:03.670000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Stockholm",
+      "country": "Sweden",
+      "before": 2,
+      "after": 2,
+      "english": 2,
+      "latestFull": "2026-12-29T06:05:29.474000+00:00",
+      "fullDue": "2026-12-30T00:05:29.474000+00:00",
+      "fullStatus": "published",
+      "latestDirect": "2026-12-28T19:13:04.361000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "writes": 0,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Amsterdam",
+      "country": "The Netherlands",
+      "selected": "2026-12-29T09:00:18.088Z",
+      "before": 0,
+      "after": 4,
+      "english": 4,
+      "latestFull": "2026-12-29T09:10:27.652000+00:00",
+      "fullDue": "2026-12-30T03:10:27.652000+00:00",
+      "fullStatus": "no-eligible-open-events",
+      "latestDirect": "2026-12-29T09:11:02.699000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:04:00.387Z",
+        "next": "2026-12-29T21:04:00.387Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    },
+    {
+      "city": "Cape Town",
+      "country": "South Africa",
+      "selected": "2026-12-29T08:58:03.235Z",
+      "before": 0,
+      "after": 4,
+      "english": 4,
+      "latestFull": null,
+      "fullDue": null,
+      "fullStatus": "queued",
+      "latestDirect": "2026-12-29T08:59:01.713000+00:00",
+      "internships": {
+        "checked": "2026-12-29T09:00:00.371Z",
+        "next": "2026-12-29T21:00:00.371Z",
+        "writes": 4,
+        "feed": "2026-12-28T23:55:40.589Z"
+      }
+    }
+  ]
+}

@@ -316,10 +316,12 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     await update('opportunity_pipeline_state',budget.id,{value:{...budget.value,discovery:24}});
     assert.equal((await rpc('claim',{discoveryEnabled:true})).job,null,'discovery is capped even with waiting locations');
     const overdue={country:'Fixture country',city:'Due city'};
+    const olderCovered=await create('opportunity_pipeline_state',{key:'discovery-location:older-covered',value:{...overdue,city:'Older covered',lastCheckedAt:Date.now()-110000000,nextRunAt:Date.now()-10000,status:'published',coverage:5}});
     await create('opportunity_pipeline_state',{key:'discovery-location:overdue-test',value:{...overdue,lastCheckedAt:Date.now()-90000000,nextRunAt:Date.now()-1000,status:'published',coverage:0}});
     assert.equal((await request('/test/direct','POST',{idle:true})).result,null,'a low-coverage city retains its search turn');
     const extra=(await rpc('claim',{discoveryEnabled:true,urgentOnly:true,braveEnabled:true})).job;
     assert.deepEqual(extra.location,overdue);
+    await update('opportunity_pipeline_state',olderCovered.id,{value:{...olderCovered.value,nextRunAt:Date.now()+86400000}});
     assert.equal(extra.allowBrave,true);
     await rpc('complete',{token:extra.token,links:[]});
     const accounting=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
