@@ -52,10 +52,18 @@ function urlKey(url: string | null) {
 }
 export function mergeCatalog(curated: Opportunity[], collected: Opportunity[]) {
   const seen = new Set<string>();
+  const schoolPortals = new Set<string>();
   const unique=[...curated, ...collected].filter(item => {
     const url = urlKey(item.officialUrl);
+    // Several independent schools can share an organizer's nomination form.
+    // Only independently identified editions may share a portal. A curated
+    // entry or a repeat of the same edition still takes precedence.
+    const edition = item.source==='majormap-aggregator' && item.seriesKey?.startsWith('series:summa|programme:')
+      ? item.sources?.find(s=>/^https:\/\/summamap\.com\/en\/opportunities\/[a-z0-9-]+\.html$/.test(s)) : undefined;
     const title = [item.title, item.organizer, item.country, item.startsAt || item.deadline || ''].join('|').normalize('NFKC').toLowerCase();
-    if (seen.has(title) || url && seen.has(url)) return false;
+    if (seen.has(title) || edition && seen.has(edition)) return false;
+    if (url && seen.has(url) && !(edition && schoolPortals.has(url))) return false;
+    if (edition) { seen.add(edition); schoolPortals.add(url); }
     seen.add(title); if (url) seen.add(url); return true;
   });
   const groups=new Map<string,Opportunity>();

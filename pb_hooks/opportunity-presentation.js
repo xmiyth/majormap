@@ -48,6 +48,7 @@ function fixedEnglish(key,text,data){
 }
 function cleanPass(value){
  return String(value||'').normalize('NFKC').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ')
+  .replace(/(^|\s)\u30fb(?=[A-Za-z])/g,'$1• ')
   .replace(/!?\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'')
   .replace(/\\([\\`*_{}\[\]()#+.!>-])/g,'$1').replace(/(^|\s)-{3,}(?=\s|$)/g,' ')
   .replace(/(^|\s)#[A-Za-z0-9_\u00c0-\uffff-]+/g,'$1').replace(/(^|\n)\s*(?:#{1,6}|>|[-*+]\s|\d+\.\s)/g,' ')
