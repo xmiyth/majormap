@@ -32,7 +32,8 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
             summary:'This summer school offers students a chance to learn together.',eligibility:'University students are eligible for this program.',
             application_deadline:'2098-10-01',start_date:'2099-06-02',end_date:'2099-06-10',sessions:[]}]};
         if(!job.location)catalog.opportunities.push({...catalog.opportunities[0],programme_id:'another-program',
-          title:'Another field school',location:'Field station',location_basis:'named_location',venues:['Field station'],
+          title:'École de recherche',summary:'Cet atelier de recherche pour les doctorants présente des applications.',
+          location:'Field station',location_basis:'named_location',venues:['Field station'],
           language_urls:{en:'https://summamap.com/en/opportunities/another.html'}});
         return Response.json(catalog);
       }
@@ -59,6 +60,9 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
   fs.copyFileSync('pb_hooks/discovery-runner.js',path.join(hooks,'discovery-runner.js'));
   fs.copyFileSync('pb_hooks/internship-feed.js',path.join(hooks,'internship-feed.js'));
   fs.copyFileSync('pb_hooks/program-feeds.js',path.join(hooks,'program-feeds.js'));
+  fs.copyFileSync('pb_hooks/education-india.js',path.join(hooks,'education-india.js'));
+  fs.copyFileSync('pb_hooks/scholars-cup.js',path.join(hooks,'scholars-cup.js'));
+  fs.copyFileSync('pb_hooks/lekkside.js',path.join(hooks,'lekkside.js'));
   for(const file of fs.readdirSync('pb_migrations'))if(file.endsWith('.js'))fs.copyFileSync(path.join('pb_migrations',file),path.join(migrations,file));
   for(const file of ['direct-feeds.js','hack-club.js','source-availability.js','youth-programs.js','public-event-feed.js','opportunity-series.js','opportunity-presentation.js','opportunity-geo.js','aggregator-policy.js','aggregator-service.js','discovery-queue.js','licensed-events.js','student-relevance.js','student-jobs.js','student-catalogs.js','local-events.js','brave-budget.js','syndicated-events.js','opportunity-aggregator.pb.js'])fs.copyFileSync(path.join('pb_hooks',file),path.join(hooks,file));
   fs.writeFileSync(path.join(hooks,'test-backfill.pb.js'),"routerAdd('POST','/test/backfill',function(e){require(__hooks+'/discovery-queue.js').backfill(e.app);return e.json(200,{ok:true});},$apis.requireAuth('_superusers'));\n");
@@ -492,12 +496,27 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     assert.equal(rechecked[0].officialUrl,rechecked[1].officialUrl);
     assert.notEqual(rechecked[0].urlKey,rechecked[1].urlKey);
     assert.equal(rechecked[0].id,publishedProgram.id);
+    const mixedLanguage=rechecked[1].aggregatorMeta;
+    assert.equal(mixedLanguage.presentationPending,true);
+    assert.equal(mixedLanguage.presentation.fields.eligibility,publishedProgram.eligibility);
+    assert.equal(mixedLanguage.presentation.fields.description,undefined);
+    assert.equal(mixedLanguage.presentation.fields.title,undefined);
     assert.equal(rechecked[0].importedAt,publishedProgram.importedAt);
     assert.ok(rechecked[0].verifiedAt>publishedProgram.verifiedAt);
     assert.equal((await fixtureQueue())[0].value.programs.osmcal.next,refreshed.osmcal.next);
     assert.equal((await request(records+'opportunities/records?filter='+encodeURIComponent('aggregatorMeta.catalogProvider="dreamwork"'))).items[0].aggregatorMeta.presentationPending,false);
     assert.equal((await request(records+'opportunity_pipeline_state/records/'+monthly.id)).value.attempts,2);
     assert.equal((await request(records+'opportunity_pipeline_state/records/'+budget.id)).value.ai,3);
+    // A standalone calendar failure has its own retry clock and cannot
+    // consume a search permit or invalidate another provider's data.
+    await advanceMinute();
+    const calendarRun=await direct();
+    assert.equal(calendarRun.result?.status,'programs-deferred',JSON.stringify(calendarRun));
+    const calendars=(await fixtureQueue())[0].value.programs;
+    assert.equal(calendars.scholarscup.status,'http-404');
+    assert.ok(calendars.scholarscup.next>Date.now());
+    assert.equal(calendars.summa.upserts,2);
+    assert.equal((await request(records+'opportunity_pipeline_state/records/'+monthly.id)).value.attempts,2);
     const dueFixture=(await fixtureQueue())[0];
     const previousBudget=(await request(records+'opportunity_pipeline_state/records/'+budget.id)).value;
     await update('opportunity_pipeline_state',budget.id,{value:{...previousBudget,discovery:24}});

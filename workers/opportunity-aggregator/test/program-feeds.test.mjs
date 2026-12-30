@@ -14,6 +14,22 @@ const doc={_license:'CC BY 4.0',_license_url:'https://creativecommons.org/licens
  _canonical:'https://summamap.com/',_attribution:'Summa',generated:'2027-01-01',deadline_refresh_date:'2027-01-01',source_scan_date:'2027-01-01',opportunities:[row]};
 const catalog='$R[1]={id:"sample",uuid:"ab-cd",name:"Student science competition",org:"College",format:"in-person",location:"Montreal, Canada",states:$R[2]=["INTL"],grades:$R[3]=[10,11],cost:"free",deadlineDate:"2027-03-31",description:"A competition for high school students to present their research.",url:"https://example.org/entry",category:"Competition",sourceLabel:"Registration closes March 15, 2027 for this science competition."},$R[4]={}';
 const confirmed='Student science competition. High school students. Registration is open! Registration closes March 15, 2027.';
+test('licensed French abstracts still require affirmative student eligibility and a current application',()=>{
+ const school={...row,title:'École de recherche',summary:'Cet atelier de recherche pour les doctorants présente des applications.'};
+ const group=changes=>summerPrograms({...doc,opportunities:[{...school,...changes}]},[p],now)[0];
+ const b=group({});
+ assert.equal(b.records.length,1);
+ const item=programs.convert('summa',b.records[0],b,p,now);
+ assert.deepEqual(item.aggregatorMeta.translationFields,['title','description']);
+ assert.deepEqual(item.levels,['University']);
+ for(const extra of ['Inscriptions fermées','Candidatures closes','Annulé','Sur invitation','Les étudiants ne sont pas éligibles.']){
+  assert.equal(group({summary:school.summary+' '+extra}).records.length,0,extra);
+ }
+ for(const eligibility of ['University staff only','University students are excluded','Étudiants seulement']){
+  assert.equal(group({eligibility}).records.length,0);
+ }
+ assert.equal(group({application_status:'closed'}).records.length,0);
+});
 test('Atlas requires independent precise deadlines, current admission, approved paths and exact location',async()=>{
  const [row]=atlasRows(catalog);
  assert.equal(admission(confirmed,row,now),'2027-03-15');

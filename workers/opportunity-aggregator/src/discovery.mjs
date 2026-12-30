@@ -1,11 +1,11 @@
-import {MODEL, boundedText, publicUrl, parseAI} from './policy.mjs';
+import {MODEL, boundedText, parseAI} from './policy.mjs';
 import series from '../../../pb_hooks/opportunity-series.js';
 import licensedEvents from '../../../pb_hooks/licensed-events.js';
 import localEventData from '../../../pb_hooks/local-events.js';
 import syndicatedEvents from '../../../pb_hooks/syndicated-events.js';
 import {studentJobs} from './student-jobs.mjs';
 import {localEvents} from './local-events.mjs';
-import {braveSearch} from './brave.mjs';
+import {braveSearch,discoveryUrl} from './brave.mjs';
 import {verifiedPublishers} from './publisher-discovery.mjs';
 import {syndicatedDiscovery} from './syndicated-discovery.mjs';
 import {locationPlan} from './location-plan.mjs';
@@ -103,8 +103,8 @@ async function universities(place, plan) {
     const claims=new URL('https://www.wikidata.org/w/api.php');
     claims.search=new URLSearchParams({action:'wbgetclaims',format:'json',entity:id,property:'P856',maxlag:'5'});
     const item=await json(claims);
-    const claim=(item.claims?.P856 || []).filter(c=>c.rank!=='deprecated').find(c=>publicUrl(c.mainsnak?.datavalue?.value));
-    if(claim)links.push(publicUrl(claim.mainsnak.datavalue.value));
+    const claim=(item.claims?.P856 || []).filter(c=>c.rank!=='deprecated').find(c=>discoveryUrl(c.mainsnak?.datavalue?.value));
+    if(claim)links.push(discoveryUrl(claim.mainsnak.datavalue.value));
   }
   return links.slice(0,6);
 }
@@ -139,7 +139,17 @@ export async function prepareLocation(job,env){
     try{plan.countryCode=await countryCode(place.country);plan.countryCodeVerified=!!plan.countryCode;}
     catch(error){failed('country-code',error);}
   }
-  if(!cachedPlan&&plan.countryCodeVerified){plan=locationPlan(place,plan.countryCode);cachedPlan=plan;diagnostics.push('query-plan-no-ai');}
+  // Earlier cached plans lost their method flag on the next pass. Require
+  // the entire original fallback vocabulary before upgrading such a plan.
+  const fallbackTerms=plan.language==='en'&&plan.university==='university'&&
+    plan.terms.join('|')===fallback(place).terms.join('|');
+  if(plan.countryCodeVerified&&(!cachedPlan||fallbackTerms&&(!job.plan?.method||job.plan.method==='english-vocabulary'))){
+    const local=locationPlan(place,plan.countryCode);
+    if(!cachedPlan||local.language!=='en'&&local.language!==plan.language){
+      plan=local;diagnostics.push('query-plan-no-ai');
+    }else plan.method=local.method;
+    cachedPlan=plan;
+  }
   if(plan.countryCodeVerified&&place.city){try{await nativeCity(place,plan);}catch(error){failed('city-label',error);}}
   // A country fallback must not accidentally retain its originating city's geographic filter.
   if(!place.city)plan={...plan,city:'',cityEnglish:''};
@@ -166,7 +176,7 @@ export async function directories(job,state){
       selectAgenda((data.results||[]).slice(0,20),records,place,plan);
       licensed={provider:'openagenda-public',license:metadata.metas.default.license,country:place.country,countryCode:plan.countryCode,origin:plan.origin,records};
       for(const event of data.results || []){
-        const url=publicUrl(event.canonicalurl);
+        const url=discoveryUrl(event.canonicalurl);
         if(url && event.location_countrycode===plan.countryCode && Date.parse(event.lastdate_end)>Date.now())links.add(url);
       }
       diagnostics.push('openagenda-checked');
@@ -183,15 +193,14 @@ export async function directories(job,state){
   }
   Object.assign(state,{retryAt,links:[...links].slice(0,12),licensed,localListings,studentListings});
 }
-export async function calendars(job,state){
+export async function calendars(_job,state){
   const {place,plan,diagnostics}=state;
   let syndicated=null;
-  const calendarLimit=5, knownCalendars=(job.knownEvents||[]).filter(u=>/\.connpass\.com\/event\/|\/\/connpass\.com\/event\//.test(u)).slice(0,calendarLimit);
   if(plan.countryCodeVerified && place.city){
-    const collected=await syndicatedDiscovery(knownCalendars,place,plan);
+    const collected=await syndicatedDiscovery(place,plan);
     syndicated={...collected,country:place.country,city:place.city,countryCode:plan.countryCode,cityAliases:[plan.city,plan.cityEnglish].filter(Boolean)};diagnostics.push(...collected.diagnostics);
   }
-  Object.assign(state,{syndicated,knownCalendars});
+  state.syndicated=syndicated;
 }
 export async function additionalFeeds(job,state){
   const {place,plan,diagnostics,licensed,localListings,syndicated}=state;
@@ -211,19 +220,21 @@ export function needsSearch(job,{plan,freshCount}){
 }
 export async function finishDiscovery(job,state,result){
   if(job.validationKey)return {token:job.token,braveResult:{status:result.status,hits:result.urls.length},links:[]};
-  const {place,plan,cachedPlan,diagnostics,links,licensed,localListings,studentListings,syndicated,knownCalendars,youthListings,freshCount}=state;
+  const {place,plan,cachedPlan,diagnostics,links,licensed,localListings,studentListings,syndicated,youthListings,freshCount}=state;
   let {retryAt,publicListings}=state;
   let braveResult={status:'disabled',hits:0},publisherCandidates=[];
-  const calendarLimit=5;
   const failed=(name,error)=>{diagnostics.push(name+'-'+safeError(error));if(Number.isFinite(error.retryAt))retryAt=Math.max(retryAt,error.retryAt);};
   const searchable=!!plan.countryCodeVerified; // Reviewed global feed can verify searched event pages for any city.
   if(job.allowBrave)braveResult.status=freshCount>=2?'sufficient-coverage':!searchable?'no-collectable-target':'not-needed';
   if(needsSearch(job,state)){
     try {
       if(!result)throw Error('search-unavailable');
-      publisherCandidates=await verifiedPublishers(result.urls,job.publisherSources);
+      // Relayed results bypass the local Brave reader. Apply the same source
+      // restrictions before following even a previously approved prefix.
+      const urls=result.urls.map(discoveryUrl).filter(Boolean);
+      publisherCandidates=await verifiedPublishers(urls,job.publisherSources);
       // Search results can select public records but never supply the facts.
-      const events=result.urls.filter(u=>/^https:\/\/openagenda\.com\/[a-z0-9_-]+\/events\/[a-z0-9_-]+\/?$/i.test(u)&&u.length<=250).slice(0,5);
+      const events=urls.filter(u=>/^https:\/\/openagenda\.com\/[a-z0-9_-]+\/events\/[a-z0-9_-]+\/?$/i.test(u)&&u.length<=250).slice(0,5);
       if(events.length&&licensed?.license==='Open License v1.0'){
         try{
           const page=await json(agendaUrl(place,plan,new Date(),events));
@@ -231,12 +242,8 @@ export async function finishDiscovery(job,state,result){
           diagnostics.push('openagenda-search-checked');
         }catch(error){failed('openagenda-search',error);}
       }
-      if(result.urls.length){const found=await publicEventUrls(result.urls,place,plan);if(!publicListings)publicListings=found;else{const seen=new Set(publicListings.records.map(r=>r.sourceUrl));publicListings.records.push(...found.records.filter(r=>!seen.has(r.sourceUrl)));publicListings.rejections.push(...found.rejections);}}
-      if(syndicated && result.urls.length){
-        const collected=await syndicatedDiscovery(result.urls.filter(u=>!knownCalendars.includes(u)&&/\.connpass\.com\/event\/|\/\/connpass\.com\/event\//.test(u)).slice(0,calendarLimit-knownCalendars.length),place,plan,{directory:false});
-        const seen=new Set(syndicated.records.map(r=>r.url));syndicated.records.push(...collected.records.filter(r=>!seen.has(r.url)));diagnostics.push(...collected.diagnostics);
-      }
-      braveResult={status:result.status,hits:result.urls.length,verifiedSources:publisherCandidates.length};
+      if(urls.length){const found=await publicEventUrls(urls,place,plan);if(!publicListings)publicListings=found;else{const seen=new Set(publicListings.records.map(r=>r.sourceUrl));publicListings.records.push(...found.records.filter(r=>!seen.has(r.sourceUrl)));publicListings.rejections.push(...found.rejections);}}
+      braveResult={status:result.status,hits:urls.length,verifiedSources:publisherCandidates.length};
       // Search responses are transient. They are not publication evidence or permission.
       diagnostics.push('brave-'+result.status);retryAt=Math.max(retryAt,result.retryAt || 0);
     }catch(error){failed('brave',error);}

@@ -1,14 +1,27 @@
 import {boundedText,publicUrl} from './policy.mjs';
-export function queryFor(place,plan,hosts=[],now=new Date(),cursor=0){
- // Keep the calendar query short: nested OR groups returned old hackathons
- // despite month terms. Alternate this/next month without adding requests.
- if(plan.language==='ja'&&plan.countryCode==='JP'&&(!place.city||cursor%8===0)){
-  const month=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+now.getUTCDate()%2,1)).toISOString().slice(0,7).replace('-','/');
-  return [place.city?(plan.city||place.city):plan.country,place.city?'学生 プログラミング':'学生 '+([...plan.terms,'ワークショップ','ハンズオン'][cursor%8]||'ワークショップ'),'"'+month+'"','site:connpass.com'].join(' ');
+// https://connpass.com/term/ restricts automated collection to the authorized
+// API. This applies even if robots.txt permits individual calendar downloads.
+const apiOnly=host=>/(?:^|\.)connpass\.com\.?$/i.test(host);
+export function discoveryUrl(value){
+ const url=publicUrl(value);
+ return url&&!apiOnly(new URL(url).hostname)?url:null;
+}
+export function queryFor(place,plan,hosts=[],_now=new Date(),cursor=0){
+ const sites=hosts.filter(h=>!apiOnly(h)).slice(0,8).map(h=>'site:'+h).join(' OR ');
+ const targets=sites?'('+sites+')':'';
+ if(plan.language==='ja'&&plan.countryCode==='JP'){
+  // Rotate one native and English topic pair per existing search slot.
+  const topics=['hackathon','competition','scholarship','internship','volunteering','research','workshop','"summer school"'];
+  const index=cursor%topics.length;
+  const topic=plan.terms?.[index]||['ハッカソン','コンテスト','奨学金','インターンシップ','ボランティア','研究体験','ワークショップ','サマースクール'][index];
+  const city=plan.city||place.city,english=plan.cityEnglish||place.city;
+  const location=place.city?(city===english?city:'('+city+' OR '+english+')'):plan.country;
+  return [location,'(高校生 OR 学生 OR student)','('+topic+' OR '+topics[index]+')',targets].filter(Boolean).join(' ');
  }
- const audience={ja:'学生',kk:'оқушы',ru:'студент',de:'Studierende',pt:'estudantes',fr:'étudiants',es:'estudiantes',zh:'学生',ko:'학생',sw:'wanafunzi',nl:'studenten',it:'studenti',tr:'öğrenci',pl:'studenci',id:'mahasiswa',hi:'छात्र',ar:'طلاب'}[plan.language] || 'student';
+ const audience={ja:'学生',kk:'оқушы',ru:'студент',de:'Studierende',pt:'estudantes',fr:'étudiants',es:'estudiantes',zh:'学生',ko:'학생',sw:'wanafunzi',nl:'studenten',it:'studenti',tr:'öğrenci',pl:'studenci',id:'mahasiswa',hi:'छात्र',ar:'طلاب',
+  cs:'studenti',da:'studerende',bn:'শিক্ষার্থী',ur:'طلبہ',ne:'विद्यार्थी',ka:'სტუდენტები',uz:'talabalar',ky:'студенттер',fil:'mag-aaral',am:'ተማሪዎች'}[plan.language] || 'student';
  const practical=plan.language==='ja'?['ハンズオン','プログラミング','ワークショップ']:[];
- return [place.city?(plan.city || place.city):'',plan.country,[...plan.terms,...practical,'workshop','summer program'][cursor % (plan.terms.length+practical.length+2)],'('+audience+' OR student'+(plan.language==='ja'?' OR 初心者':'')+')',hosts.length?'('+hosts.map(h=>'site:'+h).join(' OR ')+')':''].filter(Boolean).join(' ');
+ return [place.city?(plan.city || place.city):'',plan.country,[...plan.terms,...practical,'workshop','summer program'][cursor % (plan.terms.length+practical.length+2)],'('+audience+' OR student'+(plan.language==='ja'?' OR 初心者':'')+')',targets].filter(Boolean).join(' ');
 }
 export function responseStatus(response,body){
  const code=body?.error?.code || '';
@@ -26,7 +39,7 @@ export async function braveSearch(job,place,plan,env,rpc,relay){
  let status='request-failed',retryAt=0,urls=[];
  try{
   // Search collection-capable publishers rather than repeatedly finding uncollectable directories.
-  const hosts=[...new Set(['foundercal.com','openagenda.com',...(plan.countryCode==='JP'?['connpass.com']:[]),...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])].slice(0,8);
+  const hosts=[...new Set(['foundercal.com','openagenda.com',...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])];
   const url=new URL('https://api.search.brave.com/res/v1/web/search');url.search=new URLSearchParams({q:queryFor(place,plan,hosts,new Date(),Number(job.searchCursor)||0),count:'20',offset:String(Math.floor((Number(job.searchCursor)||0)/8)%3),safesearch:'strict',country:'ALL',text_decorations:'false'});
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{'X-Subscription-Token':env.BRAVE_SEARCH_API_KEY,Accept:'application/json'}});
   // Inspect the status first so a malformed/oversized payment error still stops future calls.
@@ -36,7 +49,7 @@ export async function braveSearch(job,place,plan,env,rpc,relay){
   if(relay&&response.body&&!(Number(response.headers.get('content-length'))>262144))
    return relay(response.body,p,status,retryAt);
   const data=JSON.parse(await boundedText(response,262144));status=responseStatus(response,data);
-  if(response.ok)urls=(data.web?.results || []).map(r=>publicUrl(r.url)).filter(Boolean).slice(0,20);
+  if(response.ok)urls=(data.web?.results || []).map(r=>discoveryUrl(r.url)).filter(Boolean).slice(0,20);
  }catch{ /* Failed attempts stay counted; no automatic retry. */ }
  // Failure to record leaves a persistent unresolved permit: future calls fail closed.
  const reported=await rpc('brave-report',{month:p.month,permit:p.permit,status,retryAt});if(!reported.recorded)throw Error('brave-report-failed');

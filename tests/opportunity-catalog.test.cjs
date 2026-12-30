@@ -1,6 +1,16 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {catalogRecord,mergeCatalog}=require('../src/lib/opportunityCatalog.ts');
 const {verifiedOpportunities}=require('../src/data/verifiedOpportunities.ts');
+test('a shared fair ticket keeps one verified stop per city',()=>{
+ const stop=city=>catalogRecord({...good,id:city,city,country:'Kenya',officialUrl:'https://uniserveducation.com/events/test',
+  aggregatorMeta:{seriesKey:'series:uniserv|test|kenya|'+city}});
+ const first=stop('First'),second=stop('Second');
+ assert.deepEqual(mergeCatalog([],[first,second,{...first,id:'repeat'}]).map(row=>row.city),['First','Second']);
+ assert.equal(mergeCatalog([{...first,source:'curated',seriesKey:undefined}],[second]).length,1);
+ const portal=[first,second].map(x=>({...x,seriesKey:'series:lekkside|2027|kenya|'+x.city,officialUrl:'https://www.lekksideexpo.com/'}));
+ assert.equal(mergeCatalog([],[...portal,portal[0]]).length,2);
+ assert.equal(mergeCatalog([],portal.map(x=>({...x,officialUrl:good.officialUrl}))).length,1);
+});
 test('a bullet before English text is punctuation, Japanese prose still requires translation',()=>{
  const display=require('../pb_hooks/opportunity-presentation.js');
  const original='The project offers support. ・AI support is available.';

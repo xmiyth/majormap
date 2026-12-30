@@ -79,6 +79,87 @@ test('eligibility and requirements reuse only text verified in the same English 
  cached.fields.description='Different activity.';
  assert.equal(display.apply(structuredClone(item),[cached]).aggregatorMeta.presentationPending,true);
 });
+test('one eligibility translation fills two exact copies and preserves each provider disclaimer',async()=>{
+ const description='Открыто для студентов от 16 до 18 лет.';
+ const english='Open to students aged 16 to 18.';
+ const items=['foundercal','hackathonmaxxing'].map(provider=>({
+  sourceId:provider+':sample',description,eligibility:description+display.templates[provider].eligibilitySuffix,
+  aggregatorMeta:{catalogProvider:provider}
+ }));
+ const compact=items.map(item=>display.pendingItem(item,$security.sha256(display.input(item))));
+ assert.deepEqual(compact.map(item=>item.missing),[{description},{description}]);
+ for(const [input,type] of [[items,'discover'],[compact,'presentation']]){
+  const prompts=[];
+  const run=async text=>translateRows(input,{type,allowPresentationAI:true},{AI:{run:async(_,request)=>{
+   prompts.push(JSON.parse(request.messages[1].content));
+   return {response:JSON.stringify({items:[{id:0,text}]})};
+  }}});
+  const result=await run(english);
+  assert.deepEqual(prompts,[[{id:0,field:'eligibility',source:description}]]);
+  for(const [i,update] of result.entries()){
+   const data=items[i],provider=data.aggregatorMeta.catalogProvider;
+   const output=display.apply(structuredClone(data),[update]);
+   assert.equal(output.description,english);
+   assert.equal(output.eligibility,english+display.templates[provider].eligibilitySuffix);
+   assert.equal(output.aggregatorMeta.presentationPending,false);
+   assert.equal(update.fieldHashes.eligibility,$security.sha256(JSON.stringify(['eligibility',data.eligibility])));
+   assert.deepEqual(output.aggregatorMeta.originalText,display.source(data));
+  }
+  for(const bad of ['Open to students aged 16.',description]){
+   const invalid=await run(bad);
+   assert.ok(invalid.every(v=>v.fields.eligibility===undefined&&v.fields.description===undefined));
+   const partial=display.apply(structuredClone(items[0]),invalid).aggregatorMeta;
+   const retry=display.pendingItem({...items[0],aggregatorMeta:partial},invalid[0].hash);
+   assert.equal(retry.repeatEligibility,undefined);
+   assert.equal(retry.missing.eligibility,items[0].eligibility);
+   assert.equal(retry.missing.description,description);
+  }
+ }
+});
+test('a different eligibility clause or partial translation requires its own review',async()=>{
+ const description='Students from age 16 need to register.';
+ const suffix=display.templates.foundercal.eligibilitySuffix;
+ const input={sourceId:'sample',description,eligibility:description+suffix,aggregatorMeta:{catalogProvider:'foundercal'}};
+ for(const change of [{eligibility:description+' Written permission required.'+suffix},{aggregatorMeta:{catalogProvider:'other'}},
+  {description:description+' More information.'}]){
+  const item={...input,...change};
+  const compact=display.pendingItem(item,$security.sha256(display.input(item)));
+  assert.equal(compact.repeatEligibility,undefined);
+  assert.equal(compact.missing.eligibility,item.eligibility);
+ }
+ const [cache]=await translateRows([input],{},{});
+ cache.fields.description='Registration required.';
+ const guarded=await translateRows([input],{presentations:[cache]},{});
+ assert.equal(guarded[0].fields.eligibility,undefined);
+ cache.fields.description=description;
+ let calls=0;
+ const [reused]=await translateRows([input],{presentations:[cache],allowPresentationAI:true},{AI:{run:async()=>{calls++;}}});
+ assert.equal(calls,0);
+ assert.equal(reused.fields.eligibility,input.eligibility);
+ assert.ok(display.valid(reused,display.input(input)));
+});
+test('compact batches skip empty fields and exact published English templates without accepting added restrictions',async()=>{
+ const template=display.templates.scistarter;
+ const input={sourceId:'scistarter:example',title:'Research',description:'Research with students.',eligibility:template.eligibility,
+  costDetails:template.costDetails,aggregatorMeta:{catalogProvider:'scistarter',nextStep:template.nextStep,verification:template.verification}};
+ const hash=$security.sha256(display.input(input));
+ const item=display.pendingItem(input,hash);
+ assert.deepEqual(item.missing,{title:input.title,description:input.description});
+ const [cached]=await translateRows([input],{},{});
+ Object.assign(cached.fields,item.missing);
+ let calls=0;
+ const [update]=await translateRows([item],{type:'presentation',presentations:[cached],allowPresentationAI:true},{AI:{run:async()=>{calls++;}}});
+ assert.equal(calls,0);
+ const output=display.apply(structuredClone(input),[update]);
+ assert.equal(output.aggregatorMeta.presentationPending,false);
+ assert.deepEqual(output.aggregatorMeta.presentation.fields,display.fields(input));
+ const changed={...input,eligibility:template.eligibility+' Only residents may apply.'};
+ assert.equal(display.pendingItem(changed,$security.sha256(display.input(changed))).missing.eligibility,changed.eligibility);
+ assert.equal(display.fixedEnglish('costDetails','150 USD entry fee listed; check current conditions.'),true);
+ assert.equal(display.fixedEnglish('costDetails','150 USD entry fee listed; check current conditions. Other fees apply.'),false);
+ assert.equal(display.fixedEnglish('organizer','Listed by Hack Club Hackathons'),true);
+ assert.equal(display.fixedEnglish('description','Listed by Hack Club Hackathons'),false);
+});
 test('all detail fields use a versioned cache, deduplicate repeated translation input, preserve source data',async()=>{
  let calls=0;
  const env={AI:{run:async(_model,request)=>{calls++;const fields=JSON.parse(request.messages[1].content);assert.equal(fields.filter(r=>r.source===row.eligibility).length,1);return {response:JSON.stringify({items:fields.map(r=>({id:r.id,text:Array.isArray(r.source)?'':r.source,steps:Array.isArray(r.source)?r.source:[]}))})};}}};

@@ -1,7 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {discover,agendaUrl,validPlan} from '../src/discovery.mjs';
+import {discover,agendaUrl,validPlan,finishDiscovery,prepareLocation} from '../src/discovery.mjs';
+import {locationPlan} from '../src/location-plan.mjs';
+import {queryFor} from '../src/brave.mjs';
+test('upgrade only deterministic English fallbacks without an AI call',async()=>{
+ for(const code of ['CZ','DK','BD','PK','NP','GE','UZ','KG','PH','ET']){
+  const location={country:new Intl.DisplayNames(['en'],{type:'region'}).of(code)};
+  const plan={...locationPlan(location,'US'),countryCode:code,method:'english-vocabulary'};
+  let calls=0;
+  const result=await prepareLocation({location,plan,allowAI:true},{AI:{run:()=>calls++}});
+  assert.equal(calls,0);assert.notEqual(result.plan.language,'en');
+  assert.equal(result.cachedPlan.terms.length,6);
+  assert.ok(queryFor(location,result.plan,[],undefined,1).includes(result.plan.terms[1]));
+  const legacy=await prepareLocation({location,plan:{...plan,method:undefined}},{});
+  assert.equal(legacy.cachedPlan.language,result.plan.language);
+  const custom=await prepareLocation({location,plan:{...plan,method:undefined,terms:['custom']}},{});
+  assert.deepEqual(custom.plan.terms,['custom']);
+ }
+});
 const fixtures=JSON.parse(await readFile(new URL('./discovery.fixtures.json',import.meta.url)));
 for(const fixture of fixtures)test('native discovery and geographic filtering: '+fixture.city,async()=>{
   const original=globalThis.fetch,calls=[];
@@ -62,9 +79,25 @@ test('every picker country has an independent ISO code even during a Wikidata ou
  assert.deepEqual(codes,Object.fromEntries(countries.map(c=>[c.name,c.code])));
 });
 
-test('known publisher calendars refresh without a Brave permit and stay exact-city',async()=>{
+test('a previously known connpass event cannot trigger an automated calendar refresh',async()=>{
  const original=globalThis.fetch,calls=[];
- globalThis.fetch=async raw=>{const u=new URL(raw);calls.push(u);if(u.hostname==='connpass.com')return new Response(u.pathname==='/robots.txt'?'User-agent: *\nAllow: /event/\nCrawl-delay: 0':'BEGIN:VCALENDAR\nEND:VCALENDAR');if(u.hostname==='www.hackathonmaxxing.com')return new Response('',{status:404});return Response.json({});};
- try{await discover({location:{country:'Japan',city:'Tokyo'},plan:{...fixtures[0].plan,countryCodeVerified:true},discoveryPass:1,knownEvents:['https://hfs.connpass.com/event/123/'],allowBrave:false},{});assert(calls.some(u=>u.href==='https://connpass.com/event/123.ics'));assert(!calls.some(u=>u.hostname==='api.search.brave.com'));}finally{globalThis.fetch=original;}
+ globalThis.fetch=async raw=>{const u=new URL(raw);calls.push(u);if(u.hostname==='www.hackathonmaxxing.com')return new Response('',{status:404});return Response.json({});};
+ try{
+  await discover({location:{country:'Japan',city:'Tokyo'},plan:{...fixtures[0].plan,countryCodeVerified:true},discoveryPass:1,knownEvents:['https://hfs.connpass.com/event/123/'],allowBrave:false},{});
+  assert(calls.some(u=>u.hostname==='foundercal.com'));
+  assert(!calls.some(u=>u.hostname.includes('connpass')||u.hostname==='api.search.brave.com'));
+ }finally{globalThis.fetch=original;}
  const url=new URL(agendaUrl({city:'Paris'},{countryCode:'FR',city:'Paris',terms:['atelier']}));assert(!url.searchParams.get('where').includes('location_address'));
+});
+test('relayed search hits cannot reach connpass through previously approved publishers',async()=>{
+ const original=globalThis.fetch,calls=[];
+ globalThis.fetch=async raw=>{calls.push(new URL(raw).hostname);return new Response('');};
+ try{
+  const publisherSources=['group.connpass.com','connpass.com','publisher.example.org'].map(host=>({permittedPrefix:'https://'+host+'/',status:'approved',permissionNotes:'fixture',trustedOfficial:true,allowChildren:true}));
+  const urls=publisherSources.map(source=>source.permittedPrefix+'event/123/');
+  const state={place:fixtures[0],plan:{...fixtures[0].plan,countryCodeVerified:true},diagnostics:[],freshCount:0,retryAt:0};
+  const payload=await finishDiscovery({allowBrave:true,publisherSources},state,{status:'ok',urls});
+  assert.deepEqual(calls,['publisher.example.org','publisher.example.org']);
+  assert.equal(payload.braveResult.hits,1);
+ }finally{globalThis.fetch=original;}
 });

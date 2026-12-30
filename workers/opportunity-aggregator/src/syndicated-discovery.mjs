@@ -1,4 +1,5 @@
-import {boundedText,publicUrl,robotsAllowed,robotsCrawlDelay} from './policy.mjs';
+import {boundedText,publicUrl,robotsAllowed} from './policy.mjs';
+import {discoveryUrl} from './brave.mjs';
 import {decode} from './extract.mjs';
 import syndicated from '../../../pb_hooks/syndicated-events.js';
 const agent='MajorMapBot/1.0 (https://majormap.duckdns.org)';
@@ -23,6 +24,7 @@ export function registrationLink(html,base,start,now=Date.now()){
  }
  return null;
 }
+// Offline parsers only. Do not fetch connpass Atom or calendar exports.
 export function atomEntries(xml,place,plan,now=Date.now()){
  const records=[],group=plain(xml.match(/<title[^>]*>([\s\S]*?)<\/title>/)?.[1]);
  for(const m of xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/g)){
@@ -62,25 +64,9 @@ export function calendarEntry(ics,place,plan,id,now=Date.now()){
  const group=new URL(url).hostname.replace(/\.connpass\.com$/,'');
  return {provider:'connpass-calendar',url,sourceUrl:'https://connpass.com/event/'+id+'.ics',title,city,organizer:group==='connpass.com'?'Event organizer on connpass':group+' (connpass group)',description:text.slice(0,600),eligibility:eligible,start,end,venue,category:/ハッカソン/.test(title)?'Hackathons':'Workshops',mode:'in-person',cost:'unknown',costDetails:'Check the organizer for ticket prices, required tools and remaining places.'};
 }
-// Provider-level syndication permissions, not country/location allowlists.
-// Search URLs are used only in memory; every retained field comes from a fresh publisher response.
-export async function syndicatedDiscovery(urls,place,plan,{directory=true}={}){
+export async function syndicatedDiscovery(place,plan){
  const records=[],diagnostics=[];
- // Group /ja.atom is disallowed by current robots. Event calendar exports on
- // the main host are explicitly allowed; result URLs only select an export.
- const ids=[...new Set(urls.map(u=>u.match(/^https:\/\/(?:[a-z0-9-]+\.)?connpass\.com\/event\/(\d+)(?:\/|$)/)?.[1]).filter(Boolean))].slice(0,8);
- if(ids.length && plan.countryCode==='JP'){try{
-   const rules=await read('https://connpass.com/robots.txt',16384),delay=Math.max(5,robotsCrawlDelay(rules));
-   for(const id of ids){
-    const calendar='https://connpass.com/event/'+id+'.ics';
-    if(delay>10||!robotsAllowed(rules,calendar,delay)){diagnostics.push('connpass-calendar-robots-denied');break;}
-    await new Promise(resolve=>setTimeout(resolve,delay*1000+100));
-    try{const row=calendarEntry(await read(calendar),place,plan,id);if(row)records.push(row);diagnostics.push(row?'connpass-calendar-accepted':'connpass-calendar-no-match');}
-    catch{diagnostics.push('connpass-calendar-unavailable');}
-    if(records.length>=8)break;
-   }
- }catch{diagnostics.push('connpass-robots-unavailable');}}
- if(directory && records.length<8){try{
+ try{
   const permission=await read('https://www.stavleak.com/ai.txt',16384);
   if(!permission.includes('Automated assistants may retrieve, index, summarize, and cite pages'))return {records,diagnostics};
   const rules=await read('https://www.stavleak.com/robots.txt',16384);
@@ -98,7 +84,7 @@ export async function syndicatedDiscovery(urls,place,plan,{directory=true}={}){
    const translatedCountry=new Intl.DisplayNames([(event.inLanguage || 'en').split('-')[0]],{type:'region'}).of(plan.countryCode);
    if((place.city&&!contains(location,[place.city,plan.city,plan.cityEnglish])) || !contains(location,[place.country,plan.country,translatedCountry]))continue;
    if(!/EventScheduled$/.test(event.eventStatus || '') || !/Offline|Mixed/.test(event.eventAttendanceMode || '') || Date.parse(event.endDate)<=Date.now())continue;
-   let registration=publicUrl(event.potentialAction?.target);if(!registration||!/школьни[кц]|студент|обучающ|student/i.test(body))continue;
+   let registration=discoveryUrl(event.potentialAction?.target);if(!registration||!/школьни[кц]|студент|обучающ|student/i.test(body))continue;
    // Independently check the organizer, not a search snippet or the directory's "ongoing" badge.
    const robots=await readRobots(new URL('/robots.txt',registration).href).catch(()=>null);
    if(robots===null)continue;
@@ -110,11 +96,11 @@ export async function syndicatedDiscovery(urls,place,plan,{directory=true}={}){
     official=await read(linked.url,1048576);registration=linked.url;deadline=linked.deadline;
    }
    if(!applicationForm(official)||/при[её]м заявок заверш[её]н|регистрация закрыта|registration closed|applications closed/i.test(plain(official)))continue;
-   const canonical=publicUrl(event.url);if(!canonical)continue;
+   const canonical=discoveryUrl(event.url);if(!canonical)continue;
    records.push({provider:'stavleak-public',url:registration,sourceUrl:canonical,title:event.name,organizer:event.organizer?.name,description:event.description,eligibility:body.match(/[^.!?]{0,80}(?:К участию приглашают|рассчитан на|для школьни[кц]|Участвовать могут)[^.!?]{0,350}/)?.[0] || '',start:event.startDate,end:event.endDate,deadline,city:plain((Array.isArray(event.location)?event.location.find(l=>l['@type']==='Place'):event.location)?.address?.addressLocality),venue:plain(Array.isArray(event.location)?event.location.find(l=>l['@type']==='Place')?.name:event.location?.name),category:'Competitions',mode:/Mixed/.test(event.eventAttendanceMode)?'mixed':'in-person',cost:'unknown',costDetails:'Confirm current costs with the organizer.',organizerChecked:true});
    if(records.length>=8)break;
   }
   diagnostics.push('stavleak-public-checked');
- }catch{diagnostics.push('stavleak-public-unavailable');}}
+ }catch{diagnostics.push('stavleak-public-unavailable');}
  return {records,diagnostics};
 }

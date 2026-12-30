@@ -19,17 +19,40 @@ export async function translateRows(rows,job,env){
  let characters=0;
  for(const data of rows){
   const compact=job.type==='presentation'&&data.missing&&data.sourceHash;
-  const originals=compact?data.missing:display.fields(data);
+  const originals=compact?{...data.missing}:display.fields(data);
+  const provider=compact?data.repeatEligibility:data.aggregatorMeta?.catalogProvider;
+  const suffix=display.templates[provider]?.eligibilitySuffix;
+  if(compact&&suffix&&originals.description&&!Number.isInteger(data.partIndex)&&!Object.hasOwn(originals,'eligibility')){
+   originals.eligibility=originals.description+suffix;
+  }
   const value={version:display.VERSION,sourceId:data.sourceId,hash:compact||await hash(display.input(data)),language:'en',fields:{},fieldHashes:{}};values.push(value);
+  const missing={};
   for(const k of [...display.scalar,...display.arrays]){
    if(!Object.hasOwn(originals,k))continue;
    const original=originals[k],key=await hash(JSON.stringify([k,original]));value.fieldHashes[k]=key;
    if(original===''||Array.isArray(original)&&!original.length||display.fixedEnglish(k,original,data)){value.fields[k]=original;continue;}
    if(cache.has(key)&&display.validField(cache.get(key),original,k)){value.fields[k]=cache.get(key);continue;}
-   if(pending.has(key)){pending.get(key).targets.push({value,k});continue;}
+   missing[k]=original;
+  }
+  // Only a complete, identical publisher passage can serve both fields.
+  // Translate it as eligibility so the stricter numeric checks apply. An
+  // earlier description-only translation may have omitted conditions.
+  let repeat=false;
+  if(suffix&&originals.description&&missing.eligibility===originals.description+suffix&&!Number.isInteger(data.partIndex)){
+   if(missing.description){
+    repeat=true;delete missing.eligibility;
+   }else if(value.fields.description===originals.description&&display.validField(missing.eligibility,missing.eligibility,'eligibility')){
+    value.fields.eligibility=missing.eligibility;delete missing.eligibility;
+   }
+  }
+  for(const [k,original] of Object.entries(missing)){
+   const pair=repeat&&k==='description';
+   const key=(pair?'pair:':'')+value.fieldHashes[k];
+   const target={value,k,suffix:pair?suffix:null};
+   if(pending.has(key)){pending.get(key).targets.push(target);continue;}
    const size=JSON.stringify(original).replace(/[^\x00-\x7f]/g,'xxx').length;
    if(characters+size>10000)continue; // Bound output too; the next pass resumes from cached fields without truncating requirements.
-   characters+=size;pending.set(key,{key,field:k,original,targets:[{value,k}]});
+   characters+=size;pending.set(key,{key,field:pair?'eligibility':k,original,targets:[target]});
   }
  }
  if(pending.size&&job.allowPresentationAI&&env.AI){
@@ -43,7 +66,14 @@ export async function translateRows(rows,job,env){
     const entry=entries[item.id];if(!entry)continue;
     const translated=item.unchanged===true?entry.original:Array.isArray(entry.original)?item.steps?.map(display.clean):display.clean(item.text);
     if(!display.validField(translated,entry.original,entry.field))continue;
-    for(const target of entry.targets)target.value.fields[target.k]=translated;
+    for(const {value,k,suffix} of entry.targets){
+     if(suffix){
+      const full=translated+suffix;
+      if(!display.validField(translated,entry.original,k)||!display.validField(full,entry.original+suffix,'eligibility'))continue;
+      value.fields.eligibility=full;
+     }
+     value.fields[k]=translated;
+    }
    }
   }catch{ /* Missing or invalid output stays pending; never replace facts with a guess. */ }
  }

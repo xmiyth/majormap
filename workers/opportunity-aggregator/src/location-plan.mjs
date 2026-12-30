@@ -1,5 +1,15 @@
 // CLDR language selection and language vocabulary, never city-specific listings or URLs.
 const vocabulary={
+ cs:['univerzita','hackathon','soutěž','stipendium','stáž','dobrovolnictví','výzkum'],
+ da:['universitet','hackathon','konkurrence','legat','praktik','frivilligt arbejde','forskning'],
+ bn:['বিশ্ববিদ্যালয়','হ্যাকাথন','প্রতিযোগিতা','বৃত্তি','ইন্টার্নশিপ','স্বেচ্ছাসেবা','গবেষণা'],
+ ur:['یونیورسٹی','ہیکاتھون','مقابلہ','وظیفہ','انٹرن شپ','رضاکارانہ خدمات','تحقیق'],
+ ne:['विश्वविद्यालय','ह्याकाथन','प्रतियोगिता','छात्रवृत्ति','इन्टर्नशिप','स्वयंसेवा','अनुसन्धान'],
+ ka:['უნივერსიტეტი','ჰაკათონი','კონკურსი','სტიპენდია','სტაჟირება','მოხალისეობა','კვლევა'],
+ uz:['universitet','xakaton','tanlov','stipendiya','amaliyot','ko‘ngillilik','tadqiqot'],
+ ky:['университет','хакатон','сынак','стипендия','тажрыйба','ыктыярчылык','изилдөө'],
+ fil:['unibersidad','hackathon','paligsahan','iskolarship','internship','pagboboluntaryo','pananaliksik'],
+ am:['ዩኒቨርሲቲ','ሃካቶን','ውድድር','ስኮላርሺፕ','ኢንተርንሺፕ','በጎ ፈቃድ','ምርምር'],
  kk:['университет','хакатон','байқау','шәкіртақы','тағылымдама','еріктілік','зерттеу'],
  sw:['chuo kikuu','hackathon','mashindano','ufadhili wa masomo','mafunzo kwa vitendo','kujitolea','utafiti'],
  nl:['universiteit','hackathon','wedstrijd','studiebeurs','stage','vrijwilligerswerk','onderzoek'],

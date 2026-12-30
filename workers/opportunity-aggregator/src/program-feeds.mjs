@@ -2,7 +2,10 @@
 import {boundedText,publicUrl} from './policy.mjs';
 import programs from '../../../pb_hooks/program-feeds.js';
 import {atlasPrograms} from './atlas-feed.mjs';
-import {volunteers,studentEvents} from './community-feeds.mjs';
+import {educationIndia} from './education-india.mjs';
+import {scholarsCup} from './scholars-cup.mjs';
+import {lekksideFairs} from './lekkside.mjs';
+import {volunteers,studentEvents,educationFairs} from './community-feeds.mjs';
 const hour=3600000;
 const endpoints={summa:'https://summamap.com/api/opportunities.json',osmcal:'https://osmcal.org/api/v2/events/',calendar:'https://osmcal.org/events.ics'};
 const headers={'User-Agent':'MajorMapBot/1.0 (https://majormap.duckdns.org)','Client-App':'MajorMap/1.0'};
@@ -84,7 +87,10 @@ export async function readPrograms(places){
    const until=retry&&(/^\d+$/.test(retry)?Date.now()+Number(retry)*1000:Date.parse(retry));
    throw Object.assign(Error('http-'+response.status),{retryAt:until||0});
   }
-  if(kind==='organizer'&&(!/text\/html/i.test(response.headers.get('content-type')||'')||/noindex|nosnippet/i.test(response.headers.get('x-robots-tag')||''))){
+  const contentType=response.headers.get('content-type')||'';
+  if((kind==='organizer'&&!/^text\/html\b/i.test(contentType))||
+     (kind==='rss'&&!/^(?:application\/(?:rss\+xml|xml)|text\/xml)\b/i.test(contentType))||
+     (kind==='organizer'||kind==='rss')&&/\b(?:noindex|nosnippet|none)\b/i.test(response.headers.get('x-robots-tag')||'')){
    await response.body?.cancel();throw Error('unavailable');
   }
   const text=await boundedText(response,max);totals.bytes+=Buffer.byteLength(text);return text;
@@ -100,6 +106,10 @@ export async function readPrograms(places){
   }
  }
  await Promise.all([
+  attempt('scholarscup',due=>scholarsCup(due,read,Date.now())),
+  attempt('lekkside',due=>lekksideFairs(due,read,Date.now())),
+  attempt('educationindia',due=>educationIndia(due,read,Date.now())),
+  attempt('uniserv',due=>educationFairs(due,read,Date.now())),
   attempt('volunteerconnector',due=>volunteers(due,read,Date.now())),
   attempt('linkedevents',due=>studentEvents(due,read,Date.now())),
   attempt('atlas',due=>atlasPrograms(due,read,Date.now())),

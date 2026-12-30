@@ -39,8 +39,16 @@ function summa(r,b,p,now){
  var categories={'research training':'Research','summer_research_programme':'Research','summer school':'Summer programs',
   'practical course':'Workshops','training school':'Workshops','workshop':'Workshops','scholarship':'Scholarships',
   'hackathon':'Hackathons','competition':'Competitions'};
+ // Some licensed English editions retain the organizer's French abstract.
+ // Keep the English eligibility gate and reject closures in either language.
+ var french=/\b(?:les|des|avec|dans|cette|pour|chaque|une|aux)\b/i.test(r.summary)&&
+  /\b(?:atelier|recherche|chercheurs|doctorants|participants|apprentissage|formation|universitaires)\b/i.test(r.summary);
+ var text=norm(r.title+' '+r.summary);
+ if(/\b(?:inscriptions?|candidatures?) (?:sont |est )?(?:closes?|fermees?|terminees?|suspendues?)\b/.test(text)||
+    /\b(?:annulee?s?|reportee?s?|sur invitation|liste d['’]attente|uniquement en ligne)\b/.test(text)||
+    french&&/\b(?:complet(?:e?s)?|exclus?|inadmissibles?|(?:non|pas) (?:admis|eligibles?|ouvert aux etudiants)|uniquement aux professionnels)\b/.test(text))return null;
  if(!Object.prototype.hasOwnProperty.call(categories,r.type)||!display.clean(r.title)||!display.clean(r.organizer)||r.title.length>230||r.organizer.length>230||
-    !english(r.summary)||!english(r.eligibility)||r.summary.length<40||r.summary.length>2000||r.eligibility.length>2000||
+    (!english(r.summary)&&!french)||!english(r.eligibility)||r.summary.length<40||r.summary.length>2000||r.eligibility.length>2000||
     !/\b(?:students?|undergraduates?|graduates?|doctoral candidates?|high school)\b/i.test(r.eligibility)||
     /\b(?:no students|students (?:are )?(?:not eligible|ineligible|excluded)|not (?:open|available) to students|by invitation only|applications? (?:are |have )?closed|cancelled|canceled|fully booked|postponed|online only|virtual only)\b/i.test([r.title,r.summary,r.eligibility].join(' ')))return null;
  var university=/\b(?:undergraduates?|graduates?|doctoral|ph\.?d|university|master'?s?|college|teacher-researchers)\b/i.test(r.eligibility);
@@ -56,6 +64,7 @@ function summa(r,b,p,now){
  data.costDetails=display.clean(r.financial_summary||r.fee||'Confirm participation fees with the organizer.')+
   (r.funding_available?' Funding is subject to the organizer’s conditions.':'')+' Confirm travel and living expenses separately.';
  var m=data.aggregatorMeta;
+ if(french)m.translationFields=['title','description'];
  m.seriesId=r.programme_id;m.sourceUrl=r.edition;m.licenseUrl=license;m.sourceUpdatedAt=b.generated;
  m.sources=[r.source_url,r.application_url,r.edition,root,license].filter(function(v,i,a){return a.indexOf(v)===i;});
  m.verification='Summa (CC BY 4.0), formatted and categorized by MajorMap. Listed as open. Confirm the application cutoff and funding conditions with the organizer.';
@@ -153,8 +162,31 @@ function linkedEvent(r,p,now){
  m.nextStep='The organizer lists drop-in participation. Check the session time and any materials to bring before attending.';
  return data;
 }
+function educationFair(r,p,now){
+ if(!samePlace(r.city,'Kenya',p)||r.country!=='Kenya'||r.students!==true||r.open!==true||
+    !/^https:\/\/uniserveducation\.com\/events\/[a-z0-9-]{1,120}$/.test(r.url)||!r.org||!r.venue||!r.title||
+    !/\beducation fair\b/i.test(r.title)||r.title.length>200||r.org.length>180||r.venue.length>200||
+    !norm(r.venue).endsWith(', '+norm(p.city))||!r.start||!r.end||r.start.slice(0,10)!==r.end.slice(0,10))return null;
+ var id=r.url.split('/').pop()+'|'+norm(p.city);
+ var data=base('uniserv',id,p,'Events',Date.parse(policy.date(r.start)),Date.parse(policy.date(r.end)),0,r.url,now);
+ if(!data||Date.parse(r.end)<=Date.parse(r.start))return null;
+ data.expiresAt=new Date(Math.min(now+24*hour,Date.parse(data.startsAt))).toISOString();
+ data.title=display.clean(r.title);data.organizer=display.clean(r.org);
+ data.description='Meet international university representatives in person at '+display.clean(r.venue)+'. Ask about admission, study options and costs.';
+ data.eligibility='Open to students of all levels and their parents. Confirm any age or supervision requirements with the organizer.';
+ data.cost='free';data.costDetails='Admission to the fair is free. Travel and university fees are separate.';
+ var m=data.aggregatorMeta;
+ m.seriesId=id;m.sourceUrl=r.url;m.sources=[r.url,'https://uniserveducation.com/events'];
+ m.verification='Uniserv Education lists an in-person fair and offers free registration for this stop.';
+ m.nextStep='Choose '+p.city+' on the organizer’s registration form and request a free ticket. Check the venue and time for this stop.';
+ return data;
+}
 function convert(provider,r,b,p,now){
  if(!r||!b||!p)return null;
+ if(provider==='scholarscup')return require('./scholars-cup.js').convert(r,b,p,now);
+ if(provider==='lekkside')return require('./lekkside.js').convert(r,b,p,now);
+ if(provider==='educationindia')return require('./education-india.js').convert(r,b,p,now);
+ if(provider==='uniserv')return educationFair(r,p,now);
  if(provider==='volunteerconnector')return volunteer(r,p,now);
  if(provider==='linkedevents')return linkedEvent(r,p,now);
  if(provider==='atlas')return atlas(r,b,p,now);
@@ -168,14 +200,18 @@ function ingest(tx,provider,b,p,now){
   // Independent schools may use one nomination portal. Their licensed
   // edition pages have distinct URLs. Preserve the organizer link for users.
   var shared=provider==='summa'&&r.sharedPortal===true;
-  var key=$security.sha256(policy.canonical(shared?r.edition:data.officialUrl));
+  var tour=provider==='uniserv'||provider==='lekkside';
+  var key=$security.sha256(policy.canonical(shared?r.edition:data.officialUrl)+(tour?'|'+norm(p.country)+'|'+norm(p.city):''));
   var filter='sourceId = {:id} || urlKey = {:key} || officialUrl = {:url}';
   if(shared)filter='sourceId = {:id} || urlKey = {:key} || (officialUrl = {:url} && (sourceId !~ "summa:%" || title = {:title}))';
+  if(tour)filter='sourceId = {:id} || urlKey = {:key} || (officialUrl = {:url} && sourceId !~ "'+provider+':%")';
   var old=tx.findRecordsByFilter('opportunities',filter,'',1,0,{id:data.sourceId,key:key,url:data.officialUrl,title:data.title})[0];
   if(old&&(old.getString('source')!==data.source||old.getString('sourceId')!==data.sourceId||old.getString('city')!==p.city||old.getString('country')!==p.country))return;
   var input=display.input(data),fields=JSON.parse(input).fields;
   var cache={version:display.VERSION,hash:$security.sha256(input),language:'en',fields:fields,sourceId:data.sourceId};
-  if(!display.valid(cache,input))return;
+  var missing=data.aggregatorMeta.translationFields||[];
+  missing.forEach(function(k){delete fields[k];});
+  if(missing.length?!display.partial(cache,input):!display.valid(cache,input))return;
   display.apply(data,[cache],old);
   var record=old||new Record(tx.findCollectionByNameOrId('opportunities'));
   Object.keys(data).forEach(function(k){record.set(k,data[k]);});

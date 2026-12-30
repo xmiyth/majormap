@@ -15,6 +15,25 @@ var templates={
   costDetails:'No entry fee listed.',
   nextStep:'Read the official rules, confirm your age and eligibility, then register through the organizer.'
  },
+ scistarter:{
+  eligibility:'The project lists ages 13–17 among its audiences. Check supervision, consent and any account requirements before joining.',
+  costDetails:'Confirm equipment and participation costs on the project page.',
+  verification:'Powered by SciStarter. Project text: CC BY-SA 4.0; formatting removed. Provider marks the project active; no application deadline is supplied. Not a research internship or credential.',
+  nextStep:'Open the project page and follow its participation instructions.'
+ },
+ hackalendar:{
+  eligibility:'High-school participation is described by the organizer. Confirm exact age, residency and parental-consent requirements.',
+  costDetails:'Confirm fees with the organizer.',
+  free:'Free entry reported by the catalog.'
+ },
+ hackclub:{
+  organizer:'Listed by Hack Club Hackathons',
+  description:'In-person hackathon listed in the Hack Club high school directory. The event website links to registration. Check the venue, schedule and project rules there.',
+  eligibility:'Listed for high school participants. Confirm age, enrollment, guardian consent and any approval requirements with the organizer.',
+  costDetails:'Confirm admission and travel costs on the event website.',
+  verification:'Source: Hack Club Hackathons. The organizer site lists the city and a registration link. Admission and remaining places are unconfirmed.',
+  nextStep:'Check the current rules and register through the event website.'
+ },
  youthnavi:{
   verification:'Public program facts from Youthnavi. Registration is open and the selected session reports available places; availability can change.',
   nextStep:'Open the official program page, choose an eligible session and follow the portal registration instructions. Confirm account, guardian consent, language and payment requirements.'
@@ -41,6 +60,7 @@ function fixedEnglish(key,text,data){
   if(/^Listed participant groups: (?:Elementary school|Middle school|High school|University)(?:, (?:Elementary school|Middle school|High school|University))*\. Check the selected cohort, age and grade restrictions with the organizer before registering\.$/.test(text))return true;
  }
  if(key==='costDetails'&&/^Listed program fee: KRW \d+\. Confirm payment, materials and any additional charges with the organizer\.$/.test(text))return true;
+ if(key==='costDetails'&&/^\d+(?:\.\d+)? [A-Z]{3} entry fee listed; check current conditions\.$/.test(text))return true;
  if(key==='verification'&&/^Source: StudyMap \(Copyright 2026 StudyMap, MIT\)\. Catalog checked \d{4}-\d\d-\d\d\. Deadline is a calendar date; confirm the organizer’s cutoff time\. No estimated dates imported\.$/.test(text))return true;
  return Object.keys(templates).some(function(name){
   var fields=templates[name];return text===fields[key]||(key==='costDetails'&&text===fields.free);
@@ -98,7 +118,7 @@ function pendingItem(data,hash){
  var same=p&&p.hash===hash&&p.sourceId===data.sourceId&&partial(p,input(data));
  var item={id:data.id,sourceId:data.sourceId,sourceHash:hash,missing:missing};
  Object.keys(missing).forEach(function(k){
-  if((same&&p.fields[k]!==undefined)||fixedEnglish(k,missing[k],data))delete missing[k];
+  if(!missing[k].length||(same&&p.fields[k]!==undefined)||fixedEnglish(k,missing[k],data))delete missing[k];
  });
  if(missing.description){
   var parts=descriptionParts(missing.description);
@@ -106,6 +126,15 @@ function pendingItem(data,hash){
    item.partIndex=0;
    if(same&&Array.isArray(p.parts))while(item.partIndex<parts.length-1&&validField(p.parts[item.partIndex],parts[item.partIndex],'description'))item.partIndex++;
    missing.description=parts[item.partIndex];
+  }else if(!same){
+   // Send the full publisher text once. Never fold a truncated description
+   // or a role with additional eligibility terms into the same request.
+   // If a partial pass left both unresolved, retry them independently.
+   var provider=data.aggregatorMeta.catalogProvider,template=templates[provider];
+   if(template&&template.eligibilitySuffix&&missing.eligibility===missing.description+template.eligibilitySuffix){
+    item.repeatEligibility=provider;
+    delete missing.eligibility;
+   }
   }
  }
  return item;
@@ -173,7 +202,7 @@ function apply(data,presentations,existing){
    }
   }
   Object.keys(sourceFields).forEach(function(k){
-   if(value.fields[k]===undefined&&fixedEnglish(k,sourceFields[k],data))value.fields[k]=sourceFields[k];
+   if(value.fields[k]===undefined&&(!sourceFields[k].length||fixedEnglish(k,sourceFields[k],data)))value.fields[k]=sourceFields[k];
   });
   // Some adapters repeat the full description for eligibility. Only reuse
   // text already verified verbatim in this exact source-hashed English cache.

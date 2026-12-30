@@ -3,12 +3,67 @@ import {robotsAllowed,publicUrl} from './policy.mjs';
 import programs from '../../../pb_hooks/program-feeds.js';
 const vc='https://www.volunteerconnector.org/',linked='https://api.hel.fi/linkedevents/v1/event/';
 const hour=3600000;
+const fairs='https://uniserveducation.com/events';
 function groups(places,scanned){
  return places.map(()=>({records:[],matched:0,reviewed:0,scanned,complete:false}));
 }
 function plain(s){
  return String(s||'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,'&').replace(/&#39;|&apos;/g,"'")
   .replace(/&quot;/g,'"').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
+}
+// Use the publisher's public schema.org fields, never its private API,
+// embedded app state, marketing text, images or registration data.
+function fairEvents(html){
+ if(/<meta[^>]*(?:noindex|nosnippet|none["'])/i.test(html))throw Error('invalid-catalog');
+ const rows=[];
+ for(const tag of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)){
+  const e=JSON.parse(tag[1]);
+  if(e?.['@context']!=='https://schema.org'||e['@type']!=='Event'||!/^https:\/\/uniserveducation\.com\/events\/[a-z0-9-]+$/.test(e.url))continue;
+  const a=e.location?.address,o=e.offers;
+  if(e.eventStatus!=='https://schema.org/EventScheduled'||e.eventAttendanceMode!=='https://schema.org/OfflineEventAttendanceMode'||
+     !e.name||!/\beducation fair\b/i.test(e.name)||e.organizer?.['@type']!=='EducationalOrganization'||
+     e.organizer?.url!=='https://uniserveducation.com/'||!e.organizer.name||e.location?.['@type']!=='Place'||
+     a?.['@type']!=='PostalAddress'||a.addressCountry!=='KE'||!a.addressLocality||!a.streetAddress||
+     !e.location.name||a.streetAddress!==e.location.name||e.isAccessibleForFree!==true||o?.['@type']!=='Offer'||
+     o.price!==0||o.availability!=='https://schema.org/InStock'||o.url!==e.url+'#register'||
+     !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+]03:00$/.test(e.startDate)||!e.endDate?.endsWith('+03:00'))continue;
+  rows.push({city:a.addressLocality,country:'Kenya',org:e.organizer.name,title:e.name,venue:e.location.name,
+   url:e.url,start:e.startDate,end:e.endDate});
+ }
+ return rows;
+}
+export async function educationFairs(places,read,now){
+ const robots=await read(new URL('/robots.txt',fairs).href,65536,'robots');
+ if(!robotsAllowed(robots,fairs))throw Error('unavailable');
+ const rows=fairEvents(await read(fairs,1048576,'organizer'));
+ const result=groups(places,rows.length),details=new Map();
+ for(const [i,p] of places.entries()){
+  const b=result[i];
+  for(const row of rows){
+   if(!programs.samePlace(row.city,row.country,p)||!(Date.parse(row.start)>now))continue;
+   b.matched++;
+   if(!robotsAllowed(robots,row.url))continue;
+   if(!details.has(row.url)){
+    if(details.size>=4)continue;
+    const html=await read(row.url,1048576,'organizer');
+    const body=plain(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/gi,' '));
+    const registration=html.match(/<aside\b[^>]*id=["']register["'][^>]*>([\s\S]*?)<\/aside>/i)?.[1]||'';
+    const choices=[...registration.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)]
+     .filter(m=>/data-track=["']choose-city["']/.test(m[1])&&!/\bdisabled\b/i.test(m[1])).map(m=>plain(m[2]));
+    const open=/\bFor Students (?:&|and) parents All levels welcome\b/i.test(body)&&
+      /\bget my free ticket\b/i.test(body)&&/<form\b/i.test(registration)&&
+      !/\b(?:sold out|registration closed|fully booked|wait(?:ing )?list|deadline|postponed|cancell?ed|no longer available)\b/i.test(body);
+    details.set(row.url,{open,choices,entries:fairEvents(html)});
+   }
+   const {open,choices,entries}=details.get(row.url);
+   b.reviewed++;
+   if(!open||!choices.some(s=>s.startsWith(row.city+' '))||
+      !entries.some(e=>JSON.stringify(e)===JSON.stringify(row)))continue;
+   const verified={...row,open:true,students:true};
+   if(programs.convert('uniserv',verified,b,p,now))b.records.push(verified);
+  }
+ }
+ return result;
 }
 function eligibility(r){
  if(r.remote_or_online!==false||!Number.isSafeInteger(r.id)||r.audience?.scope!=='regional'||!r.organization?.name||

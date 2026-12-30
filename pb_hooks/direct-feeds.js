@@ -56,14 +56,22 @@ function publishInternships(tx,places,output,now){
 }
 // Calendars have independent clocks and backoffs. A slow or failed
 // provider never invalidates another provider's last successful snapshot.
-var regional={volunteerconnector:'Canada',linkedevents:'Finland'};
-var providers=['summa','osmcal','atlas'].concat(Object.keys(regional));
+// Standalone readers have their own idle slot. An empty country selects a
+// global public calendar that can answer a whole batch in one download.
+var standalone={scholarscup:[],volunteerconnector:['Canada'],linkedevents:['Finland'],uniserv:['Kenya'],
+ educationindia:['India'],lekkside:['Ghana','Nigeria','Rwanda','Uganda','Kenya']};
+var providers=['summa','osmcal','atlas'].concat(Object.keys(standalone));
 function programBatch(tx,v,now,idle){
  var due=[],params={now:now},columns=[],holds=v.programHold||{},eligible=[];
  providers.forEach(function(k){
-  if(holds[k]>now||regional[k]||k==='atlas'&&!idle)return;
+  if(holds[k]>now||k in standalone||k==='atlas'&&!idle)return;
   eligible.push(k);
   var next="coalesce(value->>'$.programs."+k+".next',0)";
+  // Re-evaluate only previously rejected low-coverage matches when the
+  // language parser changes. Failed reads keep their provider backoff.
+  if(k==='summa')next="CASE WHEN value->>'$.programs.summa.status'='checked' AND "+
+    "coalesce(value->>'$.programs.summa.revision',0)<1 AND coalesce(value->>'coverage',0)<2 AND "+
+    "value->>'$.programs.summa.matched'>value->>'$.programs.summa.accepted' THEN 0 ELSE "+next+" END";
   columns.push(next+" "+k);due.push(next+"<={:now}");
  });
  var rows=arrayOf(new DynamicModel({id:'',city:'',country:'',summa:0,osmcal:0,atlas:0}));
@@ -74,14 +82,18 @@ function programBatch(tx,v,now,idle){
  // Keep regional API and venue checks in an otherwise idle job. This preserves
  // the 24-request ceiling even when a full Atlas or club batch is due.
  if(idle&&!rows.length){
-  var keys=Object.keys(regional);
+  var keys=Object.keys(standalone);
   for(var i=0;i<keys.length;i++){
    var k=keys[i];if(holds[k]>now)continue;
    var next="coalesce(value->>'$.programs."+k+".next',0)";
+   var args={now:now},countries=standalone[k].map(function(country,i){
+    args['country'+i]=country.toLowerCase();return '{:country'+i+'}';
+   });
+   var scope=countries.length?" AND lower(value->>'country') IN ("+countries.join(',')+")":"";
    tx.db().newQuery("SELECT id,value->>'city' city,value->>'country' country FROM opportunity_pipeline_state "+
-    "WHERE key LIKE 'discovery-location:%' AND value->>'city'!='' AND lower(value->>'country')=lower({:country}) AND "+next+"<={:now} "+
-    "ORDER BY CASE WHEN coalesce(value->>'coverage',0)<2 THEN 0 ELSE 1 END,"+next+",id LIMIT 40")
-    .bind({country:regional[k],now:now}).all(rows);
+    "WHERE key LIKE 'discovery-location:%' AND value->>'city'!=''"+scope+" AND "+next+"<={:now} "+
+    "ORDER BY CASE WHEN coalesce(value->>'coverage',0)<2 THEN 0 ELSE 1 END,"+next+",id LIMIT "+(countries.length?40:120))
+    .bind(args).all(rows);
    if(rows.length)return rows.map(function(r){return {id:r.id,country:r.country,city:r.city,providers:[k]};});
   }
  }
@@ -95,7 +107,7 @@ function publishPrograms(tx,places,output,now,v){
   var s=stats[k]||{status:'deferred'};
   if(!groups[k]||groups[k].length!==places.length){
    delete groups[k];failed++;v.programHold[k]=Math.max(now+2*HOUR,s.retryAt||0);
-  }else v.programHold[k]=now+(k==='atlas'||regional[k]?900000:60000);
+  }else v.programHold[k]=now+(k==='atlas'||k in standalone?900000:60000);
  });
  places.forEach(function(place,i){
   var row=tx.findRecordById(table,place.id),p=queue.value(row);
@@ -111,6 +123,7 @@ function publishPrograms(tx,places,output,now,v){
    total+=count;
    p.programs[k]={status:'checked',checked:now,next:now+12*HOUR,upserts:count,matched:b.matched,accepted:b.records.length,reviewed:b.reviewed||0,
     turn:(previous.turn||0)+1,scanned:b.scanned,generated:b.generated||''};
+   if(k==='summa')p.programs[k].revision=1;
   });
   if(output.builds){
    var matches=output.builds.records.filter(function(r){return r.city.toLowerCase()===p.city.toLowerCase()&&r.country.toLowerCase()===p.country.toLowerCase();});

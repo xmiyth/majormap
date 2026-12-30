@@ -17,10 +17,32 @@ test('credit exhaustion differs from transient rate limiting and unlimited quota
 test('city query precedes the shared country fallback and uses native terms',()=>{
  const p={city:'Native City',country:'Native Country',terms:['native scholarship','native hackathon']};assert(queryFor({city:'City'},p).startsWith('Native City Native Country'));assert(queryFor({city:''},p).startsWith('Native Country'));assert(!queryFor({city:''},p).includes('Native City'));
 });
-test('Japanese city search targets upcoming calendar months across the year boundary',()=>{
- const q=queryFor({city:'Tokyo'},{city:'東京',country:'日本',countryCode:'JP',language:'ja',terms:['奨学金']},['connpass.com'],new Date('2026-12-14'));
- assert(q.startsWith('東京 '));assert(q.includes('"2026/12"'));assert(q.includes('プログラミング'));assert(q.includes('site:connpass.com'));assert(!q.includes(' OR '));assert(!q.includes('奨学金'));
- assert(queryFor({city:'Tokyo'},{city:'東京',countryCode:'JP',language:'ja'},[],new Date('2026-12-15')).includes('"2027/01"'));
+test('Japanese searches rotate student topics on collectable sources and keep country searches separate',()=>{
+ const plan={city:'東京',country:'日本',countryCode:'JP',language:'ja',terms:['ハッカソン','コンテスト','奨学金']};
+ const hosts=['foundercal.com','openagenda.com','connpass.com','group.connpass.com','university.example.org'];
+ const queries=Array.from({length:8},(_,i)=>queryFor({city:'Tokyo'},plan,hosts,undefined,i));
+ assert.equal(new Set(queries).size,8);
+ for(const q of queries){
+  assert(q.includes('東京 OR Tokyo'));assert(q.includes('高校生'));assert(!q.includes('connpass'));
+  for(const host of ['foundercal.com','openagenda.com','university.example.org'])assert(q.includes('site:'+host));
+ }
+ assert(queries[2].includes('奨学金 OR scholarship'));assert(queries[6].includes('ワークショップ OR workshop'));
+ const country=queryFor({city:''},plan,hosts);
+ assert(country.startsWith('日本 '));assert(!/東京|Tokyo|connpass/.test(country));
+});
+test('a stale approved prefix cannot add connpass to search targets or direct search results',async()=>{
+ const old=globalThis.fetch,queries=[];
+ globalThis.fetch=async url=>{
+  queries.push(new URL(url).searchParams.get('q'));
+  return Response.json({web:{results:[{url:'https://connpass.com/event/123.ics'},{url:'https://GROUP.connpass.com/event/123/'},{url:'https://foundercal.com/events/example'}]}});
+ };
+ try{
+  const env={ALLOW_BRAVE_DISCOVERY:'true',BRAVE_FREE_PLAN_CONFIRMED:'true',BRAVE_SEARCH_API_KEY:'fixture'};
+  const job={allowBrave:true,publisherSources:[{permittedPrefix:'https://group.connpass.com/'}]};
+  const result=await braveSearch(job,{city:'Tokyo'},{language:'ja',countryCode:'JP',city:'東京'},env,async action=>action==='brave-permit'?{allowed:true,month:'2026-12',permit:'fixture'}:{recorded:true});
+  assert.equal(queries.length,1);assert(!queries[0].includes('connpass'));assert(queries[0].includes('site:foundercal.com'));
+  assert.deepEqual(result.urls,['https://foundercal.com/events/example']);
+ }finally{globalThis.fetch=old;}
 });
 
 test('twenty-result search envelopes above 64 KB remain bounded and usable',async()=>{

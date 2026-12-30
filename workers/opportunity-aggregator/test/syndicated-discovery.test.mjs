@@ -34,10 +34,21 @@ test('folded publisher calendar reaches backend while unsafe or mismatched recor
  assert.equal(calendarEntry(calendar,place,plan,'124',now),null);
  assert.equal(backend.convert({...row,sourceUrl:'https://connpass.com/event/124.ics'},bundle,place,now),null);
 });
-test('Brave event URL routes to permitted publisher export and backend publication',async()=>{
+test('an external directory registration link cannot trigger a connpass request',async()=>{
  const old=globalThis.fetch,seen=[];
- globalThis.fetch=async url=>{seen.push(String(url));if(String(url).endsWith('/robots.txt'))return new Response(robots);if(String(url).endsWith('/123.ics'))return new Response(calendar);if(String(url).includes('stavleak.com'))return new Response('');throw Error('unexpected-fetch');};
- try{const result=await syndicatedDiscovery(['https://group.connpass.com/event/123/'],place,plan);assert.equal(result.records.length,1);assert(backend.convert(result.records[0],{...place,countryCode:'JP',cityAliases:['東京']},place,Date.now()));assert.deepEqual(seen.slice(0,2),['https://connpass.com/robots.txt','https://connpass.com/event/123.ics']);assert(!seen.some(u=>u.endsWith('/ja.atom')));}finally{globalThis.fetch=old;}
+ const page=data=>new Response('<p>Student competition</p><script type="application/ld+json">'+JSON.stringify(data)+'</script>');
+ globalThis.fetch=async url=>{
+  seen.push(String(url));
+  if(url.endsWith('/ai.txt'))return new Response('Automated assistants may retrieve, index, summarize, and cite pages');
+  if(url.endsWith('/robots.txt'))return new Response('');
+  if(url.includes('/hackathons/'))return page({'@type':'ListItem',url:'https://example.stavleak.com/en'});
+  return page({'@type':'Event',name:'Student competition',location:'Tokyo, Japan',eventStatus:'EventScheduled',eventAttendanceMode:'Offline',endDate:'2099-01-02',potentialAction:{target:'https://group.connpass.com/event/123/'}});
+ };
+ try{
+  const result=await syndicatedDiscovery(place,{...plan,country:'日本',cityEnglish:'Tokyo'});
+  assert.deepEqual(result.diagnostics,['stavleak-public-checked']);assert.deepEqual(result.records,[]);
+  assert(seen.includes('https://example.stavleak.com/en'));assert(!seen.some(u=>u.includes('connpass')));
+ }finally{globalThis.fetch=old;}
 });
 test('country calendar discovery needs a publisher address and retains the actual locality',()=>{
  const now=Date.parse('2026-12-14'),country={country:'Japan',city:''};
