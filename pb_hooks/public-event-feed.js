@@ -18,6 +18,23 @@ function details(text){
  var supplies=text.match(/Bitte mitbringen\s*[:：]?\s*([\s\S]+?)(?=\s+Über uns|$)/i);if(supplies)requirements+=(requirements?' ':'')+supplies[0].trim();
  return {description:description,eligibility:audience?audience[1].trim()+(requirements?' '+requirements:''):text.slice(0,1500),requirements:requirements};
 }
+// A platform may default to free even when the organizer requests payment.
+// Keep both facts and avoid mistaking prizes, credits or sponsorship for fees.
+function reconcileDetails(data){
+ var text=data.description||'';
+ var audience=text.match(/\bWho this is for\s*:\s*([^]{10,800}?)\s+Details\s*:/i);
+ if(audience&&data.eligibility===text.slice(0,1500)+english.eligibilitySuffix){
+  data.eligibility=audience[1].trim()+english.eligibilitySuffix;
+ }
+ if(data.cost==='free'&&/\b(?:bring cash|cash only|pay in cash|cash payment required)\b/i.test(text)){
+  var charge=text.match(/(?:\b\d+(?:[.,]\d{1,2})?\s*(?:NTD|TWD|USD|EUR|CHF|GBP|AUD|SGD|CAD|JPY|KES|INR|PLN)\b|[$€£¥]\s*\d+(?:[.,]\d{1,2})?)(?=[^0-9]{0,70}\b(?:bring cash|cash only|pay in cash|cash payment required)\b)/i);
+  if(charge){
+   data.cost='unknown';
+   data.costDetails='The platform marks participation as free, but the organizer mentions '+charge[0]+' and requests cash. Confirm the charge before registering.';
+  }
+ }
+ return data;
+}
 function review(row,bundle,place,now){
  var e=row&&row.event||{},a=e.location&&e.location.address||{},text=String(e.description||''),title=String(e.name||''),aliases=[place.city].concat(bundle.cityAliases||[]).map(norm),start=Date.parse(e.startDate),end=e.endDate?Date.parse(e.endDate):start;
  if(!place.city||bundle.country!==place.country||bundle.city!==place.city||!bundle.countryCode)return {reason:'location-context'};
@@ -37,7 +54,7 @@ function review(row,bundle,place,now){
  var extracted=details(text);
  var data={title:title.slice(0,250),organizer:organizer.slice(0,250),description:text.slice(0,6000),eligibility:text.slice(0,1500)+' Confirm enrollment, age, language and registration requirements with the organizer.',category:relevance.category,country:place.country,city:place.city,scope:'local',mode:'in-person',cost:e.isAccessibleForFree===true?'free':'unknown',costDetails:e.isAccessibleForFree===true?english.free:english.costDetails,startsAt:new Date(start).toISOString(),endsAt:e.endDate?new Date(end).toISOString():'',deadline:deadline,expiresAt:new Date(Math.min(start,deadline?Date.parse(deadline):start,now+48*3600000)).toISOString(),officialUrl:url,source:'majormap-aggregator',sourceId:'foundercal:'+row.sourceUrl,status:'published',isDemo:false,majors:[],levels:[],aggregatorMeta:{catalogProvider:'foundercal',locality:'city',sourceUrl:row.sourceUrl,sources:[row.sourceUrl,url,'https://foundercal.com/terms'],cityAliases:bundle.cityAliases||[],activities:[],reasons:[],verification:english.verification,nextStep:english.nextStep}};
  data.description=extracted.description.slice(0,6000);data.eligibility=extracted.eligibility+english.eligibilitySuffix;data.aggregatorMeta.requirements=extracted.requirements;
- return {data:data};
+ return {data:reconcileDetails(data)};
 }
 function convert(r,b,p,n){return review(r,b,p,n).data||null;}
 function ingest(app,bundle,place,now,limit){var out={published:0,rejected:0,preserved:0};if(!bundle||bundle.provider!=='foundercal'||!Array.isArray(bundle.records))return out;
@@ -45,4 +62,4 @@ function ingest(app,bundle,place,now,limit){var out={published:0,rejected:0,pres
  existing.forEach(function(r){var meta={};try{meta=JSON.parse(r.getString('aggregatorMeta')||'{}');}catch(_){}var key=require('./opportunity-series.js').occurrence({title:r.getString('title'),startsAt:r.getString('startsAt'),country:place.country,city:place.city,aggregatorMeta:meta});if(key&&meta.catalogProvider!=='foundercal')occurrences[key]=true;});
  bundle={...bundle,records:bundle.records.filter(function(r){var data=convert(r,bundle,place,now);if(data&&occurrences[require('./opportunity-series.js').occurrence(data)]){out.preserved++;return false;}return true;})};
  bundle.records.slice(0,Math.max(0,Math.min(8,limit))).forEach(function(row){var data=convert(row,bundle,place,now);if(!data){out.rejected++;return;}var old=app.findRecordsByFilter('opportunities','sourceId = {:id} || officialUrl = {:url}','',1,0,{id:data.sourceId,url:data.officialUrl})[0];if(old&&old.getString('source')!=='majormap-aggregator'){out.preserved++;return;}require('./opportunity-presentation.js').apply(data,bundle.presentations,old);var record=old||new Record(app.findCollectionByNameOrId('opportunities'));Object.keys(data).forEach(function(k){record.set(k,data[k]);});record.set('urlKey',$security.sha256(data.officialUrl));record.set('dedupeKey',$security.sha256(data.sourceId));record.set('verifiedAt',new Date(now).toISOString());record.set('importedAt',new Date(now).toISOString());app.save(record);out.published++;});return out;}
-module.exports={review:review,convert:convert,ingest:ingest,details:details};
+module.exports={review:review,convert:convert,ingest:ingest,details:details,reconcileDetails:reconcileDetails};

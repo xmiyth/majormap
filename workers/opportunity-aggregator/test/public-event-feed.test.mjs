@@ -6,6 +6,16 @@ import series from '../../../pb_hooks/opportunity-series.js';
 const now=Date.parse('2026-12-18T00:00:00Z');
 const place={city:'Example City',country:'Example Country'},bundle={...place,countryCode:'KR',cityAliases:['Example City']};
 const row={sourceUrl:'https://foundercal.com/events/student-workshop',event:{'@id':'https://foundercal.com/events/student-workshop',name:'Student coding workshop',description:'University students can register to build working applications together in this practical workshop.',url:'https://organizer.example.org/register',startDate:'2027-01-08T10:00:00Z',endDate:'2027-01-08T12:00:00Z',eventStatus:'https://schema.org/EventScheduled',eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',location:{address:{addressCountry:'KR',addressLocality:'Example City',streetAddress:'10 Example Road, Example City'}},organizer:{name:'Example university'}}};
+test('a cash payment conflicts with a free flag, while credits and prizes do not',()=>{
+ const offer=extra=>feed.review({...row,event:{...row.event,isAccessibleForFree:true,
+  description:row.event.description+' Who this is for: Students with a project. Details: '+extra}},bundle,place,now).data;
+ const paid=offer('300 NTD. Refreshments included. Please bring cash.');
+ assert.equal(paid.cost,'unknown');
+ assert.match(paid.costDetails,/300 NTD/);
+ assert.match(paid.eligibility,/^Students with a project\./);
+ assert.doesNotMatch(paid.eligibility,/Details|300 NTD/);
+ assert.equal(offer('Free tool credits worth 100 PLN and a $500 prize.').cost,'free');
+});
 test('global feed requires exact physical locality, learner evidence and active registration',()=>{
  assert(feed.review(row,bundle,place,now).data);
  const data=feed.convert(row,bundle,place,now);assert.equal(series.count([data,{...data,sourceId:'other-provider:same-event'}]),1,'the same titled event at the same time and place does not count twice across feeds');

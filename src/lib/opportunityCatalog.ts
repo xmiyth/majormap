@@ -58,7 +58,7 @@ export function mergeCatalog(curated: Opportunity[], collected: Opportunity[]) {
     // Several independent schools can share an organizer's nomination form.
     // Only independently identified editions may share a portal. A curated
     // entry or a repeat of the same edition still takes precedence.
-    const edition = item.source==='majormap-aggregator' && item.seriesKey?.startsWith('series:summa|programme:')
+    const edition = item.source==='majormap-aggregator' && /^series:summa\|[-a-z0-9:]{1,120}\|/i.test(item.seriesKey || '')
       ? item.sources?.find(s=>/^https:\/\/summamap\.com\/en\/opportunities\/[a-z0-9-]+\.html$/.test(s)) : undefined;
     const title = [item.title, item.organizer, item.country, item.startsAt || item.deadline || ''].join('|').normalize('NFKC').toLowerCase();
     if (seen.has(title) || edition && seen.has(edition)) return false;

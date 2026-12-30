@@ -13,6 +13,8 @@ test('independent verified schools can share a portal without duplicating an edi
   seriesKey:'series:summa|programme:'+id+'|country|city',sources:[good.officialUrl,'https://summamap.com/en/opportunities/'+edition+'.html']}});
  const a=school('one','first'),b=school('two','second'),repeat=school('other','first');
  assert.equal(mergeCatalog([],[a,b,repeat]).length,2);
+ assert.equal(mergeCatalog([],[a,{...b,seriesKey:'series:summa|field-school|country|city'}]).length,2);
+ assert.equal(mergeCatalog([],[a,{...b,seriesKey:'series:summa||country|city'}]).length,1);
  assert.equal(mergeCatalog([],[a,{...b,seriesKey:undefined}]).length,1);
  assert.equal(mergeCatalog([],[a,{...b,sources:[]}]).length,1);
  assert.equal(mergeCatalog([catalogRecord(good)],[a,b]).length,1);
