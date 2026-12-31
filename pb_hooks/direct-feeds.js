@@ -59,7 +59,10 @@ function publishInternships(tx,places,output,now){
 // Standalone readers have their own idle slot. An empty country selects a
 // global public calendar that can answer a whole batch in one download.
 var standalone={scholarscup:[],volunteerconnector:['Canada'],linkedevents:['Finland'],uniserv:['Kenya'],
- educationindia:['India'],lekkside:['Ghana','Nigeria','Rwanda','Uganda','Kenya']};
+ educationindia:['India'],lekkside:['Ghana','Nigeria','Rwanda','Uganda','Kenya'],
+ eduexplora:['Colombia','Chile','Peru','Brazil'],procup:['Pakistan'],ylaa:['Australia'],eccedu:['Czechia'],
+ schoolhacks:['United States','Canada','Hong Kong'],immerse:['Australia','Canada'],
+ cleanups:['United States'],nuniversity:['Kazakhstan'],nulabs:['Kazakhstan']};
 var providers=['summa','osmcal','atlas'].concat(Object.keys(standalone));
 function programBatch(tx,v,now,idle){
  var due=[],params={now:now},columns=[],holds=v.programHold||{},eligible=[];
@@ -86,6 +89,11 @@ function programBatch(tx,v,now,idle){
   for(var i=0;i<keys.length;i++){
    var k=keys[i];if(holds[k]>now)continue;
    var next="coalesce(value->>'$.programs."+k+".next',0)";
+   // The old reader skipped rounds without a calendar address before
+   // recording a match. Revisit empty results once with venue evidence.
+   if(k==='scholarscup')next="CASE WHEN value->>'$.programs.scholarscup.status'='checked' AND "+
+    "coalesce(value->>'$.programs.scholarscup.revision',0)<1 AND coalesce(value->>'coverage',0)<2 AND "+
+    "value->>'$.programs.scholarscup.accepted'=0 THEN 0 ELSE "+next+" END";
    var args={now:now},countries=standalone[k].map(function(country,i){
     args['country'+i]=country.toLowerCase();return '{:country'+i+'}';
    });
@@ -94,7 +102,12 @@ function programBatch(tx,v,now,idle){
     "WHERE key LIKE 'discovery-location:%' AND value->>'city'!=''"+scope+" AND "+next+"<={:now} "+
     "ORDER BY CASE WHEN coalesce(value->>'coverage',0)<2 THEN 0 ELSE 1 END,"+next+",id LIMIT "+(countries.length?40:120))
     .bind(args).all(rows);
-   if(rows.length)return rows.map(function(r){return {id:r.id,country:r.country,city:r.city,providers:[k]};});
+   if(rows.length){
+    // Course and registration pages share a national index. A second
+    // country gets its own idle slot so both fit the per-run read limit.
+    var batch=k==='immerse'?rows.filter(function(r){return r.country===rows[0].country;}):rows;
+    return batch.map(function(r){return {id:r.id,country:r.country,city:r.city,providers:[k]};});
+   }
   }
  }
  return rows.map(function(r){return {id:r.id,country:r.country,city:r.city,providers:eligible.filter(function(k){return r[k]<=now;})};});
@@ -123,7 +136,7 @@ function publishPrograms(tx,places,output,now,v){
    total+=count;
    p.programs[k]={status:'checked',checked:now,next:now+12*HOUR,upserts:count,matched:b.matched,accepted:b.records.length,reviewed:b.reviewed||0,
     turn:(previous.turn||0)+1,scanned:b.scanned,generated:b.generated||''};
-   if(k==='summa')p.programs[k].revision=1;
+   if(k==='summa'||k==='scholarscup')p.programs[k].revision=1;
   });
   if(output.builds){
    var matches=output.builds.records.filter(function(r){return r.city.toLowerCase()===p.city.toLowerCase()&&r.country.toLowerCase()===p.country.toLowerCase();});

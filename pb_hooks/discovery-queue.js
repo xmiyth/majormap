@@ -61,7 +61,8 @@ function due(app, now, activeOnly, preferRefresh, catchupOnly, coveredOnly, lane
     "ORDER BY active DESC, CASE WHEN {:refresh} AND checked>0 AND (active OR {:cold}=1) THEN CASE WHEN lost THEN -2 ELSE -1 END WHEN checked=0 AND n<2 THEN 0 WHEN lost THEN 1 WHEN checked=0 THEN 2 "+
     "WHEN rev<{:rev} AND n=0 AND city!='' AND EXISTS (SELECT 1 FROM opportunities old WHERE old.country=jobs.country AND old.city=jobs.city "+
     "AND old.source='majormap-aggregator' AND old.status='archived' AND old.expiresAt!='' AND old.expiresAt<={:date}) THEN 2 "+
-    "WHEN city!='' AND n<2 THEN 3 WHEN city!='' AND checked<={:overdue} THEN 4 WHEN city!='' THEN 5 ELSE 6 END, checked, due, id LIMIT 1"
+    "WHEN city!='' AND n<2 THEN 3 WHEN city!='' AND checked<={:overdue} THEN 4 WHEN city!='' THEN 5 ELSE 6 END, "+
+    "CASE WHEN {:low}=1 AND {:refresh}=0 AND n=0 THEN 0 ELSE 1 END, checked, due, id LIMIT 1"
   ).bind({now:now,date:new Date(now).toISOString().replace('T',' '),rev:REVISION,allowHistory:activeOnly?0:1,refresh:preferRefresh?1:0,catchup:catchupOnly?1:0,covered:coveredOnly?1:0,cold:lane?1:0,low:lane==='search'?1:0,overdue:now-86400000}).all(result);
   if(!result.length)return null;
   var row=result[0],record=app.findRecordById('opportunity_pipeline_state',row.id),v=value(record);

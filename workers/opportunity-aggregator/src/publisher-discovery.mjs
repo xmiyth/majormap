@@ -1,4 +1,33 @@
 ﻿import {boundedText,permitted,publicUrl,robotsAllowed} from './policy.mjs';
+// No result page is visited. Retain only independently advertised public
+// sitemap URLs from the publisher's own robots file for pending review.
+export async function publisherMaps(urls,plan){
+ if(!plan.countryCodeVerified||!/^[A-Z]{2}$/.test(plan.countryCode))return [];
+ const origins=new Set();
+ for(const value of urls){
+  const clean=publicUrl(value);if(!clean)continue;
+  const u=new URL(clean);
+  if(!/\.(?:org|edu|gov)$/.test(u.hostname)&&!u.hostname.endsWith('.'+plan.countryCode.toLowerCase()))continue;
+  if(!/^[a-z0-9.-]{3,140}$/.test(u.hostname)||/(?:^|\.)(?:connpass\.com|openagenda\.com|foundercal\.com)$/.test(u.hostname))continue;
+  origins.add(u.origin);if(origins.size===3)break;
+ }
+ const mapped=await Promise.all([...origins].map(async origin=>{
+  try{
+   const r=await fetch(origin+'/robots.txt',{redirect:'error',signal:AbortSignal.timeout(5000),
+    headers:{'User-Agent':'MajorMapBot/1.0 (https://majormap.duckdns.org)'}});
+   if(!r.ok||!/^text\/plain\b/i.test(r.headers.get('content-type')||'')||
+      /\b(?:none|noindex|nosnippet)\b/i.test(r.headers.get('x-robots-tag')||'')){
+    await r.body?.cancel();return;
+   }
+   const rules=await boundedText(r,32768);
+   if(!robotsAllowed(rules,origin+'/'))return;
+   for(const m of rules.matchAll(/^\s*Sitemap:\s*(https:\/\/[a-z0-9.-]+\/[a-z0-9/_-]{0,150}sitemap[a-z0-9_-]*\.xml)\s*$/gim)){
+    if(new URL(m[1]).origin===origin&&robotsAllowed(rules,m[1]))return m[1];
+   }
+  }catch{ /* A failed or restricted origin supplies no candidate. */ }
+ }));
+ return mapped.filter(Boolean);
+}
 // Retain only publisher-owned canonical URLs independently fetched from reviewed sources.
 // Never persist Brave snippets, titles, rankings, or unverified result URLs.
 export async function verifiedPublishers(urls,sources){

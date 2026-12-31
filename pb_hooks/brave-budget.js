@@ -1,6 +1,18 @@
 ﻿// All standard Brave attempts must reserve here before any network request.
 function value(r){try{return JSON.parse(r.getString('value') || '{}');}catch(_){return {};}}
 function record(app,key){var r=app.findRecordsByFilter('opportunity_pipeline_state','key = {:key}','',1,0,{key:key})[0];if(!r){r=new Record(app.findCollectionByNameOrId('opportunity_pipeline_state'));r.set('key',key);r.set('value',{});}return r;}
+// Pace only historical catch-up work. This is not a reservation. Every
+// request still has to win the one-use permit inside the transaction below.
+function catchupLimit(month,daily,now){
+ var used=month.attempts||0;
+ if(month.pending||month.blocked||month.retryAt>now||!Number.isInteger(used)||used<0||used>=900)return 0;
+ var d=new Date(now),last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+ var days=last-d.getUTCDate()+1;
+ // Reconstruct the start-of-day balance so taking a permit doesn't shrink
+ // today's target. Leave room for 20 ordinary turns and four late arrivals.
+ var today=Math.floor((900-used+Math.min(used,daily.brave||0))/days);
+ return Math.max(0,Math.min(28,today-24));
+}
 function permit(app,input){var out={allowed:false,reason:'not-authorized'};app.runInTransaction(function(tx){
  var lock=record(tx,'lease'),lease=value(lock),now=Date.now();
  if(!input.token || !$security.equal(input.token,lease.token || '') || lease.until<now || lease.type!=='discover' || !lease.allowBrave || lease.braveUsed)return;
@@ -32,4 +44,4 @@ function report(app,input){var out={recorded:false};app.runInTransaction(functio
  if(input.status==='rate-limited')v.retryAt=Math.max(Date.now()+60000,Math.min(Date.now()+31*86400000,Number(input.retryAt)||0));
  r.set('value',v);tx.save(r);out.recorded=true;
  });return out;}
-module.exports={permit:permit,report:report};
+module.exports={permit:permit,report:report,catchupLimit:catchupLimit};

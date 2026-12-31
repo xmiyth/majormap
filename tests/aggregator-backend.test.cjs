@@ -61,6 +61,8 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
   fs.copyFileSync('pb_hooks/internship-feed.js',path.join(hooks,'internship-feed.js'));
   fs.copyFileSync('pb_hooks/program-feeds.js',path.join(hooks,'program-feeds.js'));
   fs.copyFileSync('pb_hooks/education-india.js',path.join(hooks,'education-india.js'));
+  const adapters=['eduexplora','procup','ylaa','eccedu','school-hacks','immerse','cleanups','nuniversity','nu-labs'];
+  for(const name of adapters)fs.copyFileSync(path.join('pb_hooks',name+'.js'),path.join(hooks,name+'.js'));
   fs.copyFileSync('pb_hooks/scholars-cup.js',path.join(hooks,'scholars-cup.js'));
   fs.copyFileSync('pb_hooks/lekkside.js',path.join(hooks,'lekkside.js'));
   for(const file of fs.readdirSync('pb_migrations'))if(file.endsWith('.js'))fs.copyFileSync(path.join('pb_migrations',file),path.join(migrations,file));
@@ -399,6 +401,7 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
     const blockedSearch=await validationJob(4);assert.equal((await rpc('brave-permit',{token:blockedSearch.token})).reason,'provider-blocked');await rpc('complete',{token:blockedSearch.token});
     await update('opportunity_pipeline_state',monthly.id,{value:{attempts:2,pending:'unresolved'}});
     const unresolved=await validationJob(5);assert.equal((await rpc('brave-permit',{token:unresolved.token})).reason,'unresolved-attempt');await rpc('complete',{token:unresolved.token});
+    await update('opportunity_pipeline_state',monthly.id,{value:{attempts:2}});
     budget=(await request(records+'opportunity_pipeline_state/records?filter='+encodeURIComponent('key = "budget"'))).items[0];
     await update('opportunity_pipeline_state',budget.id,{value:{day:new Date().toISOString().slice(0,10),jobs:80,ai:16,brave:2}});
     assert.equal((await rpc('claim')).reason,'daily-budget');

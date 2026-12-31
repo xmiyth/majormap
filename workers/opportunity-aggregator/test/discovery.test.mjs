@@ -89,6 +89,25 @@ test('a previously known connpass event cannot trigger an automated calendar ref
  }finally{globalThis.fetch=original;}
  const url=new URL(agendaUrl({city:'Paris'},{countryCode:'FR',city:'Paris',terms:['atelier']}));assert(!url.searchParams.get('where').includes('location_address'));
 });
+test('only independently declared same-host public sitemaps reach pending review',async()=>{
+ const old=globalThis.fetch,calls=[];
+ globalThis.fetch=async (url,options)=>{
+  calls.push(url);assert.equal(options.redirect,'error');
+  if(url.startsWith('https://blocked.org/'))return new Response('User-agent: *\nDisallow: /\nSitemap: https://blocked.org/sitemap.xml');
+  if(url.startsWith('https://other.edu/'))return new Response('Sitemap: https://unrelated.edu/sitemap.xml');
+  return new Response('User-agent: *\nAllow: /\nSitemap: https://school.edu/sitemap.xml');
+ };
+ try{
+  const urls=['https://school.edu/private-term','https://school.edu/again','https://blocked.org/apply','https://other.edu/secret','https://unused.edu/event'];
+  const state={place:fixtures[0],plan:{...fixtures[0].plan,countryCodeVerified:true},diagnostics:[],links:[],freshCount:0,retryAt:0};
+  const payload=await finishDiscovery({allowBrave:true,findPublishers:true},state,{status:'ok',urls});
+  assert.deepEqual(calls,['https://school.edu/robots.txt','https://blocked.org/robots.txt','https://other.edu/robots.txt']);
+  assert.deepEqual(payload.links,['https://school.edu/sitemap.xml']);
+  assert.equal(payload.braveResult.sitemaps,1);
+  assert.deepEqual(payload.publisherCandidates,[]);
+  assert.ok(!JSON.stringify(payload).includes('private-term'));
+ }finally{globalThis.fetch=old;}
+});
 test('relayed search hits cannot reach connpass through previously approved publishers',async()=>{
  const original=globalThis.fetch,calls=[];
  globalThis.fetch=async raw=>{calls.push(new URL(raw).hostname);return new Response('');};

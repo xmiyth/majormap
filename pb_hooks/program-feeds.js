@@ -183,6 +183,15 @@ function educationFair(r,p,now){
 }
 function convert(provider,r,b,p,now){
  if(!r||!b||!p)return null;
+ if(provider==='eduexplora')return require('./eduexplora.js').convert(r,b,p,now);
+ if(provider==='procup')return require('./procup.js').convert(r,b,p,now);
+ if(provider==='ylaa')return require('./ylaa.js').convert(r,b,p,now);
+ if(provider==='eccedu')return require('./eccedu.js').convert(r,b,p,now);
+ if(provider==='schoolhacks')return require('./school-hacks.js').convert(r,b,p,now);
+ if(provider==='immerse')return require('./immerse.js').convert(r,b,p,now);
+ if(provider==='cleanups')return require('./cleanups.js').convert(r,b,p,now);
+ if(provider==='nuniversity')return require('./nuniversity.js').convert(r,b,p,now);
+ if(provider==='nulabs')return require('./nu-labs.js').convert(r,b,p,now);
  if(provider==='scholarscup')return require('./scholars-cup.js').convert(r,b,p,now);
  if(provider==='lekkside')return require('./lekkside.js').convert(r,b,p,now);
  if(provider==='educationindia')return require('./education-india.js').convert(r,b,p,now);

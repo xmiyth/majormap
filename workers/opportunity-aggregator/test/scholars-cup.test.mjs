@@ -97,3 +97,38 @@ test('calendar and FAQ access, dated student rules, fresh organizer data and mat
   {[calendar]:f.docs[calendar].replace('2027-01-01T08','2027-01-02T08')}
  ])await assert.rejects(run([sample],changes),/invalid-catalog/);
 });
+test('only a verified exact school branch can fill missing venue evidence and split days stay together',async()=>{
+ const name='Lahore Grammar School 1A1 Senior';
+ const [branch,contact]=cup.venueSource(name),robots=new URL('/robots.txt',branch).href;
+ const round={...sample,venue:{name,address:'',mapUrl:''},host:{school:name},
+  policies:{...sample.policies,repeatScholarsWelcome:true},
+  dates:{...sample.dates,byDivision:{SR:{start:'2027-02-07',end:'2027-02-09',days:['2027-02-07','2027-02-09']}}}};
+ const docs={[robots]:'User-agent: *\nAllow: /',
+  [branch]:'<title>School--1A1</title><h3>'+name.replace('1A1','1-A-1')+' offers classes.</h3>',
+  [contact]:'<title>School--1A1</title><h1>Contact Us</h1><h3>1A1 Example Road, District, Example City Test Republic</h3>'};
+ const f=fixture([round,{...round,id:'2027-repeat'}],docs);
+ const [b]=await scholarsCup([place],f.read,start);
+ assert.equal(f.calls.length,7);assert.equal(b.records.length,1);
+ const [row]=b.records,data=cup.convert(row,b,place,start);
+ assert.ok(data.aggregatorMeta.sources.includes(contact));
+ assert.match(data.description,/2027-02-07, 2027-02-09/);
+ assert.doesNotMatch(data.description,/2027-02-08/);
+ assert.match(data.eligibility,/one regional round per season/);
+ assert.equal(cup.convert({...row,school:{...row.school,contact:'https://example.org/'}},b,place,start),null);
+ assert.equal(cup.convert({...row,days:['2027-02-07','2027-02-31','2027-02-09']},b,place,start),null);
+ for(const patch of [
+  {[robots]:'User-agent: *\nDisallow: /'},
+  {[contact]:docs[contact].replace('Example City','West Example City')},
+  {[contact]:docs[contact].replace('Test Republic','Another Republic')},
+  {[contact]:docs[contact].replace('School--1A1','School--2B2')},
+  {[branch]:docs[branch].replace('Senior','Junior')},
+  {[contact]:docs[contact]+'<h3>1A1 School Road, Other City, Test Republic</h3>'},
+  {[branch]:'<meta name="robots" content="noindex">'+docs[branch]}
+ ])assert.equal((await run([round],{...docs,...patch})).records.length,0);
+ for(const patch of [{host:{school:'Other'}},{venue:{...round.venue,address:'Example School, Other City, Test Republic'}},
+  {venue:{...round.venue,mapUrl:'https://example.org/map'}}]){
+  const other=fixture([{...round,...patch}],docs);
+  assert.equal((await scholarsCup([place],other.read,start))[0].records.length,0);
+  assert.equal(other.calls.length,4);
+ }
+});

@@ -6,7 +6,7 @@ import syndicatedEvents from '../../../pb_hooks/syndicated-events.js';
 import {studentJobs} from './student-jobs.mjs';
 import {localEvents} from './local-events.mjs';
 import {braveSearch,discoveryUrl} from './brave.mjs';
-import {verifiedPublishers} from './publisher-discovery.mjs';
+import {verifiedPublishers,publisherMaps} from './publisher-discovery.mjs';
 import {syndicatedDiscovery} from './syndicated-discovery.mjs';
 import {locationPlan} from './location-plan.mjs';
 import {publicEventFeed,publicEventUrls} from './public-event-feed.mjs';
@@ -232,6 +232,12 @@ export async function finishDiscovery(job,state,result){
       // Relayed results bypass the local Brave reader. Apply the same source
       // restrictions before following even a previously approved prefix.
       const urls=result.urls.map(discoveryUrl).filter(Boolean);
+      const maps=job.findPublishers&&result.status==='ok'?await publisherMaps(urls,plan):[];
+      if(maps.length){
+        // Reuse pending review, with no inherited permission or publication.
+        links.unshift(...maps);
+        diagnostics.push('publisher-sitemaps-'+maps.length);
+      }
       publisherCandidates=await verifiedPublishers(urls,job.publisherSources);
       // Search results can select public records but never supply the facts.
       const events=urls.filter(u=>/^https:\/\/openagenda\.com\/[a-z0-9_-]+\/events\/[a-z0-9_-]+\/?$/i.test(u)&&u.length<=250).slice(0,5);
@@ -243,7 +249,7 @@ export async function finishDiscovery(job,state,result){
         }catch(error){failed('openagenda-search',error);}
       }
       if(urls.length){const found=await publicEventUrls(urls,place,plan);if(!publicListings)publicListings=found;else{const seen=new Set(publicListings.records.map(r=>r.sourceUrl));publicListings.records.push(...found.records.filter(r=>!seen.has(r.sourceUrl)));publicListings.rejections.push(...found.rejections);}}
-      braveResult={status:result.status,hits:urls.length,verifiedSources:publisherCandidates.length};
+      braveResult={status:result.status,hits:urls.length,verifiedSources:publisherCandidates.length,findPublishers:!!job.findPublishers,sitemaps:maps.length};
       // Search responses are transient. They are not publication evidence or permission.
       diagnostics.push('brave-'+result.status);retryAt=Math.max(retryAt,result.retryAt || 0);
     }catch(error){failed('brave',error);}

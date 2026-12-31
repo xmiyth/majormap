@@ -101,6 +101,11 @@ function claim(app, input, coveredRefreshOnly) {
     // Retain four slots for saved locations that arrive late in the UTC day.
     var discovery=budget.value.discovery||0, reserveActive=discovery>=20 || budget.value.jobs>=76;
     var scheduled=input.staged===true&&input.split===true&&input.batch===true&&input.discoveryEnabled===true&&!input.presentationOnly;
+    var extra=16;
+    if(coveredRefreshOnly||scheduled&&input.braveEnabled){
+      var ledger=first(tx,'opportunity_pipeline_state','key = {:key}',{key:'brave-month:'+budget.value.day.slice(0,7)});
+      extra=require('./brave-budget.js').catchupLimit(ledger?json(ledger,'value'):{},budget.value,now);
+    }
     var candidate=!coveredRefreshOnly&&input.discoveryEnabled===true&&discovery<24?queue.due(tx,now,reserveActive||input.urgentOnly===true,discovery%4===3):null;
     // A preference change makes the previous city historical. During spare
     // five-minute turns it can still receive its first licensed search.
@@ -111,13 +116,13 @@ function claim(app, input, coveredRefreshOnly) {
     var catchup=false;
     if(coveredRefreshOnly){
       var turns=budget.value.providerChecks||0;
-      var protectedSearch=budget.value.jobs<72&&(discovery<20||(budget.value.catchup||0)<16);
+      var protectedSearch=budget.value.jobs<72&&(discovery<20||(budget.value.catchup||0)<extra);
       candidate=queue.due(tx,now,false,turns%4===3,true,protectedSearch,'local');
       if(!candidate)return;
       if(protectedSearch&&queue.coverage(tx,queue.value(candidate.record),now)<2)return;
       candidate.urgent=true;
     }else if(!candidate&&reserveActive&&input.discoveryEnabled===true&&!input.presentationOnly&&
-       budget.value.jobs<72&&(budget.value.catchup||0)<16){
+       budget.value.jobs<72&&(budget.value.catchup||0)<extra){
       candidate=queue.due(tx,now,false,(budget.value.catchup||0)%4===3,true,false,scheduled&&input.braveEnabled?'search':null);
       catchup=!!candidate;
       if(catchup)candidate.urgent=true;
@@ -176,6 +181,10 @@ function claim(app, input, coveredRefreshOnly) {
       else if(catchup)budget.value.catchup=(budget.value.catchup||0)+1;
       else budget.value.discovery = (budget.value.discovery || 0) + 1;
       job = {type:'discover', token:$security.randomString(40), location:{country:target.country,city:target.city}, coverage:coverage,discoveryPass:target.discoveryPass||0,searchCursor:target.searchCursor||0, plan:target.plan || null, allowAI:languageAI, allowBrave:brave, queueKey:pending.getString('key')};
+      // Rotate public publisher discovery with direct lookups. Search
+      // responses alone never establish permission, eligibility or locality.
+      job.findPublishers=brave&&!!target.lastCheckedAt&&
+        (target.publicFeedStatus==='unsupported-city'?job.searchCursor%3!==2:job.searchCursor%3===1);
     }
     if (!job) return;
     if(coveredRefreshOnly)job.providerOnly=true;
@@ -316,6 +325,11 @@ function complete(app, input,owner) {
       progress.status = input.error ? 'retry' : imported.published ? 'published' : input.licensed ? 'no-matching-events' : 'review-needed';
       progress.published = imported.published;
       progress.braveStatus=input.braveResult ? input.braveResult.status : '';progress.braveHits=input.braveResult ? Math.min(20,Number(input.braveResult.hits)||0) : 0;
+      if(progress.braveStatus==='ok'){
+        progress.lastSearchAt=now;
+        progress.lastSearchMode=input.braveResult.findPublishers?'publishers':'catalogs';
+        progress.lastSearchSources=Math.min(3,Number(input.braveResult.sitemaps)||0);
+      }
       progress.localPublished=localEvents.published;progress.localProviderStatus=input.localListings ? input.localListings.status : '';
       progress.syndicatedPublished=syndicated.published;progress.syndicatedRejected=syndicated.rejected;
       progress.publicFeedStatus=input.publicListings?input.publicListings.status:'';

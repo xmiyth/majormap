@@ -45,6 +45,36 @@ test('a stale approved prefix cannot add connpass to search targets or direct se
  }finally{globalThis.fetch=old;}
 });
 
+test('only spare monthly capacity increases catch-up turns and UTC month lengths are respected',async()=>{
+ const {default:budget}=await import('../../../pb_hooks/brave-budget.js');
+ const limit=(date,used,daily=0,other={})=>budget.catchupLimit({attempts:used,...other},{brave:daily},Date.parse(date));
+ assert.equal(limit('2026-12-31',205,19),28);
+ assert.equal(limit('2027-01-01',0),5);
+ assert.equal(limit('2027-01-01',18,18),5);
+ assert.equal(limit('2027-02-01',0),8);
+ assert.equal(limit('2028-02-01',0),7);
+ assert.equal(limit('2027-01-30',850),1);
+ assert.equal(limit('2027-01-31',900,50),0);
+ for(const other of [{blocked:true},{pending:'reserved'},{retryAt:Date.parse('2027-02-01')}]){
+  assert.equal(limit('2027-01-31',500,0,other),0);
+ }
+});
+test('school publisher queries rotate alongside catalog queries without reusing deep offsets',async()=>{
+ const {publisherQuery}=await import('../src/brave.mjs');
+ const plan={language:'en',countryCodeVerified:true,countryCode:'GB',country:'Test',city:'Example',terms:[]};
+ const queries=Array.from({length:6},(_,i)=>publisherQuery({city:'Example'},plan,i*3+1));
+ for(const topic of ['hackathon','research','volunteering','summer school','scholarship','competition'])assert(queries.some(q=>q.includes(topic)));
+ const old=globalThis.fetch;
+ let asked;
+ globalThis.fetch=async url=>{asked=new URL(url);return Response.json({web:{results:[]}});};
+ try{
+  const env={ALLOW_BRAVE_DISCOVERY:'true',BRAVE_FREE_PLAN_CONFIRMED:'true',BRAVE_SEARCH_API_KEY:'fixture'};
+  await braveSearch({allowBrave:true,findPublishers:true,searchCursor:10},{city:'Example'},plan,env,async action=>action==='brave-permit'?{allowed:true,month:'2026-12',permit:'fixture'}:{recorded:true});
+  assert.equal(asked.searchParams.get('offset'),'0');
+  assert.equal(asked.searchParams.get('q'),queries[3]);
+  assert(!asked.searchParams.get('q').includes('foundercal'));
+ }finally{globalThis.fetch=old;}
+});
 test('twenty-result search envelopes above 64 KB remain bounded and usable',async()=>{
  const old=globalThis.fetch;globalThis.fetch=async()=>Response.json({web:{results:[{url:'https://publisher.example/event',description:'x'.repeat(70000)}]}});
  try{const result=await braveSearch({allowBrave:true},{city:'Example'},{country:'Example',terms:['workshop']},{ALLOW_BRAVE_DISCOVERY:'true',BRAVE_FREE_PLAN_CONFIRMED:'true',BRAVE_SEARCH_API_KEY:'fixture'},async action=>action==='brave-permit'?{allowed:true,month:'2026-12',permit:'fixture'}:{recorded:true});assert.equal(result.status,'ok');assert.deepEqual(result.urls,['https://publisher.example/event']);}finally{globalThis.fetch=old;}

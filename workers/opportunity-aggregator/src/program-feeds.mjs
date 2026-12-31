@@ -3,6 +3,15 @@ import {boundedText,publicUrl} from './policy.mjs';
 import programs from '../../../pb_hooks/program-feeds.js';
 import {atlasPrograms} from './atlas-feed.mjs';
 import {educationIndia} from './education-india.mjs';
+import {honorsAcademies} from './eduexplora.mjs';
+import {proCup} from './procup.mjs';
+import {ylaa} from './ylaa.mjs';
+import {eccedu} from './eccedu.mjs';
+import {schoolHacks} from './school-hacks.mjs';
+import {summerSchools} from './immerse.mjs';
+import {cleanups} from './cleanups.mjs';
+import {graduateGrants} from './nuniversity.mjs';
+import {schoolLabs} from './nu-labs.mjs';
 import {scholarsCup} from './scholars-cup.mjs';
 import {lekksideFairs} from './lekkside.mjs';
 import {volunteers,studentEvents,educationFairs} from './community-feeds.mjs';
@@ -90,7 +99,8 @@ export async function readPrograms(places){
   const contentType=response.headers.get('content-type')||'';
   if((kind==='organizer'&&!/^text\/html\b/i.test(contentType))||
      (kind==='rss'&&!/^(?:application\/(?:rss\+xml|xml)|text\/xml)\b/i.test(contentType))||
-     (kind==='organizer'||kind==='rss')&&/\b(?:noindex|nosnippet|none)\b/i.test(response.headers.get('x-robots-tag')||'')){
+     (kind==='calendar'&&!/^text\/calendar\b/i.test(contentType))||
+     (kind==='organizer'||kind==='rss'||kind==='calendar')&&/\b(?:noindex|nosnippet|none)\b/i.test(response.headers.get('x-robots-tag')||'')){
    await response.body?.cancel();throw Error('unavailable');
   }
   const text=await boundedText(response,max);totals.bytes+=Buffer.byteLength(text);return text;
@@ -109,6 +119,15 @@ export async function readPrograms(places){
   attempt('scholarscup',due=>scholarsCup(due,read,Date.now())),
   attempt('lekkside',due=>lekksideFairs(due,read,Date.now())),
   attempt('educationindia',due=>educationIndia(due,read,Date.now())),
+  attempt('eduexplora',due=>honorsAcademies(due,read,Date.now())),
+  attempt('procup',due=>proCup(due,read,Date.now())),
+  attempt('ylaa',due=>ylaa(due,read,Date.now())),
+  attempt('eccedu',due=>eccedu(due,read,Date.now())),
+  attempt('schoolhacks',due=>schoolHacks(due,read,Date.now())),
+  attempt('immerse',due=>summerSchools(due,read,Date.now())),
+  attempt('cleanups',due=>cleanups(due,read,Date.now())),
+  attempt('nuniversity',due=>graduateGrants(due,read,Date.now())),
+  attempt('nulabs',due=>schoolLabs(due,read,Date.now())),
   attempt('uniserv',due=>educationFairs(due,read,Date.now())),
   attempt('volunteerconnector',due=>volunteers(due,read,Date.now())),
   attempt('linkedevents',due=>studentEvents(due,read,Date.now())),

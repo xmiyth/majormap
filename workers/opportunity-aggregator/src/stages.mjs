@@ -6,7 +6,7 @@ import {publicUrl} from './policy.mjs';
 const answered=answer=>({AI:{run:async()=>({response:answer})}});
 function search(job,state){
   const {place,plan}=state;
-  return {place,plan,token:job.token,allowBrave:job.allowBrave,searchCursor:job.searchCursor,publisherSources:job.publisherSources};
+  return {place,plan,token:job.token,allowBrave:job.allowBrave,searchCursor:job.searchCursor,publisherSources:job.publisherSources,findPublishers:job.findPublishers};
 }
 async function display(job,payload,now,answer,requested=false){
   // Build the same deduplicated field list on both sides of the inference.

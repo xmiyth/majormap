@@ -6,6 +6,17 @@ export function discoveryUrl(value){
  const url=publicUrl(value);
  return url&&!apiOnly(new URL(url).hostname)?url:null;
 }
+// Rotate the school audience and topic independently of the catalog pass.
+export function publisherQuery(place,plan,cursor){
+ const index=(Math.floor(cursor/3)+(cursor%3===1?3:0))%6;
+ const topics=['hackathon','competition','scholarship','summer school','volunteering','research'];
+ const native=plan.terms?.[[0,1,2,-1,4,5][index]],en=topics[index];
+ const topic=native&&native.toLowerCase()!==en?'('+native+' OR '+en+')':en;
+ const country=plan.countryCode.toLowerCase();
+ const domains=country==='us'?'(site:edu OR site:org OR site:gov)':'(site:'+country+' OR site:org OR site:edu)';
+ const age=['"high school"','"secondary school"','teen','"school students"'][Math.floor(cursor/2)%4];
+ return [plan.city||place.city,plan.country,age,topic,'(register OR apply)',domains].join(' ');
+}
 export function queryFor(place,plan,hosts=[],_now=new Date(),cursor=0){
  const sites=hosts.filter(h=>!apiOnly(h)).slice(0,8).map(h=>'site:'+h).join(' OR ');
  const targets=sites?'('+sites+')':'';
@@ -40,7 +51,10 @@ export async function braveSearch(job,place,plan,env,rpc,relay){
  try{
   // Search collection-capable publishers rather than repeatedly finding uncollectable directories.
   const hosts=[...new Set(['foundercal.com','openagenda.com',...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])];
-  const url=new URL('https://api.search.brave.com/res/v1/web/search');url.search=new URLSearchParams({q:queryFor(place,plan,hosts,new Date(),Number(job.searchCursor)||0),count:'20',offset:String(Math.floor((Number(job.searchCursor)||0)/8)%3),safesearch:'strict',country:'ALL',text_decorations:'false'});
+  const cursor=Number(job.searchCursor)||0;
+  const explore=job.findPublishers===true&&place.city&&plan.countryCodeVerified&&/^[A-Z]{2}$/.test(plan.countryCode);
+  const q=explore?publisherQuery(place,plan,cursor):queryFor(place,plan,hosts,new Date(),cursor);
+  const url=new URL('https://api.search.brave.com/res/v1/web/search');url.search=new URLSearchParams({q,count:'20',offset:explore?'0':String(Math.floor(cursor/8)%3),safesearch:'strict',country:'ALL',text_decorations:'false'});
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{'X-Subscription-Token':env.BRAVE_SEARCH_API_KEY,Accept:'application/json'}});
   // Inspect the status first so a malformed/oversized payment error still stops future calls.
   status=responseStatus(response,null);const retry=response.headers.get('retry-after');if(retry)retryAt=/^\d+$/.test(retry)?Date.now()+Number(retry)*1000:Date.parse(retry);
