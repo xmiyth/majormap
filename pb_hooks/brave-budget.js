@@ -11,6 +11,15 @@ function catchupLimit(month,daily,now){
  // Reconstruct the start-of-day balance so taking a permit doesn't shrink
  // today's target. Leave room for 20 ordinary turns and four late arrivals.
  var today=Math.floor((900-used+Math.min(used,daily.brave||0))/days);
+ // A scheduled discovery turn may finish without a network call. After
+ // ordinary turns are spent, charge only actual Brave attempts and release
+ // spare search allowance gradually. The four saved-location job slots
+ // and monthly permit check remain independent of this pacing decision.
+ if(daily.discovery>=20){
+  var hour=d.getUTCHours(),reserve=hour>=22?0:4-Math.floor(hour/6);
+  var turns=Math.max(0,Math.min(28,daily.catchup||0));
+  return Math.min(28,turns+Math.max(0,today-(daily.brave||0)-reserve));
+ }
  return Math.max(0,Math.min(28,today-24));
 }
 function permit(app,input){var out={allowed:false,reason:'not-authorized'};app.runInTransaction(function(tx){

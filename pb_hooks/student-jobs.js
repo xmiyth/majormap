@@ -1,11 +1,20 @@
 // Reviewed API permission: https://himalayas.app/terms#terms-and-conditions-for-api-users
 function clean(v,max){return String(v || '').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<\/(p|li|h[1-6])>|<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&amp;/g,'&').replace(/&nbsp;/g,' ').replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").trim().slice(0,max);}
+// An API expiry in the future does not reopen an elapsed mandatory start.
+// Only an unqualified, complete requirement counts. Leave ranges, examples
+// and optional dates alone. Allow the whole month in every time zone.
+function missedStart(description,now){
+ var m=String(description||'').match(/\b(?:be available to start|must start) (?:the )?(?:internship|volunteer)(?: program(?:me)?)? in (January|February|March|April|May|June|July|August|September|October|November|December) (20\d\d)\s*(?:[.!](?=\s|$)|$)/i);
+ if(!m)return false;
+ var month='jan feb mar apr may jun jul aug sep oct nov dec'.split(' ').indexOf(m[1].slice(0,3).toLowerCase());
+ return now>=Date.UTC(Number(m[2]),month+1,1,12);
+}
 function convert(row,location,now){
   if(!row || !location.country || !Array.isArray(row.locationRestrictions) || !Array.isArray(row.timezoneRestrictions))return null;
   // Country-filtered API results are remote opportunities, never evidence of an in-person city event.
   if(!row.locationRestrictions.some(function(c){return String(c).toLowerCase()===location.country.toLowerCase();}))return null;
   var title=clean(row.title,250),description=clean(row.description,6000),company=clean(row.companyName,220);
-  if(!title || !company || description.length<100 || !['Intern','Volunteer'].includes(row.employmentType))return null;
+  if(!title || !company || description.length<100 || !['Intern','Volunteer'].includes(row.employmentType)||missedStart(description,now))return null;
   // Guard against incorrectly tagged experienced jobs in upstream feeds.
   if(!/\bintern\b|internship|working student|werkstudent|praktik|estagi|apprentice|volunteer|volunt[aá]ri|インターン|学生|стаж[её]р/i.test(title))return null;
   var guid=String(row.guid || ''),apply=String(row.applicationLink || '');
@@ -41,4 +50,4 @@ function ingest(app,bundle,location,now,limit){
     record.set('importedAt',new Date(now).toISOString());record.set('verifiedAt',new Date(now).toISOString());app.save(record);result.published++;
   });return result;
 }
-module.exports={convert:convert,ingest:ingest};
+module.exports={convert:convert,ingest:ingest,missedStart:missedStart};

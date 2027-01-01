@@ -7,6 +7,23 @@ export function discoveryUrl(value){
  return url&&!apiOnly(new URL(url).hostname)?url:null;
 }
 // Rotate the school audience and topic independently of the catalog pass.
+// Use a local application verb on native passes. An English-only action
+// filter can exclude the organizer even when the topic is translated.
+const schoolTerms={
+ es:['secundaria','inscripciones','escuela de verano'],fr:['lycéens','inscription','école d’été'],
+ pt:['ensino médio','inscrições','escola de verão'],de:['Schüler','Anmeldung','Sommerschule'],
+ ja:['高校生','募集','サマースクール'],ko:['고등학생','모집','여름학교'],zh:['中学生','报名','夏令营'],
+ kk:['оқушылар','тіркелу','жазғы мектеп'],ru:['школьники','регистрация','летняя школа'],
+ uz:['maktab','ro‘yxatdan o‘tish','yozgi maktab'],ky:['окуучулар','каттоо','жайкы мектеп'],
+ ka:['მოსწავლეები','რეგისტრაცია','საზაფხულო სკოლა'],da:['gymnasieelever','tilmelding','sommerskole'],
+ ar:['طلاب الثانوية','التسجيل','مدرسة صيفية'],sw:['wanafunzi','usajili','shule ya majira ya joto'],
+ bn:['শিক্ষার্থী','নিবন্ধন','গ্রীষ্মকালীন স্কুল'],hi:['विद्यार्थी','पंजीकरण','ग्रीष्मकालीन शिविर'],
+ ne:['विद्यार्थी','दर्ता','ग्रीष्म शिविर'],ur:['طلبہ','رجسٹریشن','سمر اسکول'],
+ fil:['mag-aaral','pagpaparehistro','summer camp'],am:['ተማሪዎች','ምዝገባ','የክረምት ትምህርት'],
+ it:['studenti','iscrizioni','scuola estiva'],tr:['lise öğrencileri','başvuru','yaz okulu'],
+ pl:['uczniowie','zapisy','szkoła letnia'],id:['pelajar','pendaftaran','sekolah musim panas'],
+ nl:['scholieren','aanmelden','zomerschool'],cs:['středoškoláci','přihlášky','letní škola']
+};
 export function publisherQuery(place,plan,cursor){
  const index=(Math.floor(cursor/3)+(cursor%3===1?3:0))%6;
  const topics=['hackathon','competition','scholarship','summer school','volunteering','research'];
@@ -14,6 +31,12 @@ export function publisherQuery(place,plan,cursor){
  const topic=native&&native.toLowerCase()!==en?'('+native+' OR '+en+')':en;
  const country=plan.countryCode.toLowerCase();
  const domains=country==='us'?'(site:edu OR site:org OR site:gov)':'(site:'+country+' OR site:org OR site:edu)';
+ const local=schoolTerms[plan.language];
+ if(Array.isArray(local)&&(cursor%3===1||Math.floor(cursor/3)%2===0)){
+  const [students,apply,summer]=local;
+  const subject=index===3?summer:native||en;
+  return [plan.city||place.city,plan.country,students,subject,apply,domains].join(' ');
+ }
  const age=['"high school"','"secondary school"','teen','"school students"'][Math.floor(cursor/2)%4];
  return [plan.city||place.city,plan.country,age,topic,'(register OR apply)',domains].join(' ');
 }
@@ -39,22 +62,38 @@ export function responseStatus(response,body){
  if(response.status===402 || code==='QUOTA_LIMITED' || /CREDIT|BALANCE|PAYMENT/.test(code))return 'credits-exhausted';
  if(response.status===401 || response.status===403)return 'auth-failed';
  if(response.status===429)return 'rate-limited';
- const limits=(response.headers.get('x-ratelimit-limit') || '').split(',').map(Number),remaining=(response.headers.get('x-ratelimit-remaining') || '').split(',').map(Number);
- if(limits[1]>0 && remaining[1]===0)return 'credits-exhausted';
+ const monthlyLimit=Number(response.headers.get('x-ratelimit-limit')?.split(',',2)[1]);
+ if(monthlyLimit>0&&Number(response.headers.get('x-ratelimit-remaining')?.split(',',2)[1])===0)return 'credits-exhausted';
  return response.ok?'ok':'request-failed';
 }
-export async function braveSearch(job,place,plan,env,rpc,relay){
+// Build this alongside the saved plan on the backend. Legacy checkpoints
+// still use the same function at the edge until they have drained.
+export function prepareBraveQuery(job,place,plan){
+ const cursor=Number(job.searchCursor)||0;
+ if(job.findPublishers===true&&place.city&&plan.countryCodeVerified===true&&/^[A-Z]{2}$/.test(plan.countryCode))
+  return {q:publisherQuery(place,plan,cursor),offset:0};
+ const hosts=new Set(['foundercal.com','openagenda.com']);
+ for(const source of job.publisherSources||[]){
+  // A stale source must not abort a checkpoint with verified listings.
+  let prefix;
+  try{prefix=new URL(source?.permittedPrefix);}catch{continue;}
+  if(prefix.protocol==='https:'&&!apiOnly(prefix.hostname))hosts.add(prefix.hostname);
+  if(hosts.size===8)break;
+ }
+ return {q:queryFor(place,plan,[...hosts],undefined,cursor),offset:Math.floor(cursor/8)%3};
+}
+export async function braveSearch(job,place,plan,env,rpc,relay,prepared){
  if(!job.allowBrave || env.ALLOW_BRAVE_DISCOVERY!=='true' || env.BRAVE_FREE_PLAN_CONFIRMED!=='true' || !env.BRAVE_SEARCH_API_KEY)return {status:'disabled',urls:[]};
  if(!rpc)return {status:'budget-unavailable',urls:[]};
  const p=await rpc('brave-permit',{token:job.token,nonce:job.nonce});if(p.allowed!==true||!p.permit||!p.month)return {status:p.reason||'invalid-permit',urls:[]};
  let status='request-failed',retryAt=0,urls=[];
  try{
-  // Search collection-capable publishers rather than repeatedly finding uncollectable directories.
-  const hosts=[...new Set(['foundercal.com','openagenda.com',...(job.publisherSources || []).map(s=>new URL(s.permittedPrefix).hostname)])];
-  const cursor=Number(job.searchCursor)||0;
-  const explore=job.findPublishers===true&&place.city&&plan.countryCodeVerified&&/^[A-Z]{2}$/.test(plan.countryCode);
-  const q=explore?publisherQuery(place,plan,cursor):queryFor(place,plan,hosts,new Date(),cursor);
-  const url=new URL('https://api.search.brave.com/res/v1/web/search');url.search=new URLSearchParams({q,count:'20',offset:explore?'0':String(Math.floor(cursor/8)%3),safesearch:'strict',country:'ALL',text_decorations:'false'});
+  const {q,offset}=prepared||prepareBraveQuery(job,place,plan);
+  if(typeof q!=='string'||!q||!Number.isInteger(offset)||offset<0||offset>2)throw Error('invalid-query');
+  // Both consumers read only web.results. Omit unused videos, news, etc.
+  // The scheduler owns the endpoint, count and safety settings in both modes.
+  const url='https://api.search.brave.com/res/v1/web/search?q='+encodeURIComponent(q)+
+    '&count=20&offset='+offset+'&safesearch=strict&country=ALL&text_decorations=false&result_filter=web';
   const response=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(12000),headers:{'X-Subscription-Token':env.BRAVE_SEARCH_API_KEY,Accept:'application/json'}});
   // Inspect the status first so a malformed/oversized payment error still stops future calls.
   status=responseStatus(response,null);const retry=response.headers.get('retry-after');if(retry)retryAt=/^\d+$/.test(retry)?Date.now()+Number(retry)*1000:Date.parse(retry);

@@ -1,12 +1,16 @@
 import { MODEL,publicUrl } from './policy.mjs';
 import { braveSearch } from './brave.mjs';
 
-export async function rpc(env, action, data, stream) {
+// Resolve and validate once per turn. Never cache credentials across turns.
+function backend(env) {
   const root = publicUrl(env.PB_URL);
   if (!root || !env.AGGREGATOR_SECRET || env.AGGREGATOR_SECRET.length < 32) throw new Error('configuration');
-  const response = await fetch(new URL('/api/majormap/aggregator/' + action, root), {
+  return {prefix:new URL('/api/majormap/aggregator/',root).href,key:env.AGGREGATOR_SECRET};
+}
+async function send(service,action,data,stream) {
+  const response = await fetch(service.prefix+action, {
     method: 'POST', redirect: 'error', signal: AbortSignal.timeout(stream||action==='step'||data.batch?58000:15000),
-    headers: { 'X-Aggregator-Key': env.AGGREGATOR_SECRET,
+    headers: { 'X-Aggregator-Key': service.key,
       'Content-Type': stream?'application/octet-stream':'application/json',
       ...(stream?{'X-Discovery-Receipt':JSON.stringify(data)}:{}) },
     body: stream||JSON.stringify(data),
@@ -15,13 +19,17 @@ export async function rpc(env, action, data, stream) {
   if(Number(response.headers.get('content-length'))>50000)throw Error('backend-too-large');
   return response.json();
 }
+export async function rpc(env,action,data,stream) {
+  return send(backend(env),action,data,stream);
+}
 
 // Only small control messages and the two secret-bound services run at the edge.
 // Every continuation is single-use, including after an interrupted AI request.
 export async function dispatch(env,urgentOnly=false) {
   if(env.ENABLED!=='true'||env.FREE_PLAN_CONFIRMED!=='true')return {result:'disabled'};
+  const service=backend(env);
   const braveEnabled=env.ALLOW_BRAVE_DISCOVERY==='true'&&env.BRAVE_FREE_PLAN_CONFIRMED==='true'&&!!env.BRAVE_SEARCH_API_KEY;
-  const {job,reason,next:first}=await rpc(env,'claim',{staged:true,batch:true,split:true,inlinePermit:true,urgentOnly,presentationEnabled:true,discoveryEnabled:true,braveEnabled});
+  const {job,reason,next:first}=await send(service,'claim',{staged:true,batch:true,split:true,inlinePermit:true,preparedQuery:true,urgentOnly,presentationEnabled:true,discoveryEnabled:true,braveEnabled});
   if(!job)return {result:reason};
   let nonce=job.nonce,answer=null,ai=0,brave=0;
   const summary={type:job.type,resumed:!!job.resumed,stages:0};
@@ -29,7 +37,7 @@ export async function dispatch(env,urgentOnly=false) {
   // lease under its original protocol during a rolling deployment.
   for(let steps=1;steps<=(job.split?2:10);steps++){
     if(!nonce)throw Error('missing-continuation');
-    const next=steps===1&&first?first:await rpc(env,'step',{nonce,answer});
+    const next=steps===1&&first?first:await send(service,'step',{nonce,answer});
     summary.stages+=next.stages||1;
     if(next.done)return {...summary,steps,ai,brave,result:next.status};
     if(next.paused)return {...summary,steps,ai,brave,result:'checkpointed'};
@@ -45,13 +53,14 @@ export async function dispatch(env,urgentOnly=false) {
       }catch{ /* Persist only verified fields. Pending items are eligible for later passes. */ }
     }else if(next.search){
       if(++brave>1||!braveEnabled)throw Error('invalid-search');
-      const {place,plan,...request}=next.search;
+      const search=next.search;
       const relay=job.split?async(body,{month,permit},status,retryAt)=>({
-        next:await rpc(env,'search-result',{nonce,month,permit,status,retryAt},body)
+        next:await send(service,'search-result',{nonce,month,permit,status,retryAt},body)
       }):undefined;
       const reservation=job.split&&steps===1?next.reservation:undefined;
-      answer=await braveSearch({...request,nonce},place,plan,env,(action,data)=>
-        action==='brave-permit'&&reservation?reservation:rpc(env,action,data),relay);
+      answer=await braveSearch({...search,nonce},search.place,search.plan,env,(action,data)=>
+        action==='brave-permit'&&reservation?reservation:send(service,action,data),relay,
+        reservation?search.preparedQuery:undefined);
       if(answer.next){
         const result=answer.next;
         if(!result.done&&!result.paused)throw Error('unexpected-continuation');

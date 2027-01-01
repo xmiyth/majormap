@@ -432,6 +432,13 @@ function completeCachedFields(app) {
 }
 function maintenance(app) {
   queue.backfill(app);
+  var nowMs=Date.now(),studentJobs=require(__hooks+'/student-jobs.js');
+  rows(app,'opportunities','source = "majormap-aggregator" && status = "published" && aggregatorMeta.provider = "himalayas" && city = "" && mode = "online"','verifiedAt',100).forEach(function(record){
+    var original=json(record,'aggregatorMeta').originalText||{};
+    if(studentJobs.missedStart(original.description||record.getString('description'),nowMs)){
+      record.set('status','archived');app.save(record);
+    }
+  });
   completeCachedFields(app);
   rows(app, 'opportunities', 'source = "majormap-aggregator" && status = "published" && aggregatorMeta.provider = "openagenda-public"', '', 100).forEach(function(record) {
     var original=json(record,'aggregatorMeta').originalText || {};

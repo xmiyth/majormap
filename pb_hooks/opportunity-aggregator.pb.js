@@ -16,6 +16,11 @@ routerAdd('POST', '/api/majormap/aggregator/{action}', function (e) {
       var next=claimed.next;
       if(input.inlinePermit===true&&input.braveEnabled===true&&claimed.job.split&&next.search){
         next.reservation=require(__hooks+'/brave-budget.js').permit(e.app,{token:next.search.token,nonce:next.nonce});
+        // Keep full publisher metadata on the backend when both ends
+        // understand prepared queries. Old pending requests remain usable.
+        if(input.preparedQuery===true&&next.reservation&&next.search.preparedQuery){
+          next.search={allowBrave:next.search.allowBrave,preparedQuery:next.search.preparedQuery};
+        }
       }
     }
     return e.json(200,claimed);
