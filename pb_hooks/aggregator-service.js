@@ -185,6 +185,14 @@ function claim(app, input, coveredRefreshOnly) {
       // responses alone never establish permission, eligibility or locality.
       job.findPublishers=brave&&!!target.lastCheckedAt&&
         (target.publicFeedStatus==='unsupported-city'?job.searchCursor%3!==2:job.searchCursor%3===1);
+      // A repeated origin with a sitemap already on file should not consume
+      // one of the three robots checks. Keep only host names in the private
+      // runner job. This does not change permission for an approved source.
+      if(job.findPublishers&&input.staged===true){
+        job.mappedHosts=rows(tx,'opportunity_sources','url ~ "sitemap" && url ~ ".xml"','',128)
+          .map(function(r){var m=/^https:\/\/([a-z0-9.-]{3,140})\/[a-z0-9/_-]*sitemap[a-z0-9_-]*\.xml$/i.exec(r.getString('url'));return m&&m[1].toLowerCase();})
+          .filter(Boolean);
+      }
     }
     if (!job) return;
     if(coveredRefreshOnly)job.providerOnly=true;

@@ -232,7 +232,7 @@ export async function finishDiscovery(job,state,result){
       // Relayed results bypass the local Brave reader. Apply the same source
       // restrictions before following even a previously approved prefix.
       const urls=result.urls.map(discoveryUrl).filter(Boolean);
-      const maps=job.findPublishers&&result.status==='ok'?await publisherMaps(urls,plan):[];
+      const maps=job.findPublishers&&result.status==='ok'?await publisherMaps(urls,plan,job.mappedHosts):[];
       if(maps.length){
         // Reuse pending review, with no inherited permission or publication.
         links.unshift(...maps);

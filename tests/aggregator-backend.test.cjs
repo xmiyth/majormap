@@ -61,7 +61,8 @@ test('isolated PocketBase: leases, shared publication, deduplication, expiry, pe
   fs.copyFileSync('pb_hooks/internship-feed.js',path.join(hooks,'internship-feed.js'));
   fs.copyFileSync('pb_hooks/program-feeds.js',path.join(hooks,'program-feeds.js'));
   fs.copyFileSync('pb_hooks/education-india.js',path.join(hooks,'education-india.js'));
-  const adapters=['eduexplora','procup','ylaa','eccedu','school-hacks','immerse','cleanups','nuniversity','nu-labs'];
+  const adapters=['eduexplora','procup','ylaa','eccedu','school-hacks','immerse','cleanups','nuniversity','nu-labs',
+    'academic-calls','campus-workshops','physics-schools','kulighthouse','city-arts','cvnz','scholastic-chess','student-fest'];
   for(const name of adapters)fs.copyFileSync(path.join('pb_hooks',name+'.js'),path.join(hooks,name+'.js'));
   fs.copyFileSync('pb_hooks/scholars-cup.js',path.join(hooks,'scholars-cup.js'));
   fs.copyFileSync('pb_hooks/lekkside.js',path.join(hooks,'lekkside.js'));

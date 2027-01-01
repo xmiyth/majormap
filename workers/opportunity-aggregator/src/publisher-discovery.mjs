@@ -1,12 +1,13 @@
 ﻿import {boundedText,permitted,publicUrl,robotsAllowed} from './policy.mjs';
 // No result page is visited. Retain only independently advertised public
 // sitemap URLs from the publisher's own robots file for pending review.
-export async function publisherMaps(urls,plan){
+export async function publisherMaps(urls,plan,mappedHosts=[]){
  if(!plan.countryCodeVerified||!/^[A-Z]{2}$/.test(plan.countryCode))return [];
- const origins=new Set();
+ const origins=new Set(),known=new Set(mappedHosts);
  for(const value of urls){
   const clean=publicUrl(value);if(!clean)continue;
   const u=new URL(clean);
+  if(known.has(u.hostname))continue;
   if(!/\.(?:org|edu|gov)$/.test(u.hostname)&&!u.hostname.endsWith('.'+plan.countryCode.toLowerCase()))continue;
   if(!/^[a-z0-9.-]{3,140}$/.test(u.hostname)||/(?:^|\.)(?:connpass\.com|openagenda\.com|foundercal\.com)$/.test(u.hostname))continue;
   origins.add(u.origin);if(origins.size===3)break;

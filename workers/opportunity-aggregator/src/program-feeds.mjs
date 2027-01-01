@@ -12,6 +12,14 @@ import {summerSchools} from './immerse.mjs';
 import {cleanups} from './cleanups.mjs';
 import {graduateGrants} from './nuniversity.mjs';
 import {schoolLabs} from './nu-labs.mjs';
+import {academicCalls} from './academic-calls.mjs';
+import {campusWorkshops} from './campus-workshops.mjs';
+import {physicsSchools} from './physics-schools.mjs';
+import {kulighthouse} from './kulighthouse.mjs';
+import {cityArts} from './city-arts.mjs';
+import {cvnz} from './cvnz.mjs';
+import {scholasticChess} from './scholastic-chess.mjs';
+import {studentFest} from './student-fest.mjs';
 import {scholarsCup} from './scholars-cup.mjs';
 import {lekksideFairs} from './lekkside.mjs';
 import {volunteers,studentEvents,educationFairs} from './community-feeds.mjs';
@@ -33,12 +41,15 @@ function select(provider,places,rows,meta,now){
  }
  return results;
 }
-export function summerPrograms(doc,places,now){
+function validateCatalog(doc,now){
  const generated=programs.day(doc.generated);
  if(doc._license!=='CC BY 4.0'||doc._license_url!=='https://creativecommons.org/licenses/by/4.0/'||
    doc._canonical!=='https://summamap.com/'||doc._attribution!=='Summa'||!generated||generated>now||generated<=now-48*hour||
    doc.deadline_refresh_date!==doc.generated||!(programs.day(doc.source_scan_date)>now-48*hour&&programs.day(doc.source_scan_date)<=generated)||
    !Array.isArray(doc.opportunities)||!doc.opportunities.length||!doc.opportunities.every(r=>r&&typeof r.application_status==='string'&&Array.isArray(r.cities)&&Array.isArray(r.countries)))throw Error('invalid-catalog');
+}
+export function summerPrograms(doc,places,now){
+ validateCatalog(doc,now);
  const shared=new Map();
  for(const r of doc.opportunities){
   if(!shared.has(r.source_url))shared.set(r.source_url,new Set());
@@ -100,7 +111,8 @@ export async function readPrograms(places){
   if((kind==='organizer'&&!/^text\/html\b/i.test(contentType))||
      (kind==='rss'&&!/^(?:application\/(?:rss\+xml|xml)|text\/xml)\b/i.test(contentType))||
      (kind==='calendar'&&!/^text\/calendar\b/i.test(contentType))||
-     (kind==='organizer'||kind==='rss'||kind==='calendar')&&/\b(?:noindex|nosnippet|none)\b/i.test(response.headers.get('x-robots-tag')||'')){
+     (kind==='json'&&!/^application\/json\b/i.test(contentType))||
+     ['organizer','rss','calendar','json'].includes(kind)&&/\b(?:noindex|nosnippet|none)\b/i.test(response.headers.get('x-robots-tag')||'')){
    await response.body?.cancel();throw Error('unavailable');
   }
   const text=await boundedText(response,max);totals.bytes+=Buffer.byteLength(text);return text;
@@ -128,6 +140,14 @@ export async function readPrograms(places){
   attempt('cleanups',due=>cleanups(due,read,Date.now())),
   attempt('nuniversity',due=>graduateGrants(due,read,Date.now())),
   attempt('nulabs',due=>schoolLabs(due,read,Date.now())),
+  attempt('academiccalls',due=>academicCalls(due,read,Date.now(),validateCatalog)),
+  attempt('campusworkshops',due=>campusWorkshops(due,read,Date.now())),
+  attempt('physicsschools',due=>physicsSchools(due,read,Date.now())),
+  attempt('kulighthouse',due=>kulighthouse(due,read,Date.now())),
+  attempt('cityarts',due=>cityArts(due,read,Date.now())),
+  attempt('cvnz',due=>cvnz(due,read,Date.now())),
+  attempt('scholasticchess',due=>scholasticChess(due,read,Date.now())),
+  attempt('studentfest',due=>studentFest(due,read,Date.now())),
   attempt('uniserv',due=>educationFairs(due,read,Date.now())),
   attempt('volunteerconnector',due=>volunteers(due,read,Date.now())),
   attempt('linkedevents',due=>studentEvents(due,read,Date.now())),

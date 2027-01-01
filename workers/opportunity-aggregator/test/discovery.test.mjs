@@ -106,6 +106,10 @@ test('only independently declared same-host public sitemaps reach pending review
   assert.equal(payload.braveResult.sitemaps,1);
   assert.deepEqual(payload.publisherCandidates,[]);
   assert.ok(!JSON.stringify(payload).includes('private-term'));
+  calls.length=0;
+  await finishDiscovery({allowBrave:true,findPublishers:true,mappedHosts:['school.edu']},
+    {...state,diagnostics:[],links:[]},{status:'ok',urls});
+  assert.deepEqual(calls,['https://blocked.org/robots.txt','https://other.edu/robots.txt','https://unused.edu/robots.txt']);
  }finally{globalThis.fetch=old;}
 });
 test('relayed search hits cannot reach connpass through previously approved publishers',async()=>{

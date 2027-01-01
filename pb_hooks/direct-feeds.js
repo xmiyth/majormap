@@ -62,7 +62,9 @@ var standalone={scholarscup:[],volunteerconnector:['Canada'],linkedevents:['Finl
  educationindia:['India'],lekkside:['Ghana','Nigeria','Rwanda','Uganda','Kenya'],
  eduexplora:['Colombia','Chile','Peru','Brazil'],procup:['Pakistan'],ylaa:['Australia'],eccedu:['Czechia'],
  schoolhacks:['United States','Canada','Hong Kong'],immerse:['Australia','Canada'],
- cleanups:['United States'],nuniversity:['Kazakhstan'],nulabs:['Kazakhstan']};
+ cleanups:['United States'],nuniversity:['Kazakhstan'],nulabs:['Kazakhstan'],
+ academiccalls:[],campusworkshops:['Portugal','Austria'],physicsschools:['Denmark'],kulighthouse:['Denmark'],
+ cityarts:['Japan'],cvnz:['New Zealand'],scholasticchess:['United States'],studentfest:['Bangladesh']};
 var providers=['summa','osmcal','atlas'].concat(Object.keys(standalone));
 function programBatch(tx,v,now,idle){
  var due=[],params={now:now},columns=[],holds=v.programHold||{},eligible=[];

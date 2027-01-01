@@ -192,6 +192,14 @@ function convert(provider,r,b,p,now){
  if(provider==='cleanups')return require('./cleanups.js').convert(r,b,p,now);
  if(provider==='nuniversity')return require('./nuniversity.js').convert(r,b,p,now);
  if(provider==='nulabs')return require('./nu-labs.js').convert(r,b,p,now);
+ if(provider==='academiccalls')return require('./academic-calls.js').convert(r,b,p,now);
+ if(provider==='campusworkshops')return require('./campus-workshops.js').convert(r,b,p,now);
+ if(provider==='physicsschools')return require('./physics-schools.js').convert(r,b,p,now);
+ if(provider==='kulighthouse')return require('./kulighthouse.js').convert(r,b,p,now);
+ if(provider==='cityarts')return require('./city-arts.js').convert(r,b,p,now);
+ if(provider==='cvnz')return require('./cvnz.js').convert(r,b,p,now);
+ if(provider==='scholasticchess')return require('./scholastic-chess.js').convert(r,b,p,now);
+ if(provider==='studentfest')return require('./student-fest.js').convert(r,b,p,now);
  if(provider==='scholarscup')return require('./scholars-cup.js').convert(r,b,p,now);
  if(provider==='lekkside')return require('./lekkside.js').convert(r,b,p,now);
  if(provider==='educationindia')return require('./education-india.js').convert(r,b,p,now);
