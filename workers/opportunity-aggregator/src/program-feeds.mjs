@@ -20,6 +20,7 @@ import {cityArts} from './city-arts.mjs';
 import {cvnz} from './cvnz.mjs';
 import {scholasticChess} from './scholastic-chess.mjs';
 import {studentFest} from './student-fest.mjs';
+import {spaceDesign} from './space-design.mjs';
 import {scholarsCup} from './scholars-cup.mjs';
 import {lekksideFairs} from './lekkside.mjs';
 import {volunteers,studentEvents,educationFairs} from './community-feeds.mjs';
@@ -148,6 +149,7 @@ export async function readPrograms(places){
   attempt('cvnz',due=>cvnz(due,read,Date.now())),
   attempt('scholasticchess',due=>scholasticChess(due,read,Date.now())),
   attempt('studentfest',due=>studentFest(due,read,Date.now())),
+  attempt('spacedesign',due=>spaceDesign(due,read,Date.now())),
   attempt('uniserv',due=>educationFairs(due,read,Date.now())),
   attempt('volunteerconnector',due=>volunteers(due,read,Date.now())),
   attempt('linkedevents',due=>studentEvents(due,read,Date.now())),

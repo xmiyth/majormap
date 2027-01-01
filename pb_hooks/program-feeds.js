@@ -200,6 +200,7 @@ function convert(provider,r,b,p,now){
  if(provider==='cvnz')return require('./cvnz.js').convert(r,b,p,now);
  if(provider==='scholasticchess')return require('./scholastic-chess.js').convert(r,b,p,now);
  if(provider==='studentfest')return require('./student-fest.js').convert(r,b,p,now);
+ if(provider==='spacedesign')return require('./space-design.js').convert(r,b,p,now);
  if(provider==='scholarscup')return require('./scholars-cup.js').convert(r,b,p,now);
  if(provider==='lekkside')return require('./lekkside.js').convert(r,b,p,now);
  if(provider==='educationindia')return require('./education-india.js').convert(r,b,p,now);
